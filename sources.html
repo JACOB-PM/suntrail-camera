@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>寻光 · 地图数据</title>
+<style>body{max-width:680px;margin:6vh auto;padding:0 22px;background:#102030;color:#e7eef2;line-height:1.85;font:16px/1.9 system-ui}h1{color:#ffda42}h2{margin-top:1.8em;font-size:19px}a{color:#8edcff}code{overflow-wrap:anywhere}</style>
+<h1>寻光 · 洛杉矶地图</h1>
+<p>城市漫游采用以北纬 34.03°、西经 118.38° 为原点的 WGS84 局部米制坐标。1∶1 指游戏水平距离的比例。地图范围约为 65.5 × 73.7 公里，包含周边城市和海域。建筑立面、路面标线、地标细节与植被经过艺术化处理。缺少高度的楼栋按用途估算。地形、桥梁和可通行范围有简化，仅供摄影游戏取景。</p>
+<h2>道路、建筑、海岸与地名</h2>
+<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，区域提取自 <a href="https://download.geofabrik.de/north-america/us/california/socal.html">Geofabrik Southern California</a>。游戏使用的衍生地图数据库按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a> 开放。</p>
+<p><a href="./metro/index.json">数据分块索引</a> · <a href="./metro/streets.bin">街名表</a> · <a href="./metro/search.bin">检索点</a> · <a href="./metro/towers.bin">高层轮廓</a> · <a href="./metro/land.bin">地表分类</a> · <a href="./earth.js">分块解码代码</a>。分块可从同目录下的 <code>metro/编号.bin</code> 下载，解压 gzip 后用 decode 读取。每块宽 4096 米，沿东西方向 16 列，起点在西南角。</p>
+<h2>商铺与桥梁</h2>
+<p>商业名称和分布取自同一份 OpenStreetMap 提取数据，按就近建筑及临街方向自动匹配。店名搜索定位在招牌前的取景点。部分楼宇、商场内的店铺无法准确定位，名单不代表实时营业情况。外立面、橱窗、商品和灯光均为游戏模拟，与商家无隶属或赞助关系。</p>
+<p>高架桥按道路节点衔接，桥高、匝道坡度、桥墩与拱门为近似值，仅供取景。<a href="./metro/fronts.bin">临街店铺数据</a>和<a href="./metro/grades.bin">桥面高度数据</a>以 gzip 压缩 JSON 提供，同样适用 ODbL 1.0。商铺记录依次为名称、类别、东西与南北坐标（0.25 米）、朝向向量（千分之一）、店宽与取景距离（分米）、建筑首点坐标（0.25 米）及墙段序号。桥高按分块、行号及节点顺序记录厘米标高，0 表示使用地表。</p>
+<h2>地形高程</h2>
+<p><a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>，2026-12-29 获取。United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. ETOPO1, NOAA. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">数据署名</a></p><p><a href="./">返回取景器</a></p></html>

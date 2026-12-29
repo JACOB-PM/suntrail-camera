@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#142430">
+<title>寻光 · 3D 摄影模拟器</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<main id="game" tabindex="-1">
+ <div id="field"><canvas id="scene"></canvas><canvas id="birds"></canvas></div>
+ <div class="gradient"></div>
+ <div id="grid" hidden><i></i><i></i><i></i><i></i></div>
+ <div id="reticle"><i></i><i></i><i></i><i></i><b></b><span id="focusText"></span></div>
+ <header>
+  <div class="brand"><img src="logo.svg" alt=""><strong>寻光</strong><em></em><span>摄影模拟器</span><button id="mapOpen" class="glass" title="洛杉矶地图 (M)" aria-label="洛杉矶地图"><i data-i="map"></i><b>地图</b></button></div>
+  <button id="location" class="glass pill" aria-label="选择拍摄地点和时间"><i data-i="pin"></i><span id="region"></span><span id="place">白帆海岸</span><em></em><i id="weather" data-i="sun"></i><span id="time">晴天</span><i data-i="down"></i></button>
+  <nav>
+   <button id="gridToggle" class="glass circle" aria-label="九宫格" title="九宫格 (G)" aria-pressed="false"><i data-i="grid"></i></button>
+   <button id="help" class="glass circle" aria-label="摄影入门指南" title="摄影入门指南 (H)"><i data-i="help"></i></button>
+   <button id="settings" class="glass circle" aria-label="游戏设置" title="设置"><i data-i="settings"></i></button>
+  </nav>
+ </header>
+ <button id="radar" aria-label="城市小地图" hidden><canvas id="minimap" width="360" height="256"></canvas><i>N</i><span id="markDist" hidden></span><strong id="streetName"></strong></button>
+ <a id="credits" target="_blank" rel="noopener" href="./sources.html" hidden>© OpenStreetMap contributors</a>
+ <button id="mission" class="glass">
+  <div class="missionHead"><i data-i="flag"></i><span><span id="area"></span> · <span class="verb">拍摄</span>任务</span><b id="progress"></b><i data-i="right"></i></div>
+  <h1 id="taskTitle"></h1>
+  <p id="taskDesc"></p>
+  <div id="progressBars"></div>
+ </button>
+ <div id="lensTools">
+ <div id="zoom" class="glass">
+  <button id="plus" aria-label="放大"><i data-i="plus"></i></button>
+  <button id="focal" aria-label="调整焦距"><strong>28</strong><small>mm</small></button>
+  <button id="minus" aria-label="缩小"><i data-i="minus"></i></button>
+ </div>
+ <button id="fine" aria-label="微调视角" title="微调视角 · 按住 Shift 临时启用" aria-pressed="false" class="glass"><i data-i="focus"></i>微调</button>
+ </div>
+ <section id="travel" aria-label="移动控制">
+  <div id="driveTools">
+   <div id="gearControl" class="glass">
+    <button id="speed" title="切换到下一档"><i data-i="speed"></i><span><b id="gearName">步行</b><small id="gearRate">9 km/h</small></span></button>
+    <button id="speedSelect" aria-label="选择移动速度" aria-haspopup="dialog" title="选择移动速度 (1–6)"><i data-i="down"></i></button>
+   </div>
+   <button id="drone" class="glass" title="起飞或降落 (F)" aria-pressed="false"><i data-i="drone"></i><span id="flightLabel">无人机</span></button>
+  </div>
+  <div id="joystick" role="group" aria-label="移动摇杆" title="按住拖动，前后左右移动">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 15l6-5 6 5 M44 85l6 5 6-5 M15 44l-5 6 5 6 M85 44l5 6-5 6"/></svg>
+  <div id="stick">移动</div>
+ </div>
+  <div id="airControls" hidden>
+   <div class="lift glass">
+    <button id="rise" aria-label="上升" title="按住上升 (E)"><i data-i="lift"></i></button>
+    <button id="lowerDrone" aria-label="下降" title="按住下降 (Q)"><i data-i="lift"></i></button>
+   </div>
+   <div class="telemetry">
+    <span id="altitude" title="离地高度"></span>
+    <button id="nadir" class="glass" title="切换垂直俯拍 (T)"><i data-i="focus"></i><span id="tiltLabel">俯拍</span></button>
+   </div>
+  </div>
+ </section>
+ <div id="dock">
+  <button id="album" class="side"><span id="preview" class="glass"><i data-i="photos"></i></span><b>相册</b><small id="count"></small></button>
+  <div class="controls">
+   <div id="panel" class="glass">
+    <button id="mode" data-key="mode"><b>P</b><span>程序自动</span><i data-i="down"></i></button>
+    <em></em>
+    <button id="aperture" data-key="a"><span><i data-i="aperture"></i>光圈</span><strong>F5.6</strong></button>
+    <button id="shutter" data-key="t"><span><i data-i="timer"></i>快门</span><strong>1/500</strong></button>
+    <button id="iso" data-key="iso"><span><i data-i="iso"></i>感光度</span><strong>100</strong></button>
+    <em></em>
+    <button id="ev" data-key="ev"><span><i data-i="ev"></i>曝光<span id="evValue">0.0</span></span>
+     <div id="meter"></div>
+    </button>
+   </div>
+   <button id="shoot" aria-label="拍摄" title="拍摄 (空格)"><i></i></button>
+  </div>
+  <button id="home" class="side"><span class="glass"><i data-i="reset"></i></span><b>重置机位</b></button>
+ </div>
+ <div class="hints">
+  <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</span><span><i data-i="mouse"></i>拖动取景</span><span><kbd>1–6</kbd>移速</span><span><kbd>F</kbd>无人机</span><span class="airHint" hidden><kbd>Q</kbd><kbd>E</kbd>升降</span><span><kbd>空格</kbd>拍摄</span><span><kbd>M</kbd>地图</span>
+ </div>
+ <div id="param" class="glass" hidden></div>
+ <div id="notice" role="status" hidden></div>
+ <div id="flash"></div>
+ <div id="start"><img src="logo.svg" alt="">正在准备相机…</div>
+</main>
+<dialog id="dialog"></dialog>
+<script type="module" src="game.js?v=9"></script>
+</body></html>

@@ -1,2 +1,30 @@
-# suntrail-camera
-寻光 · 第一人称 3D 摄影模拟器。探索洛杉矶，练习取景、对焦、曝光与航拍。支持电脑和手机。
+# 寻光 · 3D 摄影模拟器
+
+[打开游戏](https://jacob-pm.github.io/suntrail-camera/) · [备用试玩链接](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site) · [地图数据与署名](https://jacob-pm.github.io/suntrail-camera/sources.html)
+
+用第一人称在洛杉矶街头和海岸练习摄影。支持电脑、手机和横竖屏，焦距从 13 mm 到 200 mm。可以在同一个位置试不同焦距和光圈，点画面对焦，拍完在本地相册里查看参数。
+
+| [小东京拉面街](https://jacob-pm.github.io/suntrail-camera/?spot=30) | [六街大桥桥面](https://jacob-pm.github.io/suntrail-camera/?spot=31) |
+| --- | --- |
+| ![小东京](places/earth30.jpg) | ![六街大桥](places/earth31.jpg) |
+| [好莱坞唱片店](https://jacob-pm.github.io/suntrail-camera/?spot=32) | [市中心咖啡店](https://jacob-pm.github.io/suntrail-camera/?spot=33) |
+| ![唱片店](places/earth32.jpg) | ![咖啡店](places/earth33.jpg) |
+
+## 第一次玩
+
+1. 点顶部地点切换机位、光线或摄影练习。打开大地图可搜街名、店名和坐标，选中后点「地面」或「航拍」。
+2. 手机用左下角摇杆移动，拖动取景，双指缩放。轻推摇杆可慢移。点速度旁的箭头选档，点「无人机」切换飞行。
+3. 电脑用 WASD 移动，按住 Shift 微调，按 F 起降，E 上升、Q 下降，M 打开地图，空格拍照。
+4. 数字键 1 到 6 分别对应步行、电瓶车、汽车、城际、高铁和直升机。三档高速为 160、350、600 km/h。选档只改变移速。
+
+照片保存在当前浏览器的本地存储中。两个网址使用不同的本地相册，换设备或清除浏览器数据之前请先导出喜欢的照片。
+
+## 本地运行
+
+仓库根目录就是完整的静态网站，地图按需分块加载。下载或克隆整个项目后，在项目根目录运行 `python3 -m http.server 8000`，用现代浏览器打开 `http://localhost:8000/`。直接双击 HTML 可能无法加载模块和地图工作线程。
+
+回归测试使用 Node.js 24，执行 `node --test tests/*.mjs`。其中 `bridges.mjs` 检查桥面和桥下通行，`fast.mjs` 检查高速移动时的地图更新。
+
+## 数据与范围
+
+洛杉矶漫游按实际水平距离建模。路网、建筑轮廓和店名基于 © OpenStreetMap contributors，衍生地图数据库适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程来自 Mapzen Terrain Tiles 等开放数据。完整说明见 [sources.html](sources.html)。桥高与店铺位置为近似匹配，装修按业态模拟，不能用于导航或判断门店是否仍在营业。

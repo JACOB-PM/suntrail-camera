@@ -1,0 +1,889 @@
+import {spots} from './spots.js?v=9'
+import {coordText} from './earth.js?v=7'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=9'
+import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=9'
+import {mountMap,template} from './fieldmap.js?v=7'
+import {districtAt} from './layout.js?v=7'
+import {airViews} from './aerial.js?v=7'
+import {icon} from './icons.js?v=7'
+import {picker} from './atlas.js?v=7'
+import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=9'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=9'
+import {createCity} from './losangeles.js?v=9'
+import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=7'
+import {ground,tower,create} from './coast.js?v=7'
+import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=7'
+import {initPreview,draw,fly,exposure,capture,visible,focusAt} from './lens.js?v=7'
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
+const {sin,cos,PI,min,max,round,abs,atan2,hypot,log2}=Math
+const dialog=$('dialog'),param=$('param')
+const modes={P:'程序自动',A:'光圈优先',S:'快门优先',M:'手动曝光'}
+const modeText={P:'自动搭配光圈和快门，专注构图。',A:'自己选景深，相机配快门。',S:'自己控制动作清晰度，相机配光圈。',M:'光圈、快门和感光度都由你决定。'}
+const times=['晴天','日落','蓝调']
+const coastLessons=[
+ ['灯塔三分法','把灯塔放在画面右侧三分线上','打开右上角九宫格，拖动画面，让右侧竖线穿过灯塔，保留完整塔顶与塔底。','主体放在三分线上，左边可以留给辽阔的海面。'],
+ ['远处的白帆','用 50 mm 以上的焦距拍下帆船','点右边的 ＋ 或滚动鼠标滚轮，拉到 50–85 mm。让黄白帆船完整入镜，点一下船帆对焦。','同一个机位，焦距越长，视角越窄，帆船在画面里就越大。'],
+ ['花丛里的光','用大光圈对焦 4 米内的前景','把光圈调到 F2.8 或更大（数字更小），点近处的花朵或木桩对焦。留一点远景，看看背景的变化。','光圈越大、对焦距离越近，焦平面前后看起来清楚的范围就越小。'],
+ ['定格海鸥','用 1/1000 秒或更快的快门','点快门数值，选 1/1000 秒或更快。抬起镜头，等海鸥飞进画面按下快门。','更短的曝光时间，能让飞鸟在照片里的移动痕迹变短。'],
+ ['日落时分','手动曝光，拍一张海边日落','选择日落和 M 模式。注意曝光刻度，试着用 F5.6、1/60 秒、ISO 100 拍下太阳。','曝光表的 0 是测光参考。拍晚霞时，稍微降低曝光也可以保留天空的颜色。']
+]
+const lists={a:[1.4,2,2.8,4,5.6,8,11,16,22],t:[1,2,4,8,15,30,60,125,250,500,1000,2000,4000,8000],iso:[100,200,400,800,1600,3200,6400,12800],ev:Array.from({length:19},(_,i)=>(i-9)/3),focal:Array.from({length:188},(_,i)=>i+13)}
+const titles={a:'光圈',t:'快门速度',iso:'感光度',ev:'曝光补偿',focal:'镜头焦距',mode:'拍摄模式'}
+const tips={a:'F 值越小，进光越多，背景越容易虚化。点近处的花草试试看。',t:'分母越大，快门越快。用 1/1000 秒定格飞机或海鸥，再试试 1/8 秒的拖影。',iso:'提升 ISO 能让画面变亮，也会增加颗粒。光线充足时优先用 ISO 100。',ev:'向左减曝光，向右加曝光。亮部太白时，试试 −0.7 EV。',focal:'短焦能容纳更多风景，长焦能突出远处的主体。变焦时，相机的位置不变。'}
+let c={x:0,y:9.3,z:0,yaw:0,pitch:-.012,focal:28,focus:35,mode:'P',a:5.6,t:500,iso:100,ev:0,light:0}
+let launchTime=0,velocityX=0,velocityZ=0
+let spot='',gear=0,previousTilt=-.39,blockAt=0
+let pointer=null,liftPointer=null,lift=0,inputTime=0,stickTime=0,liftTime=0
+let fine=false,rate=1,arrowStart=0
+let task=0,done=[],grid=false,sound=true,high=true,active='',clock=0,ready=false,shooting=false,dirty=false,busy=false,movement=0,focus=null,db,photos=[],place=0
+let noticeTimer,animation=0,last=0,frameAt=0,moved=0,keys=new Set(),joy=[0,0],startDrag=null,touches=new Map(),pinch=null
+let stations=cityNames,lessons=cityLessons,cityDone=[],coastDone=[],firstCity=true
+const pad=n=>String(n).padStart(2,'0')
+function enter(city){
+ if(c.metro){clearRegion();c.metro=false;c.city=undefined;showRegion(false)}
+ if(c.city!==city){
+  clearWorld()
+  city?createCity():create()
+ }
+ c.city=city
+ stations=city?cityNames:coastNames
+ lessons=city?cityLessons:coastLessons
+ done=city?cityDone:coastDone
+ task=0;place=0
+}
+const fmt=(k,v)=>k==='a'?'F'+v:k==='t'?v===1?'1″':'1/'+v:k==='ev'?(v>0?'+':'')+v.toFixed(1):k==='focal'?v+' mm':k==='iso'?'ISO '+v:v
+const nearest=(a,n)=>a.reduce((x,y)=>abs(log2(y/n))<abs(log2(x/n))?y:x)
+function meter(){
+ let ref=[15680,1881.6,250.88][c.light]
+ let power=ref/2**c.ev*c.iso/100
+ if(c.mode==='P'){
+  c.a=5.6;c.t=nearest(lists.t,power/(c.a*c.a));c.a=nearest(lists.a,sqrtPos(power/c.t))
+ }else if(c.mode==='A')c.t=nearest(lists.t,power/(c.a*c.a))
+ else if(c.mode==='S')c.a=nearest(lists.a,sqrtPos(power/c.t))
+ if(c.ev!==0&&c.mode!=='M'){
+  if(c.mode==='S')c.a=clamp(round(10*sqrtPos(power/c.t))/10,1.4,22)
+  else c.t=clamp(round(power/(c.a*c.a)),1,8000)
+ }
+}
+function sqrtPos(n){return Math.sqrt(max(.0001,n))}
+function notice(s){clearTimeout(noticeTimer);$('notice').textContent=s;$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,2350)}
+function save(){try{localStorage.setItem('suntrail.v1',JSON.stringify({done:coastDone,cityDone,city:c.city,sound,high,rate}))}catch{}}
+try{let opts=JSON.parse(localStorage.getItem('suntrail.v1'));if(opts){coastDone=opts.done||[];cityDone=opts.cityDone||[];firstCity=opts.city??true;sound=opts.sound??true;high=opts.high??true;rate=clamp(Number(opts.rate)||1,.25,1.5)}}catch{}
+function openDB(){
+ if(!window.indexedDB)return
+ let req=indexedDB.open('suntrail-pictures',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('roll',{keyPath:'id'})
+ req.onsuccess=()=>{db=req.result;let q=db.transaction('roll').objectStore('roll').getAll();q.onsuccess=()=>{photos=q.result.reverse();albumIcon()}}
+}
+function store(p,remove=false){
+ if(!remove){photos.unshift(p)}else photos=photos.filter(t=>t.id!==p.id)
+ let extra=photos.splice(24)
+ albumIcon()
+ if(!db)return
+ try{
+  let tx=db.transaction('roll','readwrite'),s=tx.objectStore('roll')
+  if(remove)s.delete(p.id);else s.put(p)
+  extra.forEach(row=>s.delete(row.id))
+  tx.onabort=()=>{db=null;notice('存储空间不足，请及时下载照片')}
+ }catch{db=null}
+}
+function albumIcon(){
+ $('count').textContent=photos.length||''
+ $('preview').innerHTML=photos.length?'':icon('photos')
+ $('preview').style.backgroundImage=photos.length?'url('+photos[0].src+')':''
+}
+function update(){
+ meter()
+ $('place').textContent=spot||stations[place]
+ $('region').textContent=c.city?'洛杉矶':'海岸'
+ $('area').textContent=c.city?'洛杉矶':'白帆海岸'
+ $('time').textContent=times[c.light]
+ $('weather').innerHTML=icon(['sun','sunset','moon'][c.light])
+ $('mode').querySelector('b').textContent=c.mode;$('mode').querySelector('span').textContent=modes[c.mode]
+ for(let k of ['a','t','iso','focal']){
+  let b=k==='focal'?$('focal'):document.querySelector('[data-key='+k+']')
+  b.querySelector('strong').textContent=k==='a'||k==='t'?fmt(k,c[k]):c[k]
+ }
+ let ev=exposure(c);if(abs(ev)<.14)ev=0
+ $('evValue').textContent=fmt('ev',ev)
+ $('meter').querySelector('b').style.left=(50+clamp(ev,-3,3)*16)+'%'
+ $('plus').disabled=c.focal>=200;$('minus').disabled=c.focal<=13
+ $('grid').hidden=!grid;$('gridToggle').setAttribute('aria-pressed',grid)
+ $('taskTitle').textContent=task<0?'自由拍摄':lessons[task][0]
+ $('taskDesc').textContent=task<0?'随心探索，点击这里选择练习':lessons[task][1]
+ $('progress').textContent=(task<0?pad(done.length):pad(task+1))+' / '+pad(lessons.length)
+ $('progressBars').innerHTML=lessons.map((_,i)=>'<i class="'+(done.includes(i)||i===task?'on':'')+'"></i>').join('')
+}
+// Keep the selected world point on the focus plane when moving or turning.
+function trackFocus(){
+ if(!focus)return
+ const x=focus[0]-c.x,y=focus[1]-c.y,z=focus[2]-c.z
+ const along=x*sin(c.yaw)+z*cos(c.yaw)
+ const d=along*cos(c.pitch)+y*sin(c.pitch)
+ const w=innerWidth,h=innerHeight
+ const f=projection(w,h,c.focal)
+ if(d<=.07||abs(x*cos(c.yaw)-z*sin(c.yaw))*2*f>w*d||abs(y*cos(c.pitch)-along*sin(c.pitch))*2*f>h*d){
+  resetFocus();return
+ }
+ c.focus=d
+}
+function focusMark(){
+ let el=$('reticle')
+ if(focus){
+  let [u,v,d]=project(...focus),{W,H}=view()
+  if(d<=0)return
+  el.style.left=u/W*100+'%';el.style.top=v/H*100+'%';el.classList.add('lock')
+  $('focusText').textContent=c.focus>=150?'∞':c.focus.toFixed(1)+' m'
+ }else{el.style.left='50%';el.style.top='50%';el.classList.remove('lock');$('focusText').textContent=''}
+}
+function resetFocus(){focus=null;c.focus=35;focusMark()}
+function focusOn(x,y){
+ let {W,H,F,sw,cw,cp,sp}=view()
+ let d=c.focus=focusAt(x,y)
+ let u=(x-.5)*W/F,v=(.5-y)*H/F,a=cp-v*sp
+ focus=[c.x+d*(a*sw+u*cw),c.y+d*(sp+v*cp),c.z+d*(a*cw-u*sw)]
+ focusMark();dirty=true
+}
+function resize(){
+ if(c.city){
+  if(!moved){
+   const view=vantage(place,innerWidth,innerHeight)
+   c.pitch=view.pitch;c.yaw=view.yaw
+   if(!customZoom)c.focal=view.focal
+   update()
+  }
+ }else if(!moved&&place===0&&task<=0)[c.yaw,c.pitch]=homeAngles(innerWidth,innerHeight)
+ dirty=true
+}
+let customZoom=false
+function locate(i=0){
+ stopMoving()
+ c.flying=false;spot='';travelUI()
+ place=i;customZoom=false
+ if(c.city){
+  const {light,...settings}=vantage(i,innerWidth,innerHeight)
+  Object.assign(c,settings)
+  clock=0;moved=false;resetFocus();dirty=true;update();return
+ }
+ let v=[[0,0,...homeAngles(innerWidth,innerHeight),28],[-1.72,1.6,-.218,-.132,35],[.36,1.05,.235,-.28,35],[4.4,20,.18,.44,24]][i]
+ ;[c.x,c.z,c.yaw,c.pitch,c.focal]=v
+ c.y=ground(c.x,c.z)+1.66
+ resetFocus();moved=false;dirty=true;update()
+}
+function lesson(i){
+ closeAll();task=i
+ if(i<0){update();notice('自由拍摄 · 保留当前相机设置');return}
+ Object.assign(c,{a:5.6,t:500,mode:'P',ev:0,iso:100,light:0})
+ if(c.city){
+  c.light=locations[i][5]
+  grid=i===7
+  locate(i)
+  notice(cityLessons[i][1])
+  return
+ }
+ grid=i===0
+ locate([0,1,2,0,0][i])
+ if(i===3){c.pitch=.205;c.focal=35;c.yaw=-.065;clock=0}
+ if(i===4){c.light=1;c.pitch=.022;c.yaw=-.04;c.mode='M';c.t=250;c.a=5.6}
+ dirty=true;update();notice(['九宫格已打开，试着拍下整座灯塔','拉近镜头，点一下黄白色船帆','点近处的花草，再把光圈开大','点快门数值，切换到高速快门','现在是手动模式，试着把曝光调到 0'][i])
+}
+function currentHome(){
+ if(c.metro)return travel(homeSpot,homeAir)
+ if(c.city||task<0){locate(place);notice('已回到'+stations[place]);return}
+ if(task===1)locate(1)
+ else if(task===2)locate(2)
+ else{locate(0);if(task===3){c.pitch=.205;c.yaw=-.065;c.focal=35;update()}if(task===4){c.yaw=-.04;c.pitch=.022}}
+ notice('已回到推荐机位')
+}
+function closeParam(){
+ active='';param.hidden=true;all('.active').forEach(b=>b.classList.remove('active'))
+}
+let unmap
+function closeAll(){
+ unmap?.();unmap=null
+ stopMoving();closeParam()
+ if(dialog.open)dialog.close()
+ $('game').focus({preventScroll:true})
+}
+dialog.addEventListener('cancel',e=>{e.preventDefault();closeAll()})
+function modal(title,html,wide=false){
+ unmap?.();unmap=null
+ closeParam();stopMoving()
+ dialog.className=wide?'wide':''
+ dialog.innerHTML='<div class="spread head"><h2>'+title+'</h2><button class="mini" aria-label="关闭" id="close">'+icon('close')+'</button></div>'+html
+ $('close').onclick=closeAll
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+dialog.addEventListener('click',e=>{if(e.target===dialog){let b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeAll()}})
+function sliderPos(k){let list=lists[k],x=list.indexOf(c[k]);return x>=0?x:list.indexOf(nearest(list,c[k]))}
+function setKey(k,v){
+ if(k==='mode'){c.mode=v;c.ev=0}
+ else{
+  if(c.mode!=='M'&&k==='a')c.mode='A'
+  if(c.mode!=='M'&&k==='t')c.mode='S'
+  if(k==='focal')customZoom=true
+  if(k==='focal'&&focus&&zoomOnPoint(c,focus,v))moved=true
+  c[k]=v
+ }
+ update();dirty=true
+ if(active&&active===k&&$('reading')){
+  $('reading').textContent=fmt(k,v)
+  $('slider').value=lists[k].indexOf(v)
+  if(k==='focal')lensInfo()
+  if(k==='a'||k==='t')$('modeHint').textContent=modes[c.mode]+' · '
+ }
+}
+function control(k){
+ if(active===k)return closeParam()
+ closeParam();active=k;param.hidden=false
+ let button=k==='focal'?$('focal'):document.querySelector('[data-key='+k+']')
+ button.classList.add('active')
+ let locked=k==='ev'&&c.mode==='M'
+ let hdr=locked?'手动测光':titles[k]
+ param.innerHTML='<div class="spread"><h3>'+hdr+' <span class="gold" id="reading"></span></h3><button class="mini" id="dismiss" aria-label="关闭">'+icon('close')+'</button></div>'
+ if(k==='mode'){
+  param.insertAdjacentHTML('beforeend',Object.keys(modes).map(m=>'<button class="modeRow '+(c.mode===m?'chosen':'')+'" data-m="'+m+'"><b>'+m+'</b><span>'+modes[m]+'<small>'+modeText[m]+'</small></span>'+(c.mode===m?icon('ok'):'')+'</button>').join(''))
+  all('[data-m]').forEach(b=>b.onclick=()=>{setKey('mode',b.dataset.m);closeParam();notice(modes[c.mode]+'模式')})
+ }else if(locked){
+  $('reading').textContent=$('evValue').textContent+' EV'
+  param.insertAdjacentHTML('beforeend','<p>手动模式下，曝光表显示与参考亮度的差距。偏暗就放慢快门、开大光圈或提高 ISO，偏亮就反向调节。</p>')
+ }else{
+  let list=lists[k],idx=sliderPos(k);$('reading').textContent=fmt(k,c[k])
+  param.insertAdjacentHTML('beforeend','<div class="range"><button class="mini" id="lower" aria-label="减一档">'+icon('minus')+'</button><input type="range" id="slider" aria-label="'+hdr+'" min="0" max="'+(list.length-1)+'" value="'+idx+'"><button id="higher" class="mini" aria-label="加一档">'+icon('plus')+'</button></div><p><span class="gold" id="modeHint">'+(['a','t'].includes(k)?modes[c.mode]+' · ':'')+'</span>'+tips[k]+'</p>')
+  if(k==='focal'){
+   const presets=[13,24,50,85,200]
+   param.querySelector('p').outerHTML='<div id="lensStops">'+presets.map(mm=>'<button data-mm="'+mm+'" aria-label="'+mm+' mm">'+mm+'</button>').join('')+'</div><p id="lensType"></p>'
+   all('[data-mm]').forEach(b=>b.onclick=()=>setKey('focal',+b.dataset.mm))
+   lensInfo()
+  }
+  $('slider').oninput=()=>setKey(k,list[Number($('slider').value)])
+  $('lower').onclick=()=>setKey(k,list[max(0,sliderPos(k)-1)])
+  $('higher').onclick=()=>setKey(k,list[min(list.length-1,sliderPos(k)+1)])
+ }
+ $('dismiss').onclick=closeParam
+}
+function lensInfo(){
+ const mm=c.focal,category=mm<20?'超广角':mm<40?'广角':mm<70?'标准':mm<135?'中长焦':'长焦'
+ all('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mm===mm))
+ $('slider').setAttribute('aria-valuetext',mm+' mm')
+ $('lower').disabled=mm===13;$('higher').disabled=mm===200
+ $('lensType').innerHTML='<b class="gold">'+category+' · 长边视角 '+angleOfView(mm).toFixed(1)+'°</b><br>'+(mm<20?'靠近前景，留意画面边缘的拉伸。':mm>=85?'打开「微调」，更容易对准远处的细节。':'先点主体再变焦，可保留它在画面里的位置。')
+}
+function zoom(dir){
+ const next=dir>0?lenses.find(n=>n>c.focal):[...lenses].reverse().find(n=>n<c.focal)
+ if(next!=null)setKey('focal',next)
+}
+let homeSpot=spots[0],homeAir=true
+function showRegion(value){
+ $('mission').hidden=value
+ $('radar').hidden=!value
+ $('credits').hidden=!value
+ $('game').classList.toggle('inLA',value)
+}
+function currentStreet(){
+ const road=closestStreet(c.x,c.z,37)
+ const {near,d}=nearestPlace(c.x,c.z)
+ const street=road&&streetNames[road.row.m]
+ const dist=hypot(homeSpot.x-c.x,homeSpot.z-c.z)
+ spot=dist<92?homeSpot.name:d<245?near.name:street||(d<2400?near.name+'附近':'洛杉矶区域')
+ $('place').textContent=spot
+ $('streetName').textContent=street||spot
+ $('radar').title=coordText(c.x,c.z)+' · 打开地图'
+}
+function mapNow(){
+ if(!c.metro)return locationMenu(true,true)
+ modal('洛杉矶大地图',metroTemplate())
+ dialog.className='mapPanel metroPanel'
+ unmap=mountRegion(c,travel,regionPicker,closeAll)
+}
+function regionPicker(){
+ const tabs='<div class="sceneTabs"><button aria-pressed="true">全城漫游</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
+ const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
+ const list=[...spots.slice(30),...spots.slice(0,30)].map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img src="./places/earth'+p.id+'.jpg?v=7" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
+ modal('洛杉矶 · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · 搜店名、街道或坐标</button><p class="atlasNote">店名来自开放地图，橱窗与装修为模拟。点小东京看灯笼，或去六街大桥拍拱门。</p><div class="destinations">'+list+'</div>'+credit)
+ dialog.className='atlas earthPicker'
+ $('practice').onclick=()=>locationMenu(true)
+ $('bayPractice').onclick=()=>locationMenu(false)
+ $('panCity').onclick=mapNow
+ all('[data-sky]').forEach(b=>b.onclick=()=>{c.light=+b.dataset.sky;update();dirty=true;closeAll()})
+ all('[data-real]').forEach(b=>b.onclick=()=>travel(spots[+b.dataset.real]))
+}
+async function travel(p,air=!!p.h,initial=false){
+ const wasReady=ready
+ ready=false;closeAll()
+ $('start').hidden=false
+ $('start').innerHTML='<img src="logo.svg" alt=""><strong>洛杉矶 · 城市漫游</strong><span>正在载入附近的街道与建筑…</span>'
+ let ok=false
+ try{
+  await Promise.all([requestFrame(p.x,p.z).then(v=>ok=v),streetIndex().catch(()=>{})])
+  if(!ok)throw Error('city loading interrupted')
+ }catch(error){
+  console.warn('Geography unavailable',error)
+  if(initial)throw error
+  $('start').hidden=true;ready=wasReady
+  notice('街区加载失败，请稍后重试');return
+ }
+ homeSpot=p;homeAir=air
+ const oldYaw=c.yaw
+ let {x,z}=p,yaw=p.yaw??oldYaw
+ if(!air&&!p.pinned&&(p.id!=null||p.road)){
+  const q=closestStreet(x,z,86)
+  if(q){x=q.x;z=q.z;yaw=q.yaw+(cos(q.yaw-yaw)<0?PI:0)}
+ }
+ task=-1;done=cityDone;lessons=cityLessons;stations=cityNames;place=0
+ const focal=p.focal??c.focal
+ Object.assign(c,{metro:true,city:true,flying:false,x,z,yaw,pitch:air?(p.h?p.pitch:-.41):min(.14,max(-.1,p.pitch??.03)),focal:(p.id!=null||p.shop)&&innerWidth<innerHeight?max(13,round(focal*.66)):focal,light:p.light??c.light,mode:'P',a:5.6,t:500,iso:100,ev:0,oceanSun:false})
+ let landing
+ if(!air)landing=land(c)
+ if(air||landing==='home')takeOff(c,p.h||86,air?c.pitch:-.41)
+ if(!c.flying&&p.id===2){
+  c.yaw=atan2(-10885.2-c.x,-2406.2-c.z)
+  c.pitch=.113;c.focal=innerWidth<innerHeight?24:40
+ }
+ if(p.restore){
+  const {mode,a,t,iso,ev,pitch}=p.restore
+  Object.assign(c,{mode,a,t,iso,ev,pitch})
+ }
+ moved=true;previousTilt=c.pitch;dirty=true;customZoom=false;clock=0
+ clearMark();showRegion(true);resetFocus();c.focus=p.restore?.focus??(air?180:35)
+ travelUI();currentStreet();drawMini(c);update();save()
+ if(!initial){
+  // Show the new scene before taking the loading layer away.
+  draw(c,high?1:-1);fly(c,clock,false);dirty=false
+  ready=wasReady;$('start').hidden=true
+  notice(landing==='home'?'附近没有可站立的地面，已切到航拍':landing==='near'?'已落到附近的空地':p.name+' · '+(air?'航拍':'地面'))
+ }
+}
+
+function locationMenu(city=c.city,map=false){
+ if(city&&map){
+  modal('洛杉矶地图',template())
+  dialog.className='mapPanel'
+  $('viewMap').onclick=()=>locationMenu(true)
+  unmap=mountMap(c,place,cityDone,(p,air)=>{
+   if(p.i==null)return dropPin(p,air)
+   if(p.height)return jumpAir(p.air)
+   jumpTo(p.i)
+  })
+  return
+ }
+ modal('场景与机位',picker({city,c,place,completed:city?cityDone:[],times}))
+ dialog.className='atlas'
+ if($('walkCity'))$('walkCity').onclick=()=>c.metro?regionPicker():travel(homeSpot,homeAir)
+ all('[data-area]').forEach(b=>b.onclick=()=>locationMenu(b.dataset.area==='la'))
+ if($('viewMap'))$('viewMap').onclick=()=>locationMenu(true,!map)
+ all('[data-air]').forEach(b=>b.onclick=()=>jumpAir(+b.dataset.air))
+ function jumpAir(index){
+  const v=airViews(city)[index]
+  closeAll()
+  if(c.metro||c.city!==city)enter(city)
+  task=-1;grid=false
+  Object.assign(c,{a:5.6,t:500,iso:100,ev:0,mode:'P',light:v.light})
+  locate(v.station)
+  spot=v.name
+  Object.assign(c,{x:v.x,z:v.z,pitch:v.pitch,yaw:v.yaw,focal:innerWidth<innerHeight?max(13,round(v.focal*.64)):v.focal})
+  takeOff(c,v.height,v.pitch)
+  previousTilt=c.pitch<=-PI/2+.001?-.39:c.pitch
+  moved=true;dirty=true;travelUI();update();save()
+  notice(v.name+' · 航拍 '+altitude(c).toFixed(0)+' m')
+ }
+ all('[data-l]').forEach(b=>b.onclick=()=>jumpTo(+b.dataset.l))
+ function jumpTo(i){
+  const same=!c.metro&&c.city===city,free=task<0&&!c.metro
+  closeAll()
+  if(!same)enter(city)
+  grid=false;c.light=city?locations[i][5]:0
+  task=free?-1:city?i:[0,1,2,-1][i]
+  if(!same||!free)Object.assign(c,{a:5.6,t:500,iso:100,ev:0,mode:'P'})
+  locate(i);save()
+  notice((city?'洛杉矶 · ':'')+stations[i]+' · '+times[c.light])
+ }
+ all('[data-time]').forEach(b=>b.onclick=()=>{c.light=+b.dataset.time;update();dirty=true;closeAll()})
+}
+// Keep the active lesson and its reset camera stable as the photographer
+// moves. The location label and the album record follow the actual camera.
+function updateDistrict(){
+ if(c.metro)return currentStreet()
+ if(!c.city)return
+ let nearest=-1,distance=12
+ for(let i=0;i<locations.length;i++){
+  const d=hypot(c.x-locations[i][0],c.z-locations[i][1])
+  if(d<distance){nearest=i;distance=d}
+ }
+ const name=nearest<0?districtAt(c.x,c.z):stations[nearest]
+ if(name!==(spot||stations[place])){spot=name;$('place').textContent=name}
+}
+function dropPin(p,air){
+ const height=c.flying?altitude(c):30
+ const {focal,yaw,light}=c
+ closeAll()
+ if(c.metro||!c.city)enter(true)
+ task=-1
+ // Store the closest real station as the safe reset point.
+ let best=Infinity,near=0
+ locations.forEach(([u,v],i)=>{const d=hypot(u-p.x,v-p.z);if(d<best){best=d;near=i}})
+ locate(near)
+ Object.assign(c,{x:p.x,z:p.z,yaw,focal,light,oceanSun:p.z< -78,pitch:0})
+ let result='here'
+ if(air){takeOff(c,max(5,height),-.62);previousTilt=c.pitch}
+ else result=land(c)
+ if(result==='home')return c.metro?notice('下方没有可降落的空地，请飞近陆地'):currentHome()
+ spot=districtAt(c.x,c.z);updateDistrict()
+ resetFocus();moved=true;dirty=true;travelUI();update();save()
+ notice(spot+' · '+(air?'自由航拍':result==='near'?'已移到附近空地':'自由拍摄'))
+}
+function missionMenu(){
+ modal((c.city?'洛杉矶':'白帆海岸')+' · '+done.length+' / '+lessons.length,(task>=0?'<div class="tip"><b class="gold">本关提示　</b>'+lessons[task][2]+'</div>':'')+lessons.map((s,i)=>'<button data-task="'+i+'" class="taskRow '+(i===task?'chosen':'')+'"><b>'+(done.includes(i)?icon('ok'):pad(i+1))+'</b><span>'+s[0]+'<small>'+s[1]+'</small></span>'+icon('right')+'</button>').join('')+'<div class="row"><button class="secondary" data-task="-1">自由拍摄</button><button class="primary" data-task="'+max(0,task)+'">'+(task===-1?'开始练习':'重开本关')+'</button></div>')
+ all('[data-task]').forEach(b=>b.onclick=()=>lesson(+b.dataset.task))
+}
+const speedHelp='<p>'+gears.map(({label,kmh},i)=>(i+1)+' 键 '+label+' '+kmh+' km/h').join('，')+'。高速档逐渐加速，松手即停。地面和飞行都能换档，直升机档只改变速度。按住 Shift 可慢速移动。</p>'
+function help(){
+ if(c.metro){
+  modal('洛杉矶 · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换光线、34 个漫游机位或回到摄影练习。点左上角小地图或按 M，可搜索店名、地标、街道及坐标。试试 Daikokuya 或 Amoeba Music，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆或用 WASD 移动，按 1–6 或点移速旁的下拉按钮选档。F 起飞或降落，E 上升、Q 下降，T 俯拍。无人机最高离地 600 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。按空格或黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
+  $('realGuide').onclick=regionPicker;return
+ }
+ modal('摄影入门指南','<div class="tip">点顶部地点可以切换洛杉矶和白帆海岸，还可以选择光线。洛杉矶是缩比例创作，街道和距离仅供游戏取景。点左上角地图或按 M，可搜索机位、拖动地图和双指缩放。蓝点标出当前位置，点空地可自选地面或航拍机位，建筑和水面的地面落点会移到附近空地。点黄色快门，照片里不会出现按钮和辅助线。拍完可以看点评，也能重新取景。</div><h3>取景与走动</h3><p>拖动画面转动镜头，轻点主体对焦。按住左下角「移动」摇杆并推向想去的方向，轻点方向标记可以微调位置。电脑也可用 WASD 移动。点摇杆上方的移速键循环换档，点旁边的下拉按钮或按 1–6 直接选档。</p>'+speedHelp+'<p>点右侧焦距数字可在 13–200 mm 之间按 1 mm 调节，也可以用双指、滚轮或右侧加减键变焦。</p><h3>无人机航拍</h3><p>点「无人机」或按 F 起飞。摇杆控制平移，按住上、下箭头或 E / Q 升降，松开悬停。移速键仍可用。高度以地面或海面为基准，最高 120 米。点「俯拍」或按 T 垂直向下看，再按一次恢复角度。</p><p>点「降落」或再按 F 落到附近空地。切机位、重置机位会回到地面，移速档位保留。试着从日落大道升到 30 米，俯拍马路上的几何图形。</p><p>短距离拖动可细调构图，长距离拖动可快速转身。打开「微调」或按住 Shift 可进一步降低灵敏度，方向键可逐步调整。</p><p>默认围绕画面中心变焦。先点主体对焦再变焦，镜头会自动转向，尽量保留对焦点的构图位置。只要它还在画面里，走近或后退时对焦距离就会跟着更新。点右下角可回到推荐机位。</p><h3>从自动到手动</h3><p>用 P 档开始。调光圈会进入 A 档，调快门会进入 S 档，另一项由相机搭配。点模式可以切到 M 档，同时控制三项参数。</p><h3>光圈、快门和感光度</h3><p>小 F 值能让背景更虚。快门从 1/60 调到 1/1000 秒，动作更清楚，进光也更少。提高 ISO 会让照片变亮，同时增加噪点。</p><h3>试试三分法</h3><p>打开九宫格，把主要拍摄对象对准一条竖线，让左侧的海面有空间。点任务卡可查看每一关的提示。</p><p>空格拍摄 · M 地图 · G 网格 · R 重置机位 · H 帮助 · Esc 关闭</p><div class="row"><button class="primary" id="go">开始取景</button></div>');$('go').onclick=closeAll
+}
+function settings(){
+ let sw=(k,name,v)=>'<button class="line" id="'+k+'">'+name+'<span class="switch '+(v?'yes':'')+'"></span></button>'
+ modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
+ $('panRate').oninput=e=>{rate=Number(e.target.value)/100;$('rateValue').textContent=e.target.value+'%';save()}
+ $('noise').onclick=()=>{sound=!sound;save();settings();if(sound)clickSound()}
+ $('lines').onclick=()=>{grid=!grid;update();settings()}
+ $('quality').onclick=()=>{high=!high;save();dirty=true;settings()}
+ if($('full'))$('full').onclick=async()=>{closeAll();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('当前浏览器未允许全屏')}}
+ $('restore').onclick=()=>{Object.assign(c,{mode:'P',ev:0,iso:100,a:5.6,t:500,focal:28});fine=false;rate=1;fineUI();save();resetFocus();update();dirty=true;closeAll();notice('已恢复默认取景和程序自动模式')}
+}
+function judge(){
+ let {W,H}=view(),ev=exposure(c)
+ function point(x,y,z){let [u,v,d]=project(x,y,z);return {x:u/W,y:v/H,d,in:d>0&&u>.018*W&&v>.018*H&&u<.982*W&&v<.982*H&&pick(u/W,v/H)>d*.8}}
+ let light=abs(ev)<1.1,technical=abs(ev)<.55&&c.iso<=800
+ let answer=(pass,good,tip)=>({pass,stars:pass?good&&technical?3:2:1,title:pass?(task<0?'照片已收录':'完成 · '+lessons[task][0]):'再试一次',text:tip})
+ if(c.city&&task>=0)return gradeCity(c,task,point,answer,focus,ev)
+ if(!light&&task!==4)return answer(false,false,ev<0?'照片偏暗。减慢快门或提高 ISO，让曝光表更接近 0。':'高光太亮，细节容易丢失。试着收小光圈或降低 ISO。')
+ if(task<0)return answer(true,true,c.iso>=1600?'高 ISO 会增加噪点。试着降低 ISO 再拍一张，看看天空的变化。':c.a<=2.8?'大光圈适合突出近处的主体。试试在同一机位收小光圈，比较远处的细节。':'试着保持相同焦距，走近一点再拍。观察前景和远景之间的大小关系。')
+ let [tx,ty,tz]=tower
+ if(task===0){
+  let top=point(tx,ty+11.1,tz),mid=point(tx,ty+5,tz),base=point(tx,ty+.51,tz)
+  if(!top.in||!base.in||!mid.in)return answer(false,false,'灯塔还没完整入镜。缩小焦距或后退几步，给塔顶和塔底都留点空间。')
+  let diff=mid.x-2/3
+  if(abs(diff)>.071)return answer(false,false,'灯塔有点靠'+(diff<0?'左，向右':'右，向左')+'拖动画面，让它贴近右侧三分线。可以点右上角打开九宫格。')
+  return answer(true,abs(diff)<.035,lessons[task][3])
+ }
+ if(task===1){
+  let sail=point(-11.8,2.4,47)
+  if(c.focal<50)return answer(false,false,'船帆还可以再大一点。点右侧 ＋ 把焦距调到 50 mm 或更长。')
+  if(!point(-11.8,.12,47).in||!point(-11.8,5.3,47).in||!sail.in||!point(-13.6,.58,47).in||!point(-9.86,.58,47).in)return answer(false,false,'黄白帆船没有完整入镜。点「重置机位」，用 50 mm 对准海面上的帆船。')
+  if(c.focus<10)return answer(false,false,'焦点还停在近处。轻点白色船帆对焦，再拍一张。')
+  return answer(true,abs(sail.x-.5)<.21,lessons[task][3])
+ }
+ if(task===2){
+  if(c.a>2.8)return answer(false,false,'把光圈调到 F2.8、F2 或 F1.4。数字越小，光圈就越大。')
+  if(!focus||c.focus>4)return answer(false,false,(focus?'这次对焦在 '+c.focus.toFixed(1)+' 米处。':'')+'点一下画面下方的花或木桩。对焦距离小于 4 米时，再按快门。')
+  if(![.2,.5,.8].some(x=>pick(x,.22)>c.focus*1.8))return answer(false,false,'已经对焦到近处了。稍微抬高镜头，把远处的景色也带进画面。')
+  return answer(true,c.focus<3.4,lessons[task][3])
+ }
+ if(task===3){
+  if(c.t<1000)return answer(false,false,'当前快门为 '+fmt('t',c.t)+' 秒。把分母调到 1000 或更大，动作会更清晰。')
+  if(!visible.length)return answer(false,false,'这次没有拍到海鸥。重置机位，等海鸥进入画面再按快门。')
+  if(c.focus<5)return answer(false,false,'焦点停在前景，试着轻点天空重新对焦。')
+  return answer(true,visible.length>1,lessons[task][3])
+ }
+ if(c.light!==1||c.mode!=='M')return answer(false,false,'先在顶部选择日落，再点相机模式选 M 手动曝光。')
+ let sun=point(c.x-14.2,c.y+10.4,c.z+100)
+ if(!sun.in)return answer(false,false,'太阳在海平线上方。重置机位或向海面转动镜头，把太阳放进画面。')
+ if(abs(ev)>.75)return answer(false,false,ev<0?'画面偏暗。试着把快门放慢到 1/60 秒，观察曝光表。':'画面偏亮。把 ISO 降到 100，或用更快的快门。')
+ return answer(true,true,lessons[task][3])
+}
+let audioCtx
+function clickSound(){
+ if(!sound)return
+ try{
+  audioCtx??=new (window.AudioContext||window.webkitAudioContext)()
+  let ctx=audioCtx;ctx.resume()
+  for(let j=0;j<2;j++){
+   let len=Math.floor(.074*ctx.sampleRate),b=ctx.createBuffer(1,len,ctx.sampleRate),s=b.getChannelData(0)
+   for(let i=0;i<len;i++)s[i]=(Math.random()-.5)*.53*Math.exp(-i/len*(j?6:11))
+   let node=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+   node.buffer=b;filter.type='bandpass';filter.frequency.value=j?1300:2600;node.connect(filter);filter.connect(ctx.destination);node.start(ctx.currentTime+.078*j)
+  }
+ }catch{}
+}
+function shoot(){
+ if(!ready||shooting||dialog.open)return
+ closeParam();shooting=true;stopMoving();clickSound()
+ $('flash').animate([{opacity:0},{opacity:.9,offset:.17},{opacity:0}],{duration:320})
+ requestAnimationFrame(()=>{
+  try{
+   trackFocus();draw(c,2);fly(c,clock,!c.city&&task===3,true)
+   let result=judge(),p={id:Date.now(),src:capture(),...result,info:{...c,height:c.flying?altitude(c):0,location:spot||stations[place]},task}
+   if(result.pass&&task>=0&&!done.includes(task)){done.push(task);save();update()}
+   store(p);review(p,true)
+  }finally{shooting=false;dirty=true}
+ })
+}
+function review(p,fresh){
+ let t=p.info,ex=[(t.location||'白帆海岸').replace(/[<>&]/g,'')+(t.height?' · 航拍 '+t.height.toFixed(1)+' m':''),t.focal+' mm',fmt('a',t.a),fmt('t',t.t)+(t.t===1?'':' s'),'ISO '+t.iso,times[t.light]].join('</span><span>')
+ let next=fresh&&p.task>=0&&p.pass
+ modal(fresh?'拍摄回放':'照片详情','<img class="result" alt="本次拍摄的风景" src="'+p.src+'"><div class="exif"><span>'+ex+'</span></div><div class="review"><h3>'+p.title+'</h3><div class="stars" aria-label="'+p.stars+' 星">'+[1,2,3].map(k=>'<i class="'+(k<=p.stars?'gold':'')+'">'+icon('star')+'</i>').join('')+'</div></div><p>'+p.text+'</p><div class="row">'+(!fresh?'<button class="mini" id="remove" aria-label="删除照片">'+icon('trash')+'</button>':'')+'<a class="secondary" download="Suntrail-'+p.id+'.jpg" href="'+p.src+'">'+icon('save')+'保存照片</a><button class="secondary" id="again">'+(fresh?'继续拍摄':'返回相册')+'</button>'+(fresh&&p.task>=0?'<button class="primary" id="next">'+(next?p.task===lessons.length-1?'自由拍摄':'下一关':'查看提示')+'</button>':'')+'</div>',true)
+ if(t.metro&&Number.isFinite(t.x)&&Number.isFinite(t.z)){
+  const retake=document.createElement('button')
+  retake.id='retake';retake.className='secondary'
+  retake.textContent=coordText(t.x,t.z)+'　回到机位'
+  retake.onclick=()=>travel({name:t.location,x:t.x,z:t.z,h:t.height,yaw:t.yaw,pitch:t.pitch,focal:t.focal,light:t.light,restore:t},!!t.flying)
+  dialog.querySelector('.exif').after(retake)
+ }
+ $('again').onclick=fresh?closeAll:album
+ if($('next'))$('next').onclick=()=>next?lesson(p.task===lessons.length-1?-1:p.task+1):missionMenu()
+ if($('remove'))$('remove').onclick=()=>{
+  modal('删除这张照片？','<p>这张照片将从当前浏览器的相册中移除。</p><div class="row"><button class="secondary" id="cancel">取消</button><button class="primary" id="del">删除</button></div>')
+  $('cancel').onclick=()=>review(p,false);$('del').onclick=()=>{store(p,true);album()}
+ }
+}
+function album(){
+ modal('我的相册 · '+photos.length,'<p>'+(db?'最近 24 张照片保存在当前浏览器。点击照片可查看参数或下载原图。':'本次游玩期间暂存照片，请及时下载。')+'</p>'+(photos.length?'<div class="albumGrid">'+photos.map((p,i)=>'<button data-photo="'+i+'"><img src="'+p.src+'" alt="拍摄作品 '+(photos.length-i)+'">'+p.info.focal+' mm　'+fmt('a',p.info.a)+'　'+fmt('t',p.info.t)+'</button>').join('')+'</div>':'<div class="tip">这里还没有照片。点黄色快门，拍下你的第一张风景吧。</div><div class="row"><button class="primary" id="back">去拍照</button></div>'),true)
+ if(photos.length>=2){
+  dialog.querySelector('.albumGrid').insertAdjacentHTML('beforebegin','<div class="row"><button id="compare" class="secondary">'+icon('photos')+'对比两张照片</button></div>')
+  $('compare').onclick=()=>compare(1,0)
+ }
+ if($('back'))$('back').onclick=closeAll
+ all('[data-photo]').forEach(b=>b.onclick=()=>review(photos[+b.dataset.photo],false))
+}
+function compare(i,j){
+ let a=photos[i],b=photos[j]
+ function card(row,idx,side){
+  let t=row.info
+  let options=photos.map((p,k)=>'<option value="'+k+'" '+(idx===k?'selected':'')+' '+(k===(idx===i?j:i)?'disabled':'')+'>照片 '+(photos.length-k)+' · '+times[p.info.light]+'</option>').join('')
+  return '<section><select id="pick'+side+'" aria-label="选择照片 '+side+'">'+options+'</select><img alt="对比照片 '+side+'" src="'+row.src+'"><div class="exif"><span>'+t.focal+' mm</span><span>'+fmt('a',t.a)+'</span><span>'+fmt('t',t.t)+'</span><span>ISO '+t.iso+'</span></div></section>'
+ }
+ let u=a.info,v=b.info
+ let note=[]
+ if((u.height||0)!==(v.height||0))note.push('比较高低机位的透视。从上方拍摄时，近处的物体遮挡得更少，道路和屋顶的形状更突出。')
+ if(u.a!==v.a)note.push('F 值更小的那张，景深通常更浅。比较前景花丛和远处树木的清晰度。')
+ if(u.focal!==v.focal)note.push('焦距越长，视角越窄。同一机位下，远处的主体会显得更大。')
+ if(u.focus!==v.focus)note.push('两张照片对焦距离不同。看看焦点从近景移向远方时，画面里哪些细节更清晰。')
+ if(u.t!==v.t)note.push('快门越快，曝光时间越短。对比飞鸟翅膀的边缘，看有没有拖影。')
+ if(u.iso!==v.iso)note.push('ISO 更高的照片，天空和暗部的颗粒更明显。')
+ if(u.light!==v.light)note.push('光线变化后，试着比较天空的颜色和阴影中的细节。')
+ if(abs(exposure(u)-exposure(v))>.4)note.push('两张的曝光相差约 '+abs(exposure(u)-exposure(v)).toFixed(1)+' 档。注意比较白云和灯塔上的高光。')
+ modal('照片对比','<div class="pair">'+card(a,i,'A')+card(b,j,'B')+'</div><div class="tip">'+(note.slice(0,2).join(' ')||'两张的拍摄参数相同。观察主体在画面中的位置、边缘的留白和飞鸟的姿态。')+'</div><div class="row"><button class="secondary" id="back">返回相册</button><button class="primary" id="try">继续拍摄</button></div>',true)
+ $('pickA').onchange=e=>compare(+e.target.value,j)
+ $('pickB').onchange=e=>compare(i,+e.target.value)
+ $('back').onclick=album;$('try').onclick=closeAll
+}
+function fineUI(){
+ $('fine').setAttribute('aria-pressed',fine||keys.has('shift'))
+}
+function releaseCapture(id,pid){
+ if(pid==null)return
+ const el=$(id)
+ try{if(el.hasPointerCapture(pid))el.releasePointerCapture(pid)}catch{}
+}
+function capturePointer(el,id){try{el.setPointerCapture(id)}catch{}}
+function clearStick(){
+ const id=pointer
+ pointer=null;joy=[0,0];$('stick').style.transform='none'
+ releaseCapture('joystick',id)
+}
+function clearLift(){
+ const id=liftPointer,btn=lift>0?'rise':'lowerDrone'
+ liftPointer=null;lift=0;releaseCapture(btn,id);liftUI()
+}
+function brake(){
+ launchTime=velocityX=velocityZ=0
+}
+function stopMoving(){
+ brake()
+ // A modal (notably the scene picker) can swallow the previous pointerup.
+ // Clear ownership as well as the visual position, then release any captures.
+ keys.clear();fineUI();clearStick();clearLift()
+ const ids=[...touches.keys()]
+ touches.clear();startDrag=null;pinch=null
+ for(const id of ids)releaseCapture('field',id)
+ blockAt=0;inputTime=performance.now()
+}
+function liftUI(){
+ $('rise').classList.toggle('pressed',lift>0||keys.has('e'))
+ $('lowerDrone').classList.toggle('pressed',lift<0||keys.has('q'))
+}
+function telemetry(){
+ if(!c.flying)return
+ const h=altitude(c).toFixed(1)+' m',vertical=c.pitch<=-PI/2+.001
+ if($('altitude').textContent!==h)$('altitude').textContent=h
+ const label=vertical?'复位':'俯拍'
+ if($('tiltLabel').textContent!==label){
+  $('tiltLabel').textContent=label
+  $('nadir').setAttribute('aria-pressed',vertical)
+ }
+}
+function travelUI(){
+ const flying=!!c.flying
+ $('airControls').hidden=!flying
+ document.querySelector('.airHint').hidden=!flying
+ const {label,kmh}=gears[gear]
+ $('gearName').textContent=label
+ $('gearRate').textContent=kmh+' km/h'
+ $('speed').setAttribute('aria-label','切换移速，当前'+label+' '+kmh+' km/h')
+ $('speed').title='下一档 · '+gears[(gear+1)%gears.length].label
+ $('drone').setAttribute('aria-pressed',flying)
+ $('flightLabel').textContent=flying?'降落':'无人机'
+ $('stick').textContent=flying?'平移':'移动'
+ telemetry()
+}
+function speedPicker(){
+ if(!ready||shooting||dialog.open)return
+ const choices=gears.map(({label,kmh},i)=>'<button data-gear="'+i+'" aria-pressed="'+(i===gear)+'"><kbd>'+(i+1)+'</kbd><span>'+label+'<small><b>'+kmh+'</b> km/h</small></span></button>').join('')
+ modal('移动速度','<div class="gearGrid">'+choices+'</div><p>地面和飞行共用这六档。轻推摇杆可慢行，松开即停。直升机档不会自动起飞。</p>')
+ dialog.classList.add('gearDialog')
+ all('[data-gear]').forEach(b=>b.onclick=()=>shiftGear(+b.dataset.gear))
+}
+function shiftGear(i){
+ if(dialog.open)closeAll()
+ if(gear!==i){syncInput();brake()}
+ gear=i;travelUI()
+ notice(gears[i].label+'档 · '+gears[i].kmh+' km/h')
+}
+function toggleDrone(){
+ if(!ready||shooting||dialog.open)return
+ closeParam();stopMoving()
+ if(c.flying){
+  const result=land(c)
+  if(result==='home')return c.metro?notice('下方没有可降落的空地，请飞近陆地'):currentHome()
+  if(c.city)updateDistrict()
+  else if(spot){spot='';update()}
+  notice(result==='near'?'已在附近空地降落':'已降落')
+ }else{
+  takeOff(c);previousTilt=c.pitch
+  notice('已起飞 · 点升降按钮或按 E / Q')
+ }
+ resetFocus();travelUI();moved=true;dirty=true
+}
+function toggleTilt(){
+ if(!c.flying)return
+ if(c.pitch<=-PI/2+.001)c.pitch=previousTilt
+ else{previousTilt=c.pitch;c.pitch=-PI/2}
+ resetFocus();telemetry();moved=true;dirty=true
+}
+function connect(){
+ $('speed').onclick=()=>shiftGear((gear+1)%gears.length)
+ $('speedSelect').onclick=speedPicker
+ $('drone').onclick=toggleDrone;$('nadir').onclick=toggleTilt
+ $('fine').onclick=()=>{fine=!fine;fineUI();notice(fine?'微调已开启 · 基础速度的 16%':'已恢复正常转动')}
+
+ $('gridToggle').onclick=()=>{grid=!grid;update()};$('help').onclick=help;$('settings').onclick=settings
+ $('mapOpen').onclick=mapNow;$('radar').onclick=mapNow
+ $('location').onclick=()=>c.metro?regionPicker():locationMenu();$('mission').onclick=missionMenu;$('shoot').onclick=shoot;$('home').onclick=currentHome;$('album').onclick=album
+ all('[data-key]').forEach(b=>b.onclick=()=>control(b.dataset.key))
+ $('focal').onclick=()=>control('focal');$('plus').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(-1)
+ let field=$('field'),joypad=$('joystick')
+ function moveStick(e){
+  if(pointer!==e.pointerId)return
+  let box=joypad.getBoundingClientRect(),x=e.clientX-box.left-box.width/2,y=e.clientY-box.top-box.height/2
+  let length=hypot(x,y),travel=box.width*.29
+  let speed=clamp((length-3)/(travel-3))
+  joy=length>3?[speed*x/length,-speed*y/length]:[0,0]
+  $('stick').style.transform='translate('+joy[0]*travel+'px,'+(-joy[1]*travel)+'px)'
+ }
+ joypad.onpointerdown=e=>{
+  if(!ready||shooting||dialog.open||e.button!==0)return
+  e.preventDefault();closeParam();clearStick()
+  syncInput();stickTime=performance.now();pointer=e.pointerId;capturePointer(joypad,pointer);moveStick(e)
+ }
+ joypad.onpointermove=moveStick
+ function releaseStick(e){
+  if(e.pointerId!==pointer)return
+  if(e.type==='pointerup'&&!shooting&&!dialog.open){
+   syncInput()
+   const elapsed=(performance.now()-stickTime)/1000
+   if(elapsed<.064&&hypot(...joy)>.35)walk(.064-elapsed)
+   if(elapsed<.3&&hypot(...joy)<.05)notice('按住摇杆向外拖动，或轻点四周的方向标记')
+  }
+  clearStick()
+ }
+ joypad.onpointerup=joypad.onpointercancel=joypad.onlostpointercapture=releaseStick
+ function releaseLift(e){
+  if(e.pointerId!==liftPointer)return
+  if(e.type==='pointerup'&&!shooting&&!dialog.open){
+   syncInput()
+   const elapsed=(performance.now()-liftTime)/1000
+   if(elapsed<.072)walk(.072-elapsed)
+  }
+  clearLift()
+ }
+ for(const [id,dir] of [['rise',1],['lowerDrone',-1]]){
+  const btn=$(id)
+  btn.onpointerdown=e=>{
+   if(!c.flying||shooting||dialog.open||e.button!==0)return
+   e.preventDefault();closeParam();clearLift()
+   syncInput();lift=dir;liftTime=performance.now();liftPointer=e.pointerId
+   capturePointer(btn,liftPointer);liftUI()
+  }
+  btn.onpointerup=btn.onlostpointercapture=btn.onpointercancel=releaseLift
+  btn.onclick=e=>{if(!e.detail&&c.flying&&liftPointer==null){lift=dir;walk(.1);clearLift()}}
+ }
+ field.onpointerdown=e=>{
+  if(!ready||shooting||dialog.open||e.button!==0)return
+  capturePointer(field,e.pointerId)
+  touches.set(e.pointerId,[e.clientX,e.clientY])
+  if(touches.size===2){let [a,b]=touches.values();pinch=[hypot(a[0]-b[0],a[1]-b[1]),c.focal];startDrag=null;closeParam();return}
+  startDrag={x:e.clientX,y:e.clientY,sx:0,sy:0,threshold:e.pointerType==='touch'?3:1,drag:false}
+  closeParam()
+ }
+ field.onpointermove=e=>{
+  if(!touches.has(e.pointerId))return
+  touches.set(e.pointerId,[e.clientX,e.clientY])
+  if(pinch&&touches.size>=2){
+   let [a,b]=touches.values(),dist=hypot(a[0]-b[0],a[1]-b[1])
+   let v=clamp(round(pinch[1]*dist/max(pinch[0],1)),13,200)
+   if(c.focal!==v)setKey('focal',v)
+   movement=performance.now();return
+  }
+  let g=startDrag;if(!g)return
+  const x=e.clientX-g.x,y=e.clientY-g.y
+  if(!g.drag&&hypot(x,y)<g.threshold)return
+  const [yaw,pitch]=panDelta(c,innerWidth,innerHeight,g.sx,g.sy,x-g.sx,y-g.sy,fine||e.shiftKey,rate)
+  g.sx=x;g.sy=y
+  c.yaw+=yaw;c.pitch=clamp(c.pitch+pitch,minPitch(c),1.14)
+  movement=performance.now();g.drag=true;moved=true;dirty=true
+ }
+ function finishField(e){
+  if(!touches.has(e.pointerId))return
+  if(e.type==='pointerup'&&startDrag){
+   field.onpointermove(e)
+   if(!startDrag.drag)focusOn(e.clientX/innerWidth,e.clientY/innerHeight)
+  }
+  touches.delete(e.pointerId);if(touches.size<2)pinch=null;startDrag=null
+ }
+ field.onpointerup=field.onpointercancel=field.onlostpointercapture=finishField
+ // Also handle releases outside these elements where pointer capture is unavailable.
+ for(const event of ['pointerup','pointercancel']){
+  window.addEventListener(event,e=>{releaseStick(e);releaseLift(e);finishField(e)})
+ }
+ let wheel=0
+ field.onwheel=e=>{e.preventDefault();if(performance.now()-wheel>70){zoom(e.deltaY>0?-1:1);wheel=performance.now()}}
+ const keyName=e=>/^Key[WASDQEFTRMGH]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.toLowerCase()
+ window.addEventListener('keydown',e=>{
+  const speedKey=/^[1-6]$/.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey
+  if(dialog.open&&speedKey&&dialog.classList.contains('gearDialog')){
+   if(!e.repeat)shiftGear(+e.key-1)
+   return
+  }
+  if(dialog.open&&unmap&&e.code==='KeyM'&&e.target.tagName!=='INPUT'&&!e.repeat){closeAll();return}
+  if(!ready||shooting||dialog.open||e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.key==='Escape'){closeAll();return}
+  if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)shoot();return}
+  let k=keyName(e)
+  const direction=['w','a','s','d'].includes(k),vertical=c.flying&&(k==='e'||k==='q')
+  if(direction||vertical){
+   e.preventDefault()
+   // A held key can re-enter after the dialog closed on a repeat event.
+   if(!keys.has(k)){syncInput();keys.add(k);liftUI();if(!gears[gear].ramp)walk(.024)}
+   return
+  }
+  if(e.repeat)return
+  if(speedKey)return shiftGear(Number(k)-1)
+  if(k==='f')return toggleDrone()
+  if(k==='t')return toggleTilt()
+  if(k==='shift'){keys.add(k);fineUI();return}
+  if(k.startsWith('arrow')){
+   e.preventDefault();keys.add(k);arrowStart=performance.now()
+   const step=((fine||e.shiftKey) ? .3 : 1.5)/projection(innerWidth,innerHeight,c.focal)
+   c.yaw+=((k==='arrowright')-(k==='arrowleft'))*step/max(.6,cos(c.pitch))
+   c.pitch=clamp(c.pitch+((k==='arrowup')-(k==='arrowdown'))*step,minPitch(c),1.14)
+   movement=performance.now();moved=true;dirty=true;return
+  }
+  if(k==='g')$('gridToggle').click()
+  else if(k==='m')mapNow()
+  else if(k==='r')currentHome()
+  else if(k==='h')help()
+  else if(k==='+'||k==='=')zoom(1)
+  else if(k==='-')zoom(-1)
+ })
+ window.addEventListener('keyup',e=>{if(keys.has(keyName(e)))syncInput();keys.delete(keyName(e));if(e.key==='Shift')fineUI();liftUI()})
+ window.addEventListener('pagehide',stopMoving)
+ window.addEventListener('blur',stopMoving)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving()})
+ window.addEventListener('resize',resize)
+ $('game').addEventListener('pointerdown',e=>{if(active&&!param.contains(e.target)&&!e.target.closest('[data-key],#zoom,#field'))closeParam()})
+}
+function syncInput(){
+ const now=performance.now()
+ // Keep distance proportional to elapsed time during slow street uploads.
+ // Limit long stalls and never replay time spent in a dialog or background tab.
+ const seconds=clamp((now-inputTime)/1000,0,c.metro&&gears[gear].ramp?1:.25)
+ inputTime=now
+ if(seconds>0&&ready&&!shooting&&!dialog.open&&!document.hidden)walk(seconds)
+}
+function walk(dt){
+ let a=joy[0]+keys.has('d')-keys.has('a'),b=joy[1]+keys.has('w')-keys.has('s')
+ let dx=keys.has('arrowright')-keys.has('arrowleft'),dy=keys.has('arrowup')-keys.has('arrowdown')
+ const held=performance.now()-arrowStart
+ if(held<210)dx=dy=0
+ const vertical=c.flying?clamp(lift+keys.has('e')-keys.has('q'),-1,1):0
+ if((!a&&!b)||keys.has('shift'))brake()
+ if(!a&&!b&&!dx&&!dy&&!vertical){blockAt=0;return}
+ const speed=rate*(fine||keys.has('shift')?30:min(530,58+(held-210)*.62))*min(.25,dt)/projection(innerWidth,innerHeight,c.focal)
+ c.yaw+=dx*speed/max(.6,cos(c.pitch));c.pitch=clamp(c.pitch+dy*speed,minPitch(c),1.14)
+ if(a||b||vertical){
+  const slow=keys.has('shift'),x=c.x,z=c.z
+  const [side,forward]=slow?[a,b]:driveInput(a,b,gear,launchTime,dt)
+  if(!slow&&(a||b))launchTime+=dt
+  const dist=navigate(c,side,forward,vertical,dt,gear,slow)
+  if(dt>0){velocityX=(c.x-x)/dt;velocityZ=(c.z-z)/dt}
+  if(dist>0&&(a||b))updateDistrict()
+  if(dist<.00001&&dt>0){
+   const now=performance.now()
+   if(!blockAt)blockAt=now
+   if(now-blockAt>320){
+    notice(c.metro&&waitingRegion(c)?'前方街区载入中 · 稍后可继续移动':!c.flying?'前方无法通行 · 换个方向或起飞':vertical>0&&altitude(c)>=(c.metro?regionalCeiling:ceiling)-.01?'已达最高飞行高度':vertical<0?'下方有地面或障碍 · 平移或降落':'前方有遮挡或已到边界 · 升高或转向')
+    blockAt=now+2800
+   }
+   if(!dx&&!dy)return
+  }else blockAt=0
+ }
+ moved=true;dirty=true;movement=performance.now()
+}
+function loop(t){
+ let dt=clamp((t-last)/1000,0,.11);last=t
+ if(!shooting&&!dialog.open&&ready&&!document.hidden){
+  clock+=dt;syncInput()
+  if(c.metro)followRegion(c,()=>{dirty=true;currentStreet()},()=>notice('街区暂未载入，正在重试'),velocityX,velocityZ)
+  let fast=t-movement<142
+  if(!fast&&busy)dirty=true
+  if(dirty){
+   if(c.metro)drawMini(c)
+   telemetry();trackFocus();draw(c,high?1:-1,fast);focusMark();dirty=false;busy=fast
+   frameAt=0
+  }
+  if(t-frameAt>40){fly(c,clock,!c.city&&task===3);frameAt=t}
+ }
+ animation=requestAnimationFrame(loop)
+}
+async function init(){
+ try{
+  await load()
+  // Both startup paths update the exposure meter before input is connected.
+  $('meter').innerHTML=Array.from({length:19},(_,i)=>'<i data-label="'+(i%3?'':i===0?'−3':i===18?'+3':abs(i/3-3))+'"></i>').join('')+'<b></b>'
+  const requested=new URLSearchParams(location.search).get('scene')
+  let fallback=false
+  if(requested!=='la'&&requested!=='coast'&&typeof Worker!=='undefined'&&typeof DecompressionStream!=='undefined'){
+   const id=Number(new URLSearchParams(location.search).get('spot'))
+   const p=spots[id]||spots[0]
+   try{await travel(p,!!p.h,true)}catch(e){
+    console.warn('City startup failed',e)
+    clearRegion();c.metro=false;c.city=undefined;showRegion(false);fallback=true
+   }
+  }
+  if(!c.metro){
+   enter(requested==='la'?true:requested==='coast'?false:firstCity)
+   c.light=c.city?1:0;locate(0)
+   if(fallback)notice('大地图暂未载入，可从顶部地点重新进入')
+  }
+  initPreview(()=>{dirty=true});connect();resize()
+  try{openDB()}catch{}
+  draw(c,high?1:-1);fly(c,0,false);ready=true;$('start').hidden=true;dirty=false;requestAnimationFrame(loop)
+ }catch(e){console.error(e);$('start').innerHTML='<p>相机未能加载，请刷新重试。</p><button class="primary">重新加载</button>';$('start').querySelector('button').onclick=()=>location.reload()}
+}
+init()
