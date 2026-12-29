@@ -1,19 +1,22 @@
 import {shoreline} from './lake.js?v=7'
 // Tangent plane on the WGS84 ellipsoid. Metres east / north.
 const {sin,cos,sqrt,PI,asin,abs,min,max,floor,hypot}=Math
-const R=PI/180,s=sin(34.03*R),c=cos(34.03*R),e=.00669437999014132,N=6378137/sqrt(1-e*s*s)
-export const MX=32768,MZ=36864
+export const shenzhen=new URLSearchParams(globalThis.location?.search).get('city')==='sz'
+export const region=shenzhen?'sz':'metro',cityName=shenzhen?'深圳':'洛杉矶'
+const lat0=shenzhen?22.62:34.03,lon0=shenzhen?114.185:-118.38
+const R=PI/180,s=sin(lat0*R),c=cos(lat0*R),e=.00669437999014132,N=6378137/sqrt(1-e*s*s)
+export const columns=shenzhen?26:16,rows=shenzhen?16:18,MX=columns*2048,MZ=rows*2048
 export function projectLL(lat,lon){
- const u=(lon+118.38)*R,v=lat*R,n=6378137/sqrt(1-e*sin(v)**2)
+ const u=(lon-lon0)*R,v=lat*R,n=6378137/sqrt(1-e*sin(v)**2)
  return {x:n*cos(v)*sin(u),z:c*n*(1-e)*sin(v)-s*n*cos(v)*cos(u)+N*e*s*c}
 }
 export function coordinates(x,z){
- let v=34.03*R+z/6355000,u
+ let v=lat0*R+z/6355000,u
  for(let i=0;i<4;i++){
   const sv=sin(v),cv=cos(v),n=6378137/sqrt(1-e*sv*sv)
   u=asin(x/(cv*n));v+=(z-(c*n*(1-e)*sv-s*n*cv*cos(u)+N*e*s*c))/6355000
  }
- return [v/R,u/R-118.38]
+ return [v/R,u/R+lon0]
 }
 export const coordText=(x,z)=>coordinates(x,z).map(t=>t.toFixed(5)).join(', ')
 export const inBounds=(x,z)=>abs(x)<MX-24&&abs(z)<MZ-24
@@ -28,16 +31,39 @@ export function inside(x,z,p){
  }
  return yes
 }
-export async function binary(name){
- const url=new URL('./metro/'+name+'.bin',import.meta.url)
+// A block contains separately compressed cells. Decode only those in view.
+const bundles=new Map()
+function packID(id){return floor(id%columns/4)+floor(id/columns/4)*7}
+async function block(id){
+ const group=packID(id)
+ if(!bundles.has(group)){
+  if(bundles.size>=6)bundles.delete(bundles.keys().next().value)
+  const promise=download('pack'+group).catch(e=>{bundles.delete(group);throw e})
+  bundles.set(group,promise)
+ }
+ const bin=await bundles.get(group),view=new DataView(bin)
+ for(let n=0;n<view.getUint32(0,true);n++){
+  const pos=4+12*n
+  if(view.getUint32(pos,true)!==id)continue
+  const start=view.getUint32(pos+4,true)
+  return inflate(bin.slice(start,start+view.getUint32(pos+8,true)))
+ }
+ throw Error('地图缺少分块 '+id)
+}
+async function inflate(b){
+ if(new Uint8Array(b)[0]!==31)return b
+ return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+export const binary=name=>shenzhen&&typeof name==='number'?block(name):download(name)
+async function download(name){
+ const url=new URL('./'+region+'/'+name+'.bin',import.meta.url)
  let err
  for(let j=0;j<2;j++){
   try{
    const response=await fetch(url)
    if(!response.ok)throw Error('数据块 '+name+' · '+response.status)
    const b=await response.arrayBuffer()
-   if(new Uint8Array(b)[0]!==31)return b
-   return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+   return await inflate(b)
   }catch(e){err=e}
  }
  throw err
@@ -46,7 +72,7 @@ export async function jsonBin(n){return JSON.parse(new TextDecoder().decode(awai
 export function decode(buf,id){
  let i=0
  const a=new DataView(buf),byte=()=>a.getUint8(i++),u=()=>{i+=2;return a.getUint16(i-2,true)},v=()=>{i+=2;return a.getInt16(i-2,true)*.25}
- const X=(id%16)*4096-MX+2048,Z=(id>>4)*4096-MZ+2048,items=[]
+ const X=(id%columns)*4096-MX+2048,Z=floor(id/columns)*4096-MZ+2048,items=[]
  while(i<buf.byteLength){
   const k=byte(),b=byte(),m=u(),n=byte()
   let x=X+v(),z=Z+v(),l=x,r=x,d=z,t=z
@@ -59,13 +85,13 @@ export function decode(buf,id){
   }
   items.push({k,b,m,p,l,r,d,t,x:(l+r)/2,z:(d+t)/2})
  }
- if(+id===170)items.push(...shoreline())
+ if(!shenzhen&&+id===170)items.push(...shoreline())
  return items
 }
 export function cellsAround(x,z,radius){
  let ids=[]
- for(let j=max(0,floor((z-radius+MZ)/4096));j<=min(17,floor((z+radius+MZ)/4096));j++)
- for(let i=max(0,floor((x-radius+MX)/4096));i<=min(15,floor((x+radius+MX)/4096));i++)ids.push(i+j*16)
+ for(let j=max(0,floor((z-radius+MZ)/4096));j<=min(rows-1,floor((z+radius+MZ)/4096));j++)
+ for(let i=max(0,floor((x-radius+MX)/4096));i<=min(columns-1,floor((x+radius+MX)/4096));i++)ids.push(i+j*columns)
  return ids
 }
 export function terrain(data,x,z){

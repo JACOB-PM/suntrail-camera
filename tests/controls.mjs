@@ -32,7 +32,7 @@ global.document={createElement:()=>elem('can'),addEventListener:noop,getElementB
   })
  }
 }
-await import('../game.js?v=9')
+await import('../game.js?v=10')
 await new Promise(resolve=>setImmediate(resolve))
 const tick=()=>{frame(time+=70);return view().pix.slice()}
 const jump=(area,i)=>{elem('location').click();elem('area'+area).click();elem('l'+i).click();assert.equal(elem('dialog').open,false);return tick()}
@@ -80,7 +80,7 @@ assert.equal(elem('altitude').textContent,'14.0 m')
 elem('drone').click()
 assert.equal(elem('airControls').hidden,true)
 console.log('Speed shortcuts, lift taps, nadir, airborne jump, interrupted descent, re-entry and landing passed')
-for(const [i,name,kmh] of [['4','城际',160],['5','高铁',350],['6','直升机',600]]){
+for(const [i,name,kmh] of [['4','城际',160],['5','高铁',350],['6','直升机',600],['7','客机',900]]){
  key(i);up(i)
  assert.equal(elem('gearName').textContent,name)
  assert.equal(elem('gearRate').textContent,kmh+' km/h')
@@ -106,4 +106,4 @@ jump('bay',0)
 assert.equal(elem('gearName').textContent,'直升机')
 key('f');assert.equal(elem('airControls').hidden,false)
 key('1');assert.equal(elem('gearName').textContent,'步行')
-console.log('All six gear shortcuts, cycling, picker, touch braking, scene retention and flight passed')
+console.log('All seven gear shortcuts, cycling, picker, touch braking, scene retention and flight passed')

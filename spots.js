@@ -1,4 +1,4 @@
-import {projectLL} from './earth.js?v=7'
+import {shenzhen,projectLL} from './earth.js?v=10'
 // Viewpoints, not the centroids of subjects. Clockwise bearing, inclination,
 // height above surface, focal length in millimetres, light preset.
 const rows=[
@@ -37,4 +37,27 @@ const rows=[
  ['好莱坞 · 唱片店','Amoeba Music',34.1014517,-118.3251849,89,4,0,29,0],
  ['市中心 · 咖啡店','Blue Bottle Coffee',34.050855,-118.247801,-142,4,0,19,1]
 ]
-export const spots=rows.map(([name,en,lat,lon,yaw,pitch,h,focal,light],id)=>({id,pinned:id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
+const szRows=[
+ ['福田 · 平安金融中心','Futian skyline',22.54411,114.05619,218,1,310,27,1],
+ ['人才公园 · 春笋','China Resources Tower',22.51286,113.94518,329,9,91,29,0],
+ ['市民中心','Civic Center',22.54162,114.05484,1,-9,118,32,0],
+ ['罗湖双塔','Luohu skyline',22.53848,114.10353,0,1,211,28,2],
+ ['欢乐港湾 · 湾区之光','Bay Glory',22.54239,113.88252,15,3,57,28,1],
+ ['华强北步行街','Huaqiangbei',22.54348,114.081658,0,6,0,21,0],
+ ['莲花山公园','Lianhuashan',22.55572,114.05366,188,0,55,40,0],
+ ['世界之窗','Window of the World',22.53516,113.96969,353,7,28,31,1],
+ ['深圳湾大桥','Shenzhen Bay Bridge',22.47056,113.95672,342,-10,200,38,0],
+ ['深圳湾体育中心','Spring Cocoon',22.51713,113.94919,320,-19,207,30,2],
+ ['前海石公园','Qianhai',22.52991,113.88532,16,4,0,27,1],
+ ['宝安国际机场','Bao’an Airport',22.61039,113.81074,346,-16,548,34,0],
+ ['龙华 · 深圳北站','Shenzhen North',22.60807,114.02853,314,-15,198,31,0],
+ ['龙岗 · 大运中心','Universiade',22.69354,114.21605,318,-18,239,27,0],
+ ['梧桐山','Wutong Mountain',22.57862,114.19558,260,-6,356,33,0],
+ ['盐田港','Yantian Port',22.56203,114.26517,334,-16,308,35,0],
+ ['大梅沙海滨公园','Dameisha',22.59219,114.30148,68,-6,16,25,0],
+ ['大鹏 · 鹿嘴山庄','Dapeng Peninsula',22.54155,114.60678,265,-16,274,29,1],
+ ['光明科学城','Guangming',22.77819,113.93882,26,-13,287,32,0],
+ ['赛格电子市场','SEG Electronics',22.543946,114.081868,89,5,0,22,0],
+ ['坪山中心','Pingshan',22.68749,114.34468,348,-13,223,32,1]
+]
+export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light],id)=>({id,pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))

@@ -14,5 +14,5 @@ export function picker({city,c,place,completed,times}){
  const view='<div class="destinations '+(city?'':'bay')+'">'+tiles+'</div>'
  const sky='<div class="airViews"><span>'+icon('drone')+'航拍</span>'+airViews(city).map(({name,height},i)=>'<button data-air="'+i+'">'+name+'<small>'+height+' m</small></button>').join('')+'</div>'
  const help=city?locations.length+' 个地面机位共用一张缩比例地图。':'可从空中或地面开始取景。'
- return '<button id="walkCity">'+icon('map')+' 进入洛杉矶 1∶1 全城漫游</button>'+tabs+(same?time:'')+'<p class="atlasNote">'+help+' 航拍机位进入自由拍摄。</p>'+sky+view
+ return '<div class="cityLinks"><button id="walkCity">'+icon('map')+' 洛杉矶漫游</button><button id="walkSZ">'+icon('map')+' 深圳漫游</button></div>'+tabs+(same?time:'')+'<p class="atlasNote">'+help+' 航拍机位进入自由拍摄。</p>'+sky+view
 }

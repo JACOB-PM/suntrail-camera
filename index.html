@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#142430">
 <title>寻光 · 3D 摄影模拟器</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <main id="game" tabindex="-1">
@@ -15,7 +15,7 @@
  <div id="grid" hidden><i></i><i></i><i></i><i></i></div>
  <div id="reticle"><i></i><i></i><i></i><i></i><b></b><span id="focusText"></span></div>
  <header>
-  <div class="brand"><img src="logo.svg" alt=""><strong>寻光</strong><em></em><span>摄影模拟器</span><button id="mapOpen" class="glass" title="洛杉矶地图 (M)" aria-label="洛杉矶地图"><i data-i="map"></i><b>地图</b></button></div>
+  <div class="brand"><img src="logo.svg" alt=""><strong>寻光</strong><em></em><span>摄影模拟器</span><button id="mapOpen" class="glass" title="城市地图 (M)" aria-label="城市地图"><i data-i="map"></i><b>地图</b></button></div>
   <button id="location" class="glass pill" aria-label="选择拍摄地点和时间"><i data-i="pin"></i><span id="region"></span><span id="place">白帆海岸</span><em></em><i id="weather" data-i="sun"></i><span id="time">晴天</span><i data-i="down"></i></button>
   <nav>
    <button id="gridToggle" class="glass circle" aria-label="九宫格" title="九宫格 (G)" aria-pressed="false"><i data-i="grid"></i></button>
@@ -43,7 +43,7 @@
   <div id="driveTools">
    <div id="gearControl" class="glass">
     <button id="speed" title="切换到下一档"><i data-i="speed"></i><span><b id="gearName">步行</b><small id="gearRate">9 km/h</small></span></button>
-    <button id="speedSelect" aria-label="选择移动速度" aria-haspopup="dialog" title="选择移动速度 (1–6)"><i data-i="down"></i></button>
+    <button id="speedSelect" aria-label="选择移动速度" aria-haspopup="dialog" title="选择移动速度 (1–7)"><i data-i="down"></i></button>
    </div>
    <button id="drone" class="glass" title="起飞或降落 (F)" aria-pressed="false"><i data-i="drone"></i><span id="flightLabel">无人机</span></button>
   </div>
@@ -81,7 +81,7 @@
   <button id="home" class="side"><span class="glass"><i data-i="reset"></i></span><b>重置机位</b></button>
  </div>
  <div class="hints">
-  <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</span><span><i data-i="mouse"></i>拖动取景</span><span><kbd>1–6</kbd>移速</span><span><kbd>F</kbd>无人机</span><span class="airHint" hidden><kbd>Q</kbd><kbd>E</kbd>升降</span><span><kbd>空格</kbd>拍摄</span><span><kbd>M</kbd>地图</span>
+  <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</span><span><i data-i="mouse"></i>拖动取景</span><span><kbd>1–7</kbd>移速</span><span><kbd>F</kbd>无人机</span><span class="airHint" hidden><kbd>Q</kbd><kbd>E</kbd>升降</span><span><kbd>空格</kbd>拍摄</span><span><kbd>M</kbd>地图</span>
  </div>
  <div id="param" class="glass" hidden></div>
  <div id="notice" role="status" hidden></div>
@@ -89,5 +89,5 @@
  <div id="start"><img src="logo.svg" alt="">正在准备相机…</div>
 </main>
 <dialog id="dialog"></dialog>
-<script type="module" src="game.js?v=9"></script>
+<script type="module" src="game.js?v=10"></script>
 </body></html>

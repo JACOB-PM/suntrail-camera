@@ -1,4 +1,4 @@
-import {regionalStep,baseAt,climb,riseRegional,setDown} from './range.js?v=9'
+import {regionalStep,baseAt,climb,riseRegional,setDown} from './range.js?v=10'
 import {cityGround,cityFits,moveCity} from './losangeles.js?v=9'
 import {edge,ground} from './coast.js?v=7'
 import {clamp} from './engine.js?v=7'
@@ -11,7 +11,8 @@ export const gears=[
  {label:'汽车',kmh:80,lift:15},
  {label:'城际',kmh:160,lift:19,ramp:.24},
  {label:'高铁',kmh:350,lift:23,ramp:.34},
- {label:'直升机',kmh:600,lift:28,ramp:.44}
+ {label:'直升机',kmh:600,lift:28,ramp:.44},
+ {label:'客机',kmh:900,lift:38,ramp:.56}
 ]
 // Integrate a linear launch ramp over the exact input time. Releasing the
 // controls stops immediately so the photographer can hold a composition.

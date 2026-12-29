@@ -1,4 +1,4 @@
-import {build} from './metromesh.js?v=9'
+import {build} from './metromesh.js?v=10'
 let pending,running=false
 self.onmessage=async({data})=>{
  pending=data

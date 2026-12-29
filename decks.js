@@ -1,4 +1,4 @@
-import {offset,widthOf} from './earth.js?v=7'
+import {shenzhen,offset,widthOf} from './earth.js?v=10'
 import {quad,face} from './engine.js?v=7'
 import {bar,pole} from './losangeles.js?v=9'
 const {min,max,abs,hypot,ceil,round}=Math
@@ -35,7 +35,7 @@ const pale=0xd5cbbd,shadow=0x787777
 export function spanDetails(row,H,D,joins){
  const {p,levels:h,k,b}=row
  const half=widthOf(k,b)/2
- const sixth=k===2&&b===228&&row.l>=13770&&row.r<=14665&&row.d>750&&row.t<980
+ const sixth=!shenzhen&&k===2&&b===228&&row.l>=13770&&row.r<=14665&&row.d>750&&row.t<980
  const barrier=k===7?.86:.68
  let run=0,lastPier=-28,lastLamp=-35
  const points=[]

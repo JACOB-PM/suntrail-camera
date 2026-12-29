@@ -429,7 +429,7 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
 #streetName{font-size:13px;display:block;line-height:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 9px}
 #credits{position:absolute;left:10px;bottom:max(4px,env(safe-area-inset-bottom));font-size:11px;line-height:16px;text-shadow:0 1px 3px #0009;color:#fff;background:#0a16269c;padding:0 5px;border-radius:5px}
 .inLA #region{font-size:0}
-.inLA #region::after{content:'LA 1∶1';font:700 13px system-ui;color:#ffdd58}
+.inLA #region::after{content:attr(data-map);font:700 13px system-ui;color:#ffdd58}
 .inLA #place{white-space:nowrap;max-width:13em;overflow:hidden;text-overflow:ellipsis}
 .geoCredit{font-size:12px;margin:13px 0 0;color:#c5d6ea}
 .mapView .geoCredit{position:absolute;margin:0;bottom:0;right:0;padding:2px 11px;background:#ffffffd9;color:#2a4664;border-radius:8px 0 0}
@@ -437,8 +437,8 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
 .territoryPin.onLeft b{left:auto;right:34px}
 .territoryPin i{background:#1166be}
 .territoryPin.chosenPin i{background:#e35632}
-#panCity,#walkCity{width:100%;background:#ffe16a;color:#1b2e39;border-radius:12px;padding:11px 9px;font-size:15px;font-weight:700}
-#panCity{margin-top:12px}#walkCity{margin-bottom:14px}
+#panCity,#walkCity,#walkSZ{width:100%;background:#ffe16a;color:#1b2e39;border-radius:12px;padding:11px 9px;font-size:15px;font-weight:700}
+#panCity{margin-top:12px}.cityLinks{display:flex;gap:10px;margin-bottom:14px}
 .earthPicker .dest em{height:auto;width:auto;font:600 12px system-ui;position:absolute;right:8px;top:8px;padding:3px 7px;background:#0c1e2ecf;border-radius:15px}
 .earthPicker .dest small{letter-spacing:.7px}
 .metroPanel #markGo{background:#ffdc55;color:#1d3555}
@@ -516,3 +516,13 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
  .gearGrid button{padding:7px 9px;font-size:15px}
  .gearDialog p{margin-top:9px;line-height:1.4}
 }
+.earthPicker .sceneTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.earthPicker .sceneTabs button{padding-inline:2px;white-space:nowrap}
+.gearGrid button:last-child{grid-column:1/-1;justify-content:center}
+.gearGrid button:last-child small{display:inline;margin-left:14px}
+@media(max-height:460px) and (orientation:landscape){
+ .gearDialog .gearGrid{gap:6px}
+ .gearGrid span small{display:inline;margin-left:6px}
+ .gearDialog p{margin-top:7px}
+}
+@media(max-width:370px){.earthPicker .sceneTabs button{font-size:12px}.cityLinks button{font-size:13px!important}}

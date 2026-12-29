@@ -1,6 +1,14 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>寻光 · 地图数据</title>
 <style>body{max-width:680px;margin:6vh auto;padding:0 22px;background:#102030;color:#e7eef2;line-height:1.85;font:16px/1.9 system-ui}h1{color:#ffda42}h2{margin-top:1.8em;font-size:19px}a{color:#8edcff}code{overflow-wrap:anywhere}</style>
-<h1>寻光 · 洛杉矶地图</h1>
+<h1>寻光 · 深圳与洛杉矶</h1>
+<p><a href="./?city=sz">进入深圳</a> · <a href="./">进入洛杉矶</a></p>
+<h2>深圳</h2>
+<p>深圳以北纬 22.62°、东经 114.185° 为原点，采用 WGS84 局部米制坐标。可漫游矩形约 106.5 × 65.5 公里，包含部分周边地区和海面。两座城市的 1∶1 均指水平距离。地标、街景、商铺和海岸线经过简化，楼高缺失时按用途与占地面积估算。仅用于游戏取景。</p>
+<p>深圳路网、建筑、商业名称与海岸线取自 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，由 <a href="https://download.geofabrik.de/asia/china/guangdong.html">Geofabrik 广东区域</a>提取。下列衍生地图数据按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> 开放。</p>
+<p><a href="./sz/index.json">分块索引</a> · <a href="./sz/streets.bin">街名</a> · <a href="./sz/search.bin">检索点</a> · <a href="./sz/towers.bin">高层轮廓</a> · <a href="./sz/land.bin">地表分类</a> · <a href="./sz/fronts.bin">店铺</a> · <a href="./sz/grades.bin">桥面</a> · <a href="./sz/crossing.json">跨海大桥远景</a> · <a href="./earth.js">解码代码</a></p>
+<p>分块宽 4096 米，从西南角按 26 列编号，每组最多 4 × 4 块，沿东西方向 7 组。按编号 0 至 27 下载 <code>sz/pack编号.bin</code>。每组以小端 32 位无符号整数表示块数，再依次存储各块编号、起始字节与长度，最后是各块 gzip 数据。解压后可用 decode 读取。</p>
+<p>中文店招采用 Noto Sans CJK SC 绘制。<a href="./sz/NOTICE.txt">字体许可与署名</a>。</p>
+<h2>洛杉矶</h2>
 <p>城市漫游采用以北纬 34.03°、西经 118.38° 为原点的 WGS84 局部米制坐标。1∶1 指游戏水平距离的比例。地图范围约为 65.5 × 73.7 公里，包含周边城市和海域。建筑立面、路面标线、地标细节与植被经过艺术化处理。缺少高度的楼栋按用途估算。地形、桥梁和可通行范围有简化，仅供摄影游戏取景。</p>
 <h2>道路、建筑、海岸与地名</h2>
 <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，区域提取自 <a href="https://download.geofabrik.de/north-america/us/california/socal.html">Geofabrik Southern California</a>。游戏使用的衍生地图数据库按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a> 开放。</p>

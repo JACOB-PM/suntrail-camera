@@ -1,14 +1,14 @@
-import {spots} from './spots.js?v=9'
-import {coordText} from './earth.js?v=7'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=9'
-import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=9'
+import {spots} from './spots.js?v=10'
+import {coordText,cityName,region,shenzhen} from './earth.js?v=10'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=10'
+import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=10'
 import {mountMap,template} from './fieldmap.js?v=7'
 import {districtAt} from './layout.js?v=7'
 import {airViews} from './aerial.js?v=7'
 import {icon} from './icons.js?v=7'
-import {picker} from './atlas.js?v=7'
+import {picker} from './atlas.js?v=10'
 import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=9'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=9'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=10'
 import {createCity} from './losangeles.js?v=9'
 import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=7'
 import {ground,tower,create} from './coast.js?v=7'
@@ -95,8 +95,9 @@ function albumIcon(){
 function update(){
  meter()
  $('place').textContent=spot||stations[place]
- $('region').textContent=c.city?'洛杉矶':'海岸'
- $('area').textContent=c.city?'洛杉矶':'白帆海岸'
+ $('region').dataset.map=(shenzhen?'深圳':'LA')+' 1∶1'
+ $('region').textContent=c.metro?cityName:c.city?'洛杉矶':'海岸'
+ $('area').textContent=c.metro?cityName:c.city?'洛杉矶':'白帆海岸'
  $('time').textContent=times[c.light]
  $('weather').innerHTML=icon(['sun','sunset','moon'][c.light])
  $('mode').querySelector('b').textContent=c.mode;$('mode').querySelector('span').textContent=modes[c.mode]
@@ -286,23 +287,40 @@ function currentStreet(){
  const {near,d}=nearestPlace(c.x,c.z)
  const street=road&&streetNames[road.row.m]
  const dist=hypot(homeSpot.x-c.x,homeSpot.z-c.z)
- spot=dist<92?homeSpot.name:d<245?near.name:street||(d<2400?near.name+'附近':'洛杉矶区域')
+ spot=dist<92?homeSpot.name:d<245?near.name:street||(d<2400?near.name+'附近':cityName+'区域')
  $('place').textContent=spot
  $('streetName').textContent=street||spot
  $('radar').title=coordText(c.x,c.z)+' · 打开地图'
 }
 function mapNow(){
  if(!c.metro)return locationMenu(true,true)
- modal('洛杉矶大地图',metroTemplate())
+ modal(cityName+'大地图',metroTemplate())
  dialog.className='mapPanel metroPanel'
  unmap=mountRegion(c,travel,regionPicker,closeAll)
 }
+function switchCity(target,restore){
+ const url=new URL(location.href)
+ for(const key of ['scene','gear','city','spot','restore'])url.searchParams.delete(key)
+ if(target==='sz')url.searchParams.set('city','sz')
+ if(gear)url.searchParams.set('gear',gear+1)
+ if(restore){
+  try{
+   sessionStorage.setItem('suntrail.retake',JSON.stringify(restore))
+   url.searchParams.set('restore','1')
+  }catch{return notice('浏览器无法暂存跨城机位')}
+ }
+ location.assign(url)
+}
+function retakePoint(t){
+ return {name:t.location,x:t.x,z:t.z,h:t.height,yaw:t.yaw,pitch:t.pitch,focal:t.focal,light:t.light,restore:t}
+}
 function regionPicker(){
- const tabs='<div class="sceneTabs"><button aria-pressed="true">全城漫游</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
+ const tabs='<div class="sceneTabs"><button data-city="metro" aria-pressed="'+!shenzhen+'">洛杉矶</button><button data-city="sz" aria-pressed="'+shenzhen+'">深圳</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
  const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
- const list=[...spots.slice(30),...spots.slice(0,30)].map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img src="./places/earth'+p.id+'.jpg?v=7" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
- modal('洛杉矶 · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · 搜店名、街道或坐标</button><p class="atlasNote">店名来自开放地图，橱窗与装修为模拟。点小东京看灯笼，或去六街大桥拍拱门。</p><div class="destinations">'+list+'</div>'+credit)
+ const list=[...spots.slice(30),...spots.slice(0,30)].map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=10" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
+ modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · 搜店名、街道或坐标</button><p class="atlasNote">店名来自开放地图，橱窗与装修为模拟。'+(shenzhen?'试试在人才公园拍春笋，或去欢乐港湾拍日落。':'点小东京看灯笼，或去六街大桥拍拱门。')+'</p><div class="destinations">'+list+'</div>'+credit)
  dialog.className='atlas earthPicker'
+ all('[data-city]').forEach(b=>b.onclick=()=>b.dataset.city===region?closeAll():switchCity(b.dataset.city))
  $('practice').onclick=()=>locationMenu(true)
  $('bayPractice').onclick=()=>locationMenu(false)
  $('panCity').onclick=mapNow
@@ -313,7 +331,7 @@ async function travel(p,air=!!p.h,initial=false){
  const wasReady=ready
  ready=false;closeAll()
  $('start').hidden=false
- $('start').innerHTML='<img src="logo.svg" alt=""><strong>洛杉矶 · 城市漫游</strong><span>正在载入附近的街道与建筑…</span>'
+ $('start').innerHTML='<img src="logo.svg" alt=""><strong>'+cityName+' · 城市漫游</strong><span>正在载入附近的街道与建筑…</span>'
  let ok=false
  try{
   await Promise.all([requestFrame(p.x,p.z).then(v=>ok=v),streetIndex().catch(()=>{})])
@@ -337,7 +355,7 @@ async function travel(p,air=!!p.h,initial=false){
  let landing
  if(!air)landing=land(c)
  if(air||landing==='home')takeOff(c,p.h||86,air?c.pitch:-.41)
- if(!c.flying&&p.id===2){
+ if(!shenzhen&&!c.flying&&p.id===2){
   c.yaw=atan2(-10885.2-c.x,-2406.2-c.z)
   c.pitch=.113;c.focal=innerWidth<innerHeight?24:40
  }
@@ -370,7 +388,9 @@ function locationMenu(city=c.city,map=false){
  }
  modal('场景与机位',picker({city,c,place,completed:city?cityDone:[],times}))
  dialog.className='atlas'
- if($('walkCity'))$('walkCity').onclick=()=>c.metro?regionPicker():travel(homeSpot,homeAir)
+ const resume=target=>target!==region?switchCity(target):c.metro?regionPicker():travel(homeSpot,homeAir)
+ $('walkCity').onclick=()=>resume('metro')
+ $('walkSZ').onclick=()=>resume('sz')
  all('[data-area]').forEach(b=>b.onclick=()=>locationMenu(b.dataset.area==='la'))
  if($('viewMap'))$('viewMap').onclick=()=>locationMenu(true,!map)
  all('[data-air]').forEach(b=>b.onclick=()=>jumpAir(+b.dataset.air))
@@ -437,13 +457,13 @@ function missionMenu(){
  modal((c.city?'洛杉矶':'白帆海岸')+' · '+done.length+' / '+lessons.length,(task>=0?'<div class="tip"><b class="gold">本关提示　</b>'+lessons[task][2]+'</div>':'')+lessons.map((s,i)=>'<button data-task="'+i+'" class="taskRow '+(i===task?'chosen':'')+'"><b>'+(done.includes(i)?icon('ok'):pad(i+1))+'</b><span>'+s[0]+'<small>'+s[1]+'</small></span>'+icon('right')+'</button>').join('')+'<div class="row"><button class="secondary" data-task="-1">自由拍摄</button><button class="primary" data-task="'+max(0,task)+'">'+(task===-1?'开始练习':'重开本关')+'</button></div>')
  all('[data-task]').forEach(b=>b.onclick=()=>lesson(+b.dataset.task))
 }
-const speedHelp='<p>'+gears.map(({label,kmh},i)=>(i+1)+' 键 '+label+' '+kmh+' km/h').join('，')+'。高速档逐渐加速，松手即停。地面和飞行都能换档，直升机档只改变速度。按住 Shift 可慢速移动。</p>'
+const speedHelp='<p>'+gears.map(({label,kmh},i)=>(i+1)+' 键 '+label+' '+kmh+' km/h').join('，')+'。高速档逐渐加速，松手即停。地面和飞行都能换档，直升机和客机档只改变速度。按住 Shift 可慢速移动。</p>'
 function help(){
  if(c.metro){
-  modal('洛杉矶 · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换光线、34 个漫游机位或回到摄影练习。点左上角小地图或按 M，可搜索店名、地标、街道及坐标。试试 Daikokuya 或 Amoeba Music，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆或用 WASD 移动，按 1–6 或点移速旁的下拉按钮选档。F 起飞或降落，E 上升、Q 下降，T 俯拍。无人机最高离地 600 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。按空格或黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
+  modal(cityName+' · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换深圳和洛杉矶、选择光线或回到摄影练习。当前城市有 '+spots.length+' 个漫游机位。点左上角小地图或按 M，可搜索店名、地标、街道及坐标。试试搜索「'+(shenzhen?'赛格电子市场':'Amoeba Music')+'」，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆或用 WASD 移动，按 1–7 或点移速旁的下拉按钮选档。F 起飞或降落，E 上升、Q 下降，T 俯拍。无人机最高离地 '+regionalCeiling+' 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。按空格或黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
   $('realGuide').onclick=regionPicker;return
  }
- modal('摄影入门指南','<div class="tip">点顶部地点可以切换洛杉矶和白帆海岸，还可以选择光线。洛杉矶是缩比例创作，街道和距离仅供游戏取景。点左上角地图或按 M，可搜索机位、拖动地图和双指缩放。蓝点标出当前位置，点空地可自选地面或航拍机位，建筑和水面的地面落点会移到附近空地。点黄色快门，照片里不会出现按钮和辅助线。拍完可以看点评，也能重新取景。</div><h3>取景与走动</h3><p>拖动画面转动镜头，轻点主体对焦。按住左下角「移动」摇杆并推向想去的方向，轻点方向标记可以微调位置。电脑也可用 WASD 移动。点摇杆上方的移速键循环换档，点旁边的下拉按钮或按 1–6 直接选档。</p>'+speedHelp+'<p>点右侧焦距数字可在 13–200 mm 之间按 1 mm 调节，也可以用双指、滚轮或右侧加减键变焦。</p><h3>无人机航拍</h3><p>点「无人机」或按 F 起飞。摇杆控制平移，按住上、下箭头或 E / Q 升降，松开悬停。移速键仍可用。高度以地面或海面为基准，最高 120 米。点「俯拍」或按 T 垂直向下看，再按一次恢复角度。</p><p>点「降落」或再按 F 落到附近空地。切机位、重置机位会回到地面，移速档位保留。试着从日落大道升到 30 米，俯拍马路上的几何图形。</p><p>短距离拖动可细调构图，长距离拖动可快速转身。打开「微调」或按住 Shift 可进一步降低灵敏度，方向键可逐步调整。</p><p>默认围绕画面中心变焦。先点主体对焦再变焦，镜头会自动转向，尽量保留对焦点的构图位置。只要它还在画面里，走近或后退时对焦距离就会跟着更新。点右下角可回到推荐机位。</p><h3>从自动到手动</h3><p>用 P 档开始。调光圈会进入 A 档，调快门会进入 S 档，另一项由相机搭配。点模式可以切到 M 档，同时控制三项参数。</p><h3>光圈、快门和感光度</h3><p>小 F 值能让背景更虚。快门从 1/60 调到 1/1000 秒，动作更清楚，进光也更少。提高 ISO 会让照片变亮，同时增加噪点。</p><h3>试试三分法</h3><p>打开九宫格，把主要拍摄对象对准一条竖线，让左侧的海面有空间。点任务卡可查看每一关的提示。</p><p>空格拍摄 · M 地图 · G 网格 · R 重置机位 · H 帮助 · Esc 关闭</p><div class="row"><button class="primary" id="go">开始取景</button></div>');$('go').onclick=closeAll
+ modal('摄影入门指南','<div class="tip">点顶部地点可以切换洛杉矶和白帆海岸，还可以选择光线。洛杉矶是缩比例创作，街道和距离仅供游戏取景。点左上角地图或按 M，可搜索机位、拖动地图和双指缩放。蓝点标出当前位置，点空地可自选地面或航拍机位，建筑和水面的地面落点会移到附近空地。点黄色快门，照片里不会出现按钮和辅助线。拍完可以看点评，也能重新取景。</div><h3>取景与走动</h3><p>拖动画面转动镜头，轻点主体对焦。按住左下角「移动」摇杆并推向想去的方向，轻点方向标记可以微调位置。电脑也可用 WASD 移动。点摇杆上方的移速键循环换档，点旁边的下拉按钮或按 1–7 直接选档。</p>'+speedHelp+'<p>点右侧焦距数字可在 13–200 mm 之间按 1 mm 调节，也可以用双指、滚轮或右侧加减键变焦。</p><h3>无人机航拍</h3><p>点「无人机」或按 F 起飞。摇杆控制平移，按住上、下箭头或 E / Q 升降，松开悬停。移速键仍可用。高度以地面或海面为基准，最高 120 米。点「俯拍」或按 T 垂直向下看，再按一次恢复角度。</p><p>点「降落」或再按 F 落到附近空地。切机位、重置机位会回到地面，移速档位保留。试着从日落大道升到 30 米，俯拍马路上的几何图形。</p><p>短距离拖动可细调构图，长距离拖动可快速转身。打开「微调」或按住 Shift 可进一步降低灵敏度，方向键可逐步调整。</p><p>默认围绕画面中心变焦。先点主体对焦再变焦，镜头会自动转向，尽量保留对焦点的构图位置。只要它还在画面里，走近或后退时对焦距离就会跟着更新。点右下角可回到推荐机位。</p><h3>从自动到手动</h3><p>用 P 档开始。调光圈会进入 A 档，调快门会进入 S 档，另一项由相机搭配。点模式可以切到 M 档，同时控制三项参数。</p><h3>光圈、快门和感光度</h3><p>小 F 值能让背景更虚。快门从 1/60 调到 1/1000 秒，动作更清楚，进光也更少。提高 ISO 会让照片变亮，同时增加噪点。</p><h3>试试三分法</h3><p>打开九宫格，把主要拍摄对象对准一条竖线，让左侧的海面有空间。点任务卡可查看每一关的提示。</p><p>空格拍摄 · M 地图 · G 网格 · R 重置机位 · H 帮助 · Esc 关闭</p><div class="row"><button class="primary" id="go">开始取景</button></div>');$('go').onclick=closeAll
 }
 function settings(){
  let sw=(k,name,v)=>'<button class="line" id="'+k+'">'+name+'<span class="switch '+(v?'yes':'')+'"></span></button>'
@@ -517,7 +537,7 @@ function shoot(){
  requestAnimationFrame(()=>{
   try{
    trackFocus();draw(c,2);fly(c,clock,!c.city&&task===3,true)
-   let result=judge(),p={id:Date.now(),src:capture(),...result,info:{...c,height:c.flying?altitude(c):0,location:spot||stations[place]},task}
+   let result=judge(),p={id:Date.now(),src:capture(),...result,info:{...c,region,height:c.flying?altitude(c):0,location:spot||stations[place]},task}
    if(result.pass&&task>=0&&!done.includes(task)){done.push(task);save();update()}
    store(p);review(p,true)
   }finally{shooting=false;dirty=true}
@@ -530,8 +550,9 @@ function review(p,fresh){
  if(t.metro&&Number.isFinite(t.x)&&Number.isFinite(t.z)){
   const retake=document.createElement('button')
   retake.id='retake';retake.className='secondary'
-  retake.textContent=coordText(t.x,t.z)+'　回到机位'
-  retake.onclick=()=>travel({name:t.location,x:t.x,z:t.z,h:t.height,yaw:t.yaw,pitch:t.pitch,focal:t.focal,light:t.light,restore:t},!!t.flying)
+  const target=t.region||'metro'
+  retake.textContent=(target===region?coordText(t.x,t.z):target==='sz'?'深圳':'洛杉矶')+'　回到机位'
+  retake.onclick=()=>target===region?travel(retakePoint(t),!!t.flying):switchCity(target,t)
   dialog.querySelector('.exif').after(retake)
  }
  $('again').onclick=fresh?closeAll:album
@@ -634,7 +655,7 @@ function travelUI(){
 function speedPicker(){
  if(!ready||shooting||dialog.open)return
  const choices=gears.map(({label,kmh},i)=>'<button data-gear="'+i+'" aria-pressed="'+(i===gear)+'"><kbd>'+(i+1)+'</kbd><span>'+label+'<small><b>'+kmh+'</b> km/h</small></span></button>').join('')
- modal('移动速度','<div class="gearGrid">'+choices+'</div><p>地面和飞行共用这六档。轻推摇杆可慢行，松开即停。直升机档不会自动起飞。</p>')
+ modal('移动速度','<div class="gearGrid">'+choices+'</div><p>地面和飞行共用这七档。轻推摇杆可慢行，松开即停。直升机和客机档不会自动起飞。</p>')
  dialog.classList.add('gearDialog')
  all('[data-gear]').forEach(b=>b.onclick=()=>shiftGear(+b.dataset.gear))
 }
@@ -764,7 +785,7 @@ function connect(){
  field.onwheel=e=>{e.preventDefault();if(performance.now()-wheel>70){zoom(e.deltaY>0?-1:1);wheel=performance.now()}}
  const keyName=e=>/^Key[WASDQEFTRMGH]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.toLowerCase()
  window.addEventListener('keydown',e=>{
-  const speedKey=/^[1-6]$/.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey
+  const speedKey=/^[1-7]$/.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey
   if(dialog.open&&speedKey&&dialog.classList.contains('gearDialog')){
    if(!e.repeat)shiftGear(+e.key-1)
    return
@@ -866,11 +887,18 @@ async function init(){
   await load()
   // Both startup paths update the exposure meter before input is connected.
   $('meter').innerHTML=Array.from({length:19},(_,i)=>'<i data-label="'+(i%3?'':i===0?'−3':i===18?'+3':abs(i/3-3))+'"></i>').join('')+'<b></b>'
-  const requested=new URLSearchParams(location.search).get('scene')
+  const query=new URLSearchParams(location.search),requested=query.get('scene')
+  const chosen=Number(query.get('gear'))-1
+  if(Number.isInteger(chosen)&&gears[chosen])gear=chosen
   let fallback=false
   if(requested!=='la'&&requested!=='coast'&&typeof Worker!=='undefined'&&typeof DecompressionStream!=='undefined'){
-   const id=Number(new URLSearchParams(location.search).get('spot'))
-   const p=spots[id]||spots[0]
+   const id=Number(query.get('spot'))
+   let p=spots[id]||spots[0]
+   if(query.has('restore'))try{
+    const t=JSON.parse(sessionStorage.getItem('suntrail.retake'))
+    sessionStorage.removeItem('suntrail.retake')
+    if(t&&(t.region||'metro')===region)p=retakePoint(t)
+   }catch{}
    try{await travel(p,!!p.h,true)}catch(e){
     console.warn('City startup failed',e)
     clearRegion();c.metro=false;c.city=undefined;showRegion(false);fallback=true

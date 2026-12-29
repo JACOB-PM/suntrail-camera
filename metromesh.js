@@ -1,20 +1,26 @@
-import {applyGrade,spanDetails} from './decks.js?v=9'
-import {getStores,shopIndex,shopFront} from './storefronts.js?v=9'
-let grades,fronts,joins
-import {binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=7'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=10'
+import {applyGrade,spanDetails} from './decks.js?v=10'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=10'
+let grades,fronts,joins,crossing
+import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=10'
 import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=7'
 import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=9'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
 const H=(x,z)=>terrain(ground,x,z)
-const cover=(x,z)=>land[max(0,min(4607,floor((z+MZ)/16)))*4096+max(0,min(4095,floor((x+MX)/16)))]
+const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
 async function prepare(){
- const [d,l,t,index,levels,stores]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),fetch(new URL('metro/index.json',import.meta.url)).then(r=>r.json()),jsonBin("grades"),getStores()])
+ const [d,l,t,index,levels,stores,bay]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()),jsonBin("grades"),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],signData()])
+ crossing=bay.map(([b,pts,heights])=>{
+  const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
+  return {k:0,b,p,l:min(...xs),r:max(...xs),d:min(...zs),t:max(...zs),levels:heights?.map(v=>v/100+.096)}
+ })
  grades=levels;fronts=shopIndex(stores)
- let y=new Int16Array(d)
- for(let i=0;i<y.length;i++)if(i%2049)y[i]+=y[i-1]
+ let y=new Int16Array(d),W=MX/16+1
+ for(let i=0;i<y.length;i++)if(i%W)y[i]+=y[i-1]
+ if(!shenzhen){
  // Reduce interpolation across steep banks and across the ballpark bowl.
  for(let z=4416;z<5088;z+=32)for(let x=10880;x<11232;x+=32){
   if(x<10933||x>11180||z<4460||z>5056)continue
@@ -25,7 +31,8 @@ async function prepare(){
   let d=hypot(x-12924,z-4848)
   if(d<137)y[(z+MZ)/32*2049+(x+MX)/32]=round(4*(156+max(0,d-91)*.32))
  }
- ground={x:-MX,z:-MZ,w:2049,h:2305,y}
+ }
+ ground={x:-MX,z:-MZ,w:W,h:MZ/16+1,y}
  land=new Uint8Array(l);high=t;available=new Set(index.cells)
 }
 async function cell(id){
@@ -44,7 +51,7 @@ function landColor(x,z,y){
  let k=cover(x,z)
  const slope=(H(x+28,z)-H(x-28,z))*.009+(H(x,z+28)-H(x,z-28))*.007
  if(y<.2||k===7)return 0xe5d9af
- return tint([0xb3aa93,0x477f89,0xf2dba2,0x83a55a,0x8d8883,0x97664b,0xab9e91,0xdeca94,0x958f5b][k],min(1.26,max(.57,.99+slope+.039*sin(x*.004+z*.015))))
+ return tint([0xb3aa93,0x477f89,0xf2dba2,0x83a55a,0x8d8883,0x97664b,0xab9e91,0xdeca94,shenzhen?0x54774c:0x958f5b][k],min(1.26,max(.57,.99+slope+.039*sin(x*.004+z*.015))))
 }
 function landscape(){
  // Continuous nested terrain rings, sewn at their common edge.
@@ -94,11 +101,17 @@ function fill(p,col,k=0){
 const observatory=projectLL(34.11842,-118.3004)
 function building(row,D,remote=false){
  const {x,z,p,m,b,l,r,d,t}=row
- if(p.length<6||hypot(x-observatory.x,z-observatory.z)<43)return
+ if(p.length<6||(shenzhen?signatureSite(x,z):hypot(x-observatory.x,z-observatory.z)<43))return
  const w=r-l,u=t-d,small=w*u<74
  seedAt((x*8|0)*13397+(z*8|0))
- const floors=b===6?1:b===7?3+floor(rand()*3):b===5?5+floor(rand()*6):b===8?3:b===2?2:b===4?2:b===3?3:small?1:rand()<.62?1:2
+ const floors=shenzhen&&!small&&![3,6,8,9].includes(b)?(b===5?16:b===7?11:b===4?5:w*u<180?3:5)+floor(rand()*(b===7||b===5?12:4)):b===6?1:b===7?3+floor(rand()*3):b===5?5+floor(rand()*6):b===8?3:b===2?2:b===4?2:b===3?3:small?1:rand()<.62?1:2
  const h=max(2.4,m*.1||floors*3.28+.75)
+ if(shenzhen&&remote&&D>3550&&p.length>10){
+  const a=H(x,z)
+  box(x,a-1,z,w*.85,h+1,u*.85,choose(glass),25)
+  stats.buildings++
+  return
+ }
  if(!remote&&(D>1570&&h<26||D>990&&h<5||D>760&&small&&h<12))return
  let base=H(x,z),top=base+h,low=base
  let verts=[]
@@ -111,7 +124,7 @@ function building(row,D,remote=false){
   verts.push([p[i],0,p[i+1]])
  }
  for(let v of verts)v[1]=top
- if(D<490)local.push({...row,roof:top})
+ if(D<610)local.push({...row,roof:top})
  for(let i=0,j=verts.length-1;i<verts.length;j=i++){
   const a=verts[i],end=verts[j],dx=end[0]-a[0],dz=end[2]-a[2],len=hypot(dx,dz)||1
   let br=.84+.22*((dx*(a[2]-z)-dz*(a[0]-x)>0?-1:1)*(dz*.88+dx*.5)/len)
@@ -150,7 +163,7 @@ function building(row,D,remote=false){
   let color=choose([0x984f36,0xbc6242,0x7e7064,0x696e77,0x99543b])
   for(let j=0;j<4;j++)face(verts[j],verts[(j+1)%4],[x,top+1.7,z],tint(color,.76+.15*j))
  }else fill(verts,roof)
- if((detailed||h>24)&&w>7&&u>7&&inside(x,z,p)){
+ if((!shenzhen||D<2050)&&(detailed||h>24)&&w>7&&u>7&&inside(x,z,p)){
   const q=min(w,u,40)
   box(x,top,z,q*.36,q*.09,q*.29,0x969a99)
   if(h>46){
@@ -178,8 +191,8 @@ function vehicle(x,y,z,ux,uz,color){
 }
 function road(row,D){
  const {p,k,b,m}=row
- if(!row.levels&&(k===7&&D>540||k===6&&D>710||k===9&&D>1250))return
- if(D<530)local.push(row)
+ if(!row.levels&&(k===7&&D>610||k===6&&D>710||k===9&&D>1250))return
+ if(D<610)local.push(row)
  const w=widthOf(k,b),half=w/2,layer=offset(k,b)
  const deck=row.levels
  if(deck){spanDetails(row,H,D,joins);stats.decks++}
@@ -227,14 +240,14 @@ function road(row,D){
   for(let s of [-1,1])for(let i=7+rand()*6;i<L-3;i+=12+rand()*10){
    const [u,y,v]=point(i,(half+1.43)*s)
    // Keep the curb in front of a featured composition clear of random trees.
-   if(hypot(u-12914.5,v-2216)<10||hypot(u-5059,v-7927)<8||hypot(u-12200,v-2316)<8)continue
+   if(!shenzhen&&(hypot(u-12914.5,v-2216)<10||hypot(u-5059,v-7927)<8||hypot(u-12200,v-2316)<8))continue
    if(k!==0&&rand()<.84){
     if(rand()<.18){
      pole(u,y-.3,v,.112,8.24,metal,6,.074)
      const end=point(i,(half-1.21)*s,8.27)
      bar([u,y+7.7,v],end,.082,metal,4)
      box(end[0],end[1],end[2],.83,.19,.43,0xffe5b7,4)
-    }else if(k<5||rand()<.44)palm(u,v,10+rand()*9,y-.18,false)
+    }else if(shenzhen?rand()<.12:k<5||rand()<.44)palm(u,v,10+rand()*9,y-.18,false)
     else{pole(u,y-.4,v,.18,3.8,0x81614d,5);bush(u,y+2.5,v,2.41,0x548147)}
    }
    if(k!==0&&rand()<.5)vehicle(...point(i+2.2,(half-1.46)*s,.081),ux*s,uz*s,choose(auto))
@@ -253,7 +266,7 @@ function road(row,D){
 function field(row,D){
  const {k,p,x,z,l,d,t,r}=row
  if(k===20&&D>460||p.length>600||r-l>650||t-d>650)return
- if(!row.lake&&k===19&&l<11010&&r>11020&&d<4800&&t>4800)return
+ if(!shenzhen&&!row.lake&&k===19&&l<11010&&r>11020&&d<4800&&t>4800)return
  if(k===17||k===21||row.lake)local.push(row)
  if(k===21&&D<550){
   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
@@ -411,6 +424,7 @@ export async function build(x,z){
   else road(row,D)
  }
  for(const [h,q] of high){
+  if(shenzhen&&h<145&&hypot(q[0][0]*.25-X,q[0][1]*.25-Z)>5200)continue
   const p=q.flat().map(v=>v*.25)
   let l=Infinity,r=-l,d=l,t=-l
   for(let j=0;j<p.length;j+=2){l=min(l,p[j]);r=max(r,p[j]);d=min(d,p[j+1]);t=max(t,p[j+1])}
@@ -418,7 +432,13 @@ export async function build(x,z){
   if(D<=1940||D>14000)continue
   building({x:(l+r)*.5,z:(d+t)*.5,p,m:h*10,b:5,l,r,d,t},D,true)
  }
- landmarks()
+ // Keep the entire crossing visible beyond the detailed road mesh.
+ for(let r of crossing){
+  const D=hypot(max(0,X-r.r,r.l-X),max(0,Z-r.t,r.d-Z))
+  if(D>1940&&D<12100)road(r,D)
+ }
+ if(shenzhen){shenzhenLandmarks(H,dist,local);waterfront(H,dist,local)}
+ else landmarks()
  const tris=finish(),mesh=[]
  visitScene(b=>mesh.push(b))
  const w=45,dem={x:X-704,z:Z-704,w,h:w,y:new Int16Array(w*w)}

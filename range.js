@@ -1,6 +1,6 @@
-import {deckAt} from './decks.js?v=9'
+import {deckAt} from './decks.js?v=10'
 import {adoptWorld} from './engine.js?v=7'
-import {MX,MZ,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=7'
+import {shenzhen,MX,MZ,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=10'
 const {min,max,abs,floor,ceil,cos,sin,PI}=Math
 let worker,sequence=0,pending,cache,roofCells,roads=[],lookup
 export let streetNames=[]
@@ -9,7 +9,7 @@ export function streetIndex(){
  if(!lookup)lookup=jsonBin('streets').then(ns=>streetNames=ns).catch(e=>{lookup=null;throw e})
  return lookup
 }
-export const regionalCeiling=600
+export const regionalCeiling=shenzhen?1200:600
 export function baseAt(x,z){return cache?siteAt(x,z).y:0}
 const index=(x,z)=>floor(x/24)*8192+floor(z/24)
 function nearby(x,z){return roofCells?.get(index(x,z))||[]}
@@ -43,7 +43,8 @@ export function siteAt(x,z){
  for(let row of nearby(x,z)){
   if(row.k>=16){
    if(x<row.l||x>row.r||z<row.d||z>row.t||!inside(x,z,row.p))continue
-   if(row.k===16)roof=max(roof,row.roof)
+   if(row.skyRoof)decks.push(row.skyRoof)
+   else if(row.k===16)roof=max(roof,row.roof)
    if(row.k===17)water=true
    if(row.lake===2)water=false
    if(row.k===21)pier=true
@@ -113,7 +114,7 @@ export function setDown(c){
  return 'home'
 }
 export function regionalStep(c,x,z){
- if(!cache||!inBounds(x,z)||abs(cache.anchor.x-x)>350||abs(cache.anchor.z-z)>350)return
+ if(!cache||!inBounds(x,z)||abs(cache.anchor.x-x)>418||abs(cache.anchor.z-z)>418)return
  if(!c.flying){
   const h=fits(x,z,c.y)
   if(!h)return
@@ -135,7 +136,7 @@ export function clearRegion(){
 const lookAhead=.78
 export function usefulRegion(c,active,next,vx,vz){
  const distance=(x,z,a)=>max(abs(x-a.x),abs(z-a.z))
- if(distance(c.x,c.z,next)>350)return false
+ if(distance(c.x,c.z,next)>418)return false
  const x=c.x+vx*lookAhead,z=c.z+vz*lookAhead
  // After reversing we may still be inside the old request, but about to
  // leave it. Keep whichever region offers more room in the new direction.
@@ -143,7 +144,7 @@ export function usefulRegion(c,active,next,vx,vz){
 }
 export function requestFrame(x,z,viewer=null,vx=0,vz=0){
  if(!worker){
-  worker=new Worker(new URL('./metro-worker.js?v=9',import.meta.url),{type:'module'})
+  worker=new Worker(new URL('./metro-worker.js?v=10'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return
    const {resolve,reject,viewer,vx,vz}=pending;pending=null
@@ -172,7 +173,7 @@ export function nextRegion(c,anchor,vx=0,vz=0){
  const speed=max(abs(vx),abs(vz))
  const lead=speed>30?lookAhead:0
  const x=max(-MX+24,min(MX-24,c.x+vx*lead)),z=max(-MZ+24,min(MZ-24,c.z+vz*lead))
- if(max(abs(x-anchor.x),abs(z-anchor.z))>=min(196,114+lead*speed*.63))return {x,z}
+ if(max(abs(x-anchor.x),abs(z-anchor.z))>=min(246,114+lead*speed*.69))return {x,z}
  // Catch up on sharp turns, near map edges or during deceleration.
  if(max(abs(c.x-anchor.x),abs(c.z-anchor.z))>=207)return {x:c.x,z:c.z}
 }
@@ -185,5 +186,5 @@ export function followRegion(c,redraw,failed,vx=0,vz=0){
 }
 
 export function waitingRegion(c){
- return cache&&(pending?.viewer||performance.now()<retry)&&max(abs(c.x-cache.anchor.x),abs(c.z-cache.anchor.z))>347
+ return cache&&(pending?.viewer||performance.now()<retry)&&max(abs(c.x-cache.anchor.x),abs(c.z-cache.anchor.z))>415
 }

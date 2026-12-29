@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {build} from '../metromesh.js?v=9'
-import {register,regionalStep,climb,siteAt,setDown} from '../range.js?v=9'
+import {build} from '../metromesh.js?v=10'
+import {register,regionalStep,climb,siteAt,setDown} from '../range.js?v=10'
 global.fetch=async url=>new Response(await readFile(url))
 const dem={x:-160,z:-160,w:11,h:11,y:new Int16Array(121).fill(40)}
 const road={k:2,b:34,l:-100,r:100,d:0,t:0,p:[-100,0,-60,0,-30,0,30,0,60,0,100,0],levels:[10.1,13,16,16,13,10.1]}

@@ -1,11 +1,14 @@
 import {quad,face,tint} from './engine.js?v=7'
 import {label,bar,pole} from './losangeles.js?v=9'
-import {jsonBin} from './earth.js?v=7'
+import {jsonBin,shenzhen} from './earth.js?v=10'
 const {abs,max,min,hypot,atan2,sin,cos,PI}=Math
 const kinds=['咖啡甜品','餐饮','书店影音','服饰','杂货鲜花','生活服务','酒吧影院','商铺','日式餐饮']
 const paint=[0x225f5a,0xa33927,0x254463,0x332d37,0x376039,0x226873,0x722538,0x383e4f,0x212d3d]
 const honey=0xffca70,chalk=0xfff1cc,red=0xeb4b32,black=0x21242c,wood=0x8d5033
-let task
+let task,glyphs
+export async function signData(){
+ if(shenzhen)glyphs=await jsonBin('signs')
+}
 export function getStores(){
  if(!task)task=jsonBin('fronts').catch(e=>{task=null;throw e})
  return task
@@ -40,7 +43,22 @@ export function shopFront(item,H,dist){
  panel(-W,W,-1,3.63,.17,style)
  slab(-W,W,2.65,3.63,.17,.51,style)
  panel(-W,W,3.54,3.59,.54,trim,4)
- label(text,...P(0,3.115-size*.5,.56),size,chalk,theta,4,.106,.563)
+ const chinese=glyphs&&Array.from(name).filter(c=>glyphs[c]).slice(0,12)
+ if(chinese?.length){
+  const h=min(.66,(2*W-.3)/chinese.length)
+  if(dist<60)chinese.forEach((c,k)=>{
+   const left=h*(k-chinese.length/2),pixel=h/20
+   glyphs[c].forEach((mask,i)=>{
+    const top=3.11+h/2-i*pixel
+    for(let j=0;j<20;){
+     if(!(mask>>j&1)){j++;continue}
+     const start=j++
+     while(mask>>j&1)j++
+     panel(left+start*pixel,left+j*pixel,top-pixel,top,.566,chalk,4)
+    }
+   })
+  })
+ }else label(text,...P(0,3.115-size*.5,.56),size,chalk,theta,4,.106,.563)
  const edge=W-.13
  panel(-edge,edge,.22,2.58,.2,0x1d303a)
  const door=W>3.7?-W*.29:0
