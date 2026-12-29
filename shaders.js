@@ -40,7 +40,8 @@ float shadowAt(vec3 p){
  return mix(mix(occlusion.x,occlusion.y,f.x),mix(occlusion.z,occlusion.w,f.x),f.y);
 }
 vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
- float horizontal=kind>=20.?pos.x:kind>=10.?pos.z:pos.x+pos.z;
+ bool modern=kind>=30.;
+ float horizontal=modern?(kind>=40.?pos.x:pos.z):kind>=20.?pos.x:kind>=10.?pos.z:pos.x+pos.z;
  kind=mod(kind,10.);
  bool lit=abs(kind-4.)<.5;
  bool sea=city==2;
@@ -59,7 +60,41 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
   }
  }else{
   vec3 base=rgb;
-  if(kind>8.5){
+  if(modern && kind>8.5){
+   vec2 cell=pos.xz*vec2(1.55,2.7);
+   cell.x+=mod(floor(cell.y),2.)*.5;
+   vec2 edge=fract(cell);
+   float grout=step(min(edge.x,edge.y),.028);
+   rgb*=.94+.1*noiseAt(floor(cell))-.24*grout*(1.-smoothstep(10.,56.,length(pos-eye)));
+  }else if(modern){
+   bool apartment=abs(kind-6.)<.5;
+   bool strip=kind>6.5;
+   vec2 grid=vec2(horizontal/(apartment?3.36:strip?2.5:1.52),pos.y/(apartment?3.15:strip?4.48:4.11));
+   vec2 cell=floor(grid),uv=fract(grid);
+   float n=noiseAt(cell),refl=clamp(.34+dir.y*.71+pos.y*.00065,0.,1.);
+   float edge=min(uv.x,1.-uv.x);
+   if(apartment){
+    if(uv.y<.065)rgb*=.57;
+    else if(edge<.12||uv.y>.79||uv.y<.22)rgb*=.93+.07*n;
+    else if(edge<.148||abs(uv.x-.5)<.018||uv.y>.77||uv.y<.255)rgb=vec3(206,210,209);
+    else{
+     rgb=mix(vec3(27,52,69),vec3(95,128,152),n);
+     if((uv.x<.46&&n>.61)||(uv.x>.66&&n<.24))rgb+=vec3(77,54,34);
+     if(lightMode==2&&n>.68){rgb=vec3(255,186,109);lit=true;}
+    }
+   }else{
+    float skyline=sin(horizontal*.066+pos.y*.011)*.045+noiseAt(vec2(floor(horizontal*.053),0.))*.23;
+    vec3 reflection=mix(vec3(14,39,53),vec3(151,201,229),refl);
+    if(lightMode==1)reflection+=vec3(104,50,12)*pow(max(0.,1.-abs(dir.z-.21)*1.24),3.);
+    if(refl<skyline+.16)reflection*=.64;
+    rgb=rgb*(.44+.19*n)+reflection*.55;
+    if(uv.y<(strip?.31:.165))rgb=strip?base*1.14:rgb*.66;
+    else if(uv.y<.197||uv.y>.978)rgb*=.54;
+    else if(lightMode>0&&n>(lightMode==2?.69:.92)){rgb=vec3(252.,169.+75.*n,103.+83.*n);lit=true;}
+    if(edge<.026)rgb=vec3(40,59,72);
+    if(edge<.012||mod(cell.x,5.)==0.&&uv.x<.062)rgb=vec3(178,196,200);
+   }
+  }else if(kind>8.5){
    vec2 tile=fract(vec2(horizontal*1.9+floor(pos.y*4.)*.5,pos.y*4.));
    rgb*=tile.y<.084||tile.x<.037?1.38:.87+.23*noiseAt(floor(pos.xy*vec2(2.,4.)));
   }else if(kind>7.5){

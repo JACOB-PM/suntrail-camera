@@ -526,3 +526,12 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
  .gearDialog p{margin-top:7px}
 }
 @media(max-width:370px){.earthPicker .sceneTabs button{font-size:12px}.cityLinks button{font-size:13px!important}}
+#railMenu{position:absolute;top:70px;left:17px;z-index:2;font-size:13px}
+#railSwitch,#railOpts{background:#fff;color:#16364c;box-shadow:0 3px 14px #16364c35}
+#railSwitch{padding:0 14px;height:36px;border-radius:22px;font-size:13px;font-weight:650;border:0}
+#railOpts{border-radius:16px;overflow:auto;margin-top:6px;max-height:calc(100dvh - 186px);padding:6px}
+#railOpts button{background:none;color:#243a4e;width:100%;height:35px;justify-content:flex-start;padding:0 11px;gap:10px;border:0;border-radius:9px}
+#railOpts i{width:15px;height:4px;display:inline-block;border-radius:4px}
+#railOpts button[aria-pressed=true]{background:#deeff8;color:#035aa8}
+#railOpts small{display:block;padding:8px 10px;color:#596b77}
+@media(max-width:720px),(max-height:520px){#railMenu{top:56px;left:11px}#railOpts{max-height:calc(100dvh - 146px)}}

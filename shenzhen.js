@@ -1,12 +1,15 @@
+import {signatures} from './signatures.js?v=11'
+import {frame} from './frames.js?v=11'
 // Landmark studies in local metres. Replace only the footprint of each subject.
 // The surrounding streets, roofs and grades come from the regional database.
-import {projectLL} from './earth.js?v=10'
-import {quad,face,tint} from './engine.js?v=7'
-import {box,bar,pole} from './losangeles.js?v=9'
+import {projectLL} from './earth.js?v=11'
+import {quad,face,tint} from './engine.js?v=11'
+import {box,bar,pole} from './losangeles.js?v=11'
 const {sin,cos,abs,PI,min,max}=Math,T=PI*2
 const steel=0xdce7e7,light=0xffeabc,silver=0xb2c5d1
 const sites=[
  [22.53664,114.050355,42,42,'pingan'],
+ [22.53474,114.05063,32,32,'south'],
  [22.517785,113.94161,38,38,'bamboo'],
  [22.545713,114.10158,34,37,'king'],
  [22.54534,114.105523,29,35,'diwang'],
@@ -16,10 +19,11 @@ const sites=[
  [22.520744,113.94648,83,88,'bay'],
  [22.697036,114.212337,98,99,'stadium']
 ].map(([lat,lon,w,d,id])=>({...projectLL(lat,lon),w,d,id}))
-export const signatureSite=(x,z)=>sites.some(s=>abs(s.x-x)<s.w&&abs(s.z-z)<s.d)
+export const signatureSite=(x,z)=>abs(x+26210)<4&&abs(z+10376)<5||sites.some(s=>abs(s.x-x)<s.w&&abs(s.z-z)<s.d)
 const regular=n=>Array.from({length:n},(_,i)=>[cos(T*i/n),sin(T*i/n)])
 const oct=[[1,.58],[.58,1],[-.58,1],[-1,.58],[-1,-.58],[-.58,-1],[.58,-1],[1,-.58]]
 export function shenzhenLandmarks(H,dist,local){
+ signatures(H,dist,local)
  for(const {x,z,id} of sites){
   const D=dist(x,z),y=H(x,z)
   if(D>(['pingan','king','diwang','bamboo'].includes(id)?14500:5400))continue
@@ -40,7 +44,7 @@ export function shenzhenLandmarks(H,dist,local){
      for(let i=0;i<ring.length;i++){
       const k=(i+1)%ring.length,a=prev[i],b=prev[k],dx=b[0]-a[0],dz=b[2]-a[2]
       const br=.91+.28*(dz*.91+dx*.57)/(Math.hypot(dx,dz)||1)
-      quad(a,b,ring[k],ring[i],tint(col,br*(.94+.12*j/levels.length)),abs(dx)>abs(dz)?25:15)
+      quad(a,b,ring[k],ring[i],tint(col,br*(.94+.12*j/levels.length)),abs(dx)>abs(dz)?45:35)
       if(rib&&(!brace||D<2600||i%3===0))beam(a,ring[i],rib,steel)
       if(brace&&D<2300&&j<7)beam(a,ring[(i+(j%2?1:ring.length-1))%ring.length],.35,silver)
       if(j===levels.length-1)face(ring[i],ring[k],P(0,h,0),silver)
@@ -55,8 +59,39 @@ export function shenzhenLandmarks(H,dist,local){
     beam(P(a*27,510,b*27),P(a*1.9,599,b*1.9),.81,light,4)
     if(D<3800)for(let k of [.48,.73])beam(P(a*38*k,6,b*38*k),P(a*27*k,508,b*27*k),.51,silver)
    }
+   for(let i=0;i<4;i++){
+    const {P:V,slab}=frame(x,y,z,i*PI/2)
+    for(let [u,v,a,b] of [[38,37.8,8,110],[37.8,32,110,350],[32,27,350,510],[27,21,510,555],[21,9,555,586]]){
+     for(let s of [-1,1]){
+      beam(V(.58*u*s,u+.19,a),V(.58*v*s,v+.19,b),1.16,steel)
+      beam(V(.51*u*s,u+.14,a),V(.51*v*s,v+.14,b),.52,silver)
+      if(D<3100)for(let j=1;j<=4;j++)beam(V(j*s*u*.1,u+.18,a),V(j*s*v*.1,v+.18,b),.17,steel)
+     }
+    }
+    for(let s of [-1,1])for(let l of [110,337,497]){
+     let w=37.8-max(0,l-110)*.025
+     beam(V(.52*w*s,w+.48,l-31),V(0,w+.28,l),.62,steel)
+    }
+    if(D<1600){
+     slab(0,38.7,.4,47,2.2,19,0x3b6572,i%2?35:45)
+     slab(0,40.2,7.4,42,7.6,.8,steel)
+     for(let u=-20;u<=20;u+=5)slab(u,40,0,.43,1,19,steel)
+    }
+   }
+  }else if(id==='south'){
+   glass([[1,0],[0,1],[-1,0],[0,-1]],[[-2,35],[243,35],[268,34],[286,24]],0x517894,1.3)
+   for(let s of [-1,1])for(let t of [-1,1]){
+    beam(P(35*s,242,0),P(0,286,24*t),.78)
+    beam(P(35*s,268,0),P(0,286,24*t),.87)
+   }
   }else if(id==='bamboo'){
-   glass(regular(32),[[-2,36.2],[45,36.7],[125,35.6],[207,32.2],[276,27],[323,21],[361,13.4],[382,6.8],[392.5,1]],0x51889d,.53,true)
+   glass(regular(56),[[-2,36.2],[45,36.7],[125,35.6],[207,32.2],[276,27],[323,21],[361,13.4],[382,6.8],[392.5,1]],0x51889d,.38,true)
+   if(D<2800)for(let j=0;j<56;j++){
+    const V=(u,w,h)=>P(cos(u*T/56)*w,h,sin(u*T/56)*w)
+    beam(V(j,36.8,0),V(j+(j%2?4:-4),37,45),.45)
+    beam(V(j,21.4,323),V(j+(j%2?5:-5),13.6,361),.41)
+    beam(V(j,13.6,361),V(j+(j%2?4:-4),6.9,382),.38)
+   }
   }else if(id==='king'){
    glass(regular(20),[[-2,29,25],[308,29,24],[375,26,24],[411,19,21],[432,11,16],[441.8,1,10]],0x598fa9,.46)
    for(let s of [-1,1])beam(P(0,307,24*s),P(0,440,11*s),1.5,steel)
@@ -70,7 +105,7 @@ export function shenzhenLandmarks(H,dist,local){
   }else if(id==='civic'){
    for(let s of [-1,1]){
     const dx=128*s
-    box(x+dx,y-3,z,150,40,128,0x7596a0,25)
+    box(x+dx,y-3,z,150,40,128,0x7596a0,45)
     for(let j=-63;j<=64;j+=9)box(x+dx+j,y,z-64,2.1,39,3,steel)
     collider([P(dx-75,0,-64),P(dx+75,0,-64),P(dx+75,0,64),P(dx-75,0,64)],37)
    }
@@ -83,6 +118,11 @@ export function shenzhenLandmarks(H,dist,local){
     quad(wing(a,-1),wing(a,1),wing(b,1),wing(b,-1),0x418898)
     quad(wing(a,-1),wing(b,-1),wing(b,-1,-5),wing(a,-1,-5),0x1f5468)
     beam(wing(a,-1),wing(a,1),.48,steel)
+    if(D<1800)for(let k=0;k<5;k++){
+     const v=-1+.4*k
+     beam(wing(a,v,-4),wing(b,v+.4,-1),.18,silver)
+     beam(wing(a,v,-4),wing(a,v+.4,-4),.23,steel)
+    }
     beam(wing(a,-1),wing(b,-1),.86,steel)
     if(i%4===1)for(let v of [-1,1])beam(P(a,0,v*51),wing(a,v*.75,-1),1.15,silver)
     if(D<1000)local.push({l:x+a,r:x+b,d:z-90,t:z+90,k:16,skyRoof:wing(a,0)[1],p:[x+a,z-80,x+b,z-80,x+b,z+80,x+a,z+80]})
@@ -118,9 +158,14 @@ export function shenzhenLandmarks(H,dist,local){
    const ring=(i,r,h)=>P(cos(i*T/n)*(bay?116:136)*r,h+sin(i*T/n*3)*4,sin(i*T/n)*(bay?96:113)*r)
    for(let i=0;i<n;i++){
     const h=bay?38:51+(i%2)*13,j=i+1
-    quad(ring(i,.92,0),ring(j,.92,0),ring(j,1,h),ring(i,1,h),0x6494a5,25)
+    quad(ring(i,.92,0),ring(j,.92,0),ring(j,1,h),ring(i,1,h),0x6494a5,45)
     quad(ring(i,1,h),ring(j,1,h),ring(j,.61,40),ring(i,.61,40),i%2?0xc7dce5:steel)
     beam(ring(i,1,h),ring(j,.92,0),.93)
+    if(bay&&D<1850){
+     beam(ring(i,1,h),ring(i-4,.94,4),.5)
+     beam(ring(i,1,h),ring(i+4,.94,4),.5)
+     beam(ring(i,1,h),ring(i+6,.61,40),.33)
+    }
     beam(ring(i,.61,40),ring(j,.61,40),.74,light,4)
     face(P(0,4,0),ring(i,.86,4),ring(j,.86,4),0x599c66)
     collider([ring(i,.92,0),ring(j,.92,0),ring(j,1,0),ring(i,1,0)],h)

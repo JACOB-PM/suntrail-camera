@@ -8,6 +8,11 @@
 <p><a href="./sz/index.json">分块索引</a> · <a href="./sz/streets.bin">街名</a> · <a href="./sz/search.bin">检索点</a> · <a href="./sz/towers.bin">高层轮廓</a> · <a href="./sz/land.bin">地表分类</a> · <a href="./sz/fronts.bin">店铺</a> · <a href="./sz/grades.bin">桥面</a> · <a href="./sz/crossing.json">跨海大桥远景</a> · <a href="./earth.js">解码代码</a></p>
 <p>分块宽 4096 米，从西南角按 26 列编号，每组最多 4 × 4 块，沿东西方向 7 组。按编号 0 至 27 下载 <code>sz/pack编号.bin</code>。每组以小端 32 位无符号整数表示块数，再依次存储各块编号、起始字节与长度，最后是各块 gzip 数据。解压后可用 decode 读取。</p>
 <p>中文店招采用 Noto Sans CJK SC 绘制。<a href="./sz/NOTICE.txt">字体许可与署名</a>。</p>
+<h2>深圳外景与轨道交通</h2>
+<p>在<a href="https://map.baidu.com/">百度地图全景</a>中查看了华强北路振兴路口与深圳北站东广场的街面。花坛、路障、玻璃连廊和花箱等按观察到的外观重新建模。游戏不加载街景照片。不同年份的实景可能存在差别。</p>
+<p>建筑造型参考了 KPF 的<a href="https://www.kpf.com/project/ping-an-finance-centre">平安金融中心</a>及<a href="https://www.kpf.com/project/ping-an-finance-centre-south-tower">南塔</a>、Fuksas 的<a href="https://fuksas.com/shenzen-airport/">机场 T3</a>和<a href="https://idapeng.sznews.com/content/2022-05/19/content_25196360.htm">深圳北站实拍</a>等公开资料。重点建筑单独建模，其余外立面按用途和地图中的属性生成，不含可进入的室内。</p>
+<p>轨道参考了<a href="https://cgj.sz.gov.cn/zwgk/xmgs/content/post_9949582.html">坪山云巴</a>、<a href="https://news.sznews.com/content/2020-07/06/content_23316788.htm">龙华有轨电车</a>、<a href="https://www.sz.gov.cn/cn/xxgk/zfxxgj/gqdt/content/post_12521739.html">龙华高架</a>与<a href="https://jtys.sz.gov.cn/jtzx/wycx/hccx/hczfb/content/post_9979845.html">福海西站</a>的资料。地图虚线表示地下段。车站、站台和列车是静态外景，位置按邻近轨道匹配。线路、出入口、桥高、涂装与运营情况可能有偏差，不用于乘车导航。</p>
+<p><a href="./sz/transit.bin">线路与站点</a>及<a href="./sz/facades.bin">建筑属性</a>同样来自 © OpenStreetMap contributors，按 ODbL 1.0 开放。文件为 gzip 压缩的 JSON，轨道坐标以 0.25 米为单位。详见<a href="./urban.js">解码代码</a>。</p>
 <h2>洛杉矶</h2>
 <p>城市漫游采用以北纬 34.03°、西经 118.38° 为原点的 WGS84 局部米制坐标。1∶1 指游戏水平距离的比例。地图范围约为 65.5 × 73.7 公里，包含周边城市和海域。建筑立面、路面标线、地标细节与植被经过艺术化处理。缺少高度的楼栋按用途估算。地形、桥梁和可通行范围有简化，仅供摄影游戏取景。</p>
 <h2>道路、建筑、海岸与地名</h2>

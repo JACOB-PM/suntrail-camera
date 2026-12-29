@@ -1,13 +1,13 @@
-import {quad,face,tint} from './engine.js?v=7'
-import {label,bar,pole} from './losangeles.js?v=9'
-import {jsonBin,shenzhen} from './earth.js?v=10'
+import {quad,face,tint} from './engine.js?v=11'
+import {label,bar,pole} from './losangeles.js?v=11'
+import {jsonBin,shenzhen} from './earth.js?v=11'
 const {abs,max,min,hypot,atan2,sin,cos,PI}=Math
 const kinds=['咖啡甜品','餐饮','书店影音','服饰','杂货鲜花','生活服务','酒吧影院','商铺','日式餐饮']
 const paint=[0x225f5a,0xa33927,0x254463,0x332d37,0x376039,0x226873,0x722538,0x383e4f,0x212d3d]
 const honey=0xffca70,chalk=0xfff1cc,red=0xeb4b32,black=0x21242c,wood=0x8d5033
 let task,glyphs
 export async function signData(){
- if(shenzhen)glyphs=await jsonBin('signs')
+ if(shenzhen)glyphs=await jsonBin('signs11')
 }
 export function getStores(){
  if(!task)task=jsonBin('fronts').catch(e=>{task=null;throw e})
@@ -215,4 +215,24 @@ export function shopFront(item,H,dist){
   let tip=P(W-.53+.4*sin(t),.93+.36*sin(t*.43),1.06+.39*cos(t))
   face(P(W-.63,.5,1),P(W-.416,.53,1.12),tip,i%2?0x3f7752:0x789b45)
  }
+}
+
+// A straight baseline is supplied in world space, pointing to the viewer's right.
+export function inscription(name,x,y,z,angle,height,color,mat=4){
+ const chars=Array.from(name).filter(c=>glyphs?.[c]).slice(0,10)
+ const co=cos(angle),si=sin(angle),pixel=height/20
+ const P=(u,v)=>[x+u*co,y+v,z+u*si]
+ chars.forEach((c,k)=>{
+  const left=height*1.1*(k-chars.length/2)
+  glyphs[c].forEach((bits,i)=>{
+   const top=(10-i)*pixel
+   for(let j=0;j<20;){
+    if(!(bits>>j&1)){j++;continue}
+    let a=left+j*pixel
+    while(bits>>j&1)j++
+    const b=left+j*pixel
+    quad(P(a,top),P(b,top),P(b,top-pixel),P(a,top-pixel),color,mat)
+   }
+  })
+ })
 }

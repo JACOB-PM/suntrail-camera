@@ -1,19 +1,19 @@
-import {spots} from './spots.js?v=10'
-import {coordText,cityName,region,shenzhen} from './earth.js?v=10'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=10'
-import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=10'
-import {mountMap,template} from './fieldmap.js?v=7'
-import {districtAt} from './layout.js?v=7'
-import {airViews} from './aerial.js?v=7'
-import {icon} from './icons.js?v=7'
-import {picker} from './atlas.js?v=10'
-import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=9'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=10'
-import {createCity} from './losangeles.js?v=9'
-import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=7'
-import {ground,tower,create} from './coast.js?v=7'
-import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=7'
-import {initPreview,draw,fly,exposure,capture,visible,focusAt} from './lens.js?v=7'
+import {spots} from './spots.js?v=11'
+import {coordText,cityName,region,shenzhen} from './earth.js?v=11'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=11'
+import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=11'
+import {mountMap,template} from './fieldmap.js?v=11'
+import {districtAt} from './layout.js?v=11'
+import {airViews} from './aerial.js?v=11'
+import {icon} from './icons.js?v=11'
+import {picker} from './atlas.js?v=11'
+import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=11'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=11'
+import {createCity} from './losangeles.js?v=11'
+import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=11'
+import {ground,tower,create} from './coast.js?v=11'
+import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=11'
+import {initPreview,draw,fly,exposure,capture,visible,focusAt} from './lens.js?v=11'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const {sin,cos,PI,min,max,round,abs,atan2,hypot,log2}=Math
 const dialog=$('dialog'),param=$('param')
@@ -317,8 +317,8 @@ function retakePoint(t){
 function regionPicker(){
  const tabs='<div class="sceneTabs"><button data-city="metro" aria-pressed="'+!shenzhen+'">洛杉矶</button><button data-city="sz" aria-pressed="'+shenzhen+'">深圳</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
  const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
- const list=[...spots.slice(30),...spots.slice(0,30)].map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=10" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
- modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · 搜店名、街道或坐标</button><p class="atlasNote">店名来自开放地图，橱窗与装修为模拟。'+(shenzhen?'试试在人才公园拍春笋，或去欢乐港湾拍日落。':'点小东京看灯笼，或去六街大桥拍拱门。')+'</p><div class="destinations">'+list+'</div>'+credit)
+ const list=(shenzhen?[...spots.slice(21),...spots.slice(0,21)]:[...spots.slice(30),...spots.slice(0,30)]).map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=11" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
+ modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button><p class="atlasNote">店名来自开放地图，橱窗与装修为模拟。'+(shenzhen?'在地图中切换轨道交通，搜索站名。虚线为地下段，列车为静态取景模型。':'点小东京看灯笼，或去六街大桥拍拱门。')+'</p><div class="destinations">'+list+'</div>'+credit)
  dialog.className='atlas earthPicker'
  all('[data-city]').forEach(b=>b.onclick=()=>b.dataset.city===region?closeAll():switchCity(b.dataset.city))
  $('practice').onclick=()=>locationMenu(true)
@@ -351,7 +351,7 @@ async function travel(p,air=!!p.h,initial=false){
  }
  task=-1;done=cityDone;lessons=cityLessons;stations=cityNames;place=0
  const focal=p.focal??c.focal
- Object.assign(c,{metro:true,city:true,flying:false,x,z,yaw,pitch:air?(p.h?p.pitch:-.41):min(.14,max(-.1,p.pitch??.03)),focal:(p.id!=null||p.shop)&&innerWidth<innerHeight?max(13,round(focal*.66)):focal,light:p.light??c.light,mode:'P',a:5.6,t:500,iso:100,ev:0,oceanSun:false})
+ Object.assign(c,{metro:true,city:true,flying:false,x,z,yaw,pitch:air?(p.h?p.pitch:-.41):min(.14,max(-.1,p.pitch??.03)),focal:(p.id!=null||p.shop||p.rail||p.gate||p.building)&&innerWidth<innerHeight?max(13,round(focal*.66)):focal,light:p.light??c.light,mode:'P',a:5.6,t:500,iso:100,ev:0,oceanSun:false})
  let landing
  if(!air)landing=land(c)
  if(air||landing==='home')takeOff(c,p.h||86,air?c.pitch:-.41)

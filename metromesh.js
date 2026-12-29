@@ -1,10 +1,14 @@
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=10'
-import {applyGrade,spanDetails} from './decks.js?v=10'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=10'
+import {shoppingStreet,streetWall} from './exteriors.js?v=11'
+import {cityData,replaced,facadeInfo} from './urban.js?v=11'
+import {railProfiles,transit} from './transit.js?v=11'
+let city
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=11'
+import {applyGrade,spanDetails} from './decks.js?v=11'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=11'
 let grades,fronts,joins,crossing
-import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=10'
-import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=7'
-import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=9'
+import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=11'
+import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=11'
+import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=11'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
@@ -12,7 +16,7 @@ const H=(x,z)=>terrain(ground,x,z)
 const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
 async function prepare(){
- const [d,l,t,index,levels,stores,bay]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()),jsonBin("grades"),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],signData()])
+ const [d,l,t,index,levels,stores,bay,detail]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()),jsonBin("grades"),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData()])
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
   return {k:0,b,p,l:min(...xs),r:max(...xs),d:min(...zs),t:max(...zs),levels:heights?.map(v=>v/100+.096)}
@@ -33,6 +37,7 @@ async function prepare(){
  }
  }
  ground={x:-MX,z:-MZ,w:W,h:MZ/16+1,y}
+ if(shenzhen){city=detail;railProfiles(city,H)}
  land=new Uint8Array(l);high=t;available=new Set(index.cells)
 }
 async function cell(id){
@@ -101,10 +106,11 @@ function fill(p,col,k=0){
 const observatory=projectLL(34.11842,-118.3004)
 function building(row,D,remote=false){
  const {x,z,p,m,b,l,r,d,t}=row
- if(p.length<6||(shenzhen?signatureSite(x,z):hypot(x-observatory.x,z-observatory.z)<43))return
- const w=r-l,u=t-d,small=w*u<74
+ if(p.length<6||(shenzhen?replaced(p)||signatureSite(x,z):hypot(x-observatory.x,z-observatory.z)<43))return
+ const w=r-l,u=t-d,small=w*u<74||shenzhen&&min(w,u)<5.7
  seedAt((x*8|0)*13397+(z*8|0))
  const floors=shenzhen&&!small&&![3,6,8,9].includes(b)?(b===5?16:b===7?11:b===4?5:w*u<180?3:5)+floor(rand()*(b===7||b===5?12:4)):b===6?1:b===7?3+floor(rand()*3):b===5?5+floor(rand()*6):b===8?3:b===2?2:b===4?2:b===3?3:small?1:rand()<.62?1:2
+ const info=shenzhen&&facadeInfo(p),cat=info?.cat||({1:3,2:1,3:4,4:5,5:2,7:3})[b]||0
  const h=max(2.4,m*.1||floors*3.28+.75)
  if(shenzhen&&remote&&D>3550&&p.length>10){
   const a=H(x,z)
@@ -117,8 +123,13 @@ function building(row,D,remote=false){
  let verts=[]
  const shops=D<245&&fronts.get(p[0]*4*400000+p[1]*4)
  const detailed=D<255
- const facade=choose(h>28?glass:stone),roof=choose([0xa19d96,0xcdc2ab,0xb9aea0,0xded5bf,0x949091])
- const kind=small&&h<4?0:h>25?(rand()<.6?5:7):b===3||b===6?0:6
+ let facade=choose(h>28?glass:stone),roof=choose([0xa19d96,0xcdc2ab,0xb9aea0,0xded5bf,0x949091])
+ let kind=small&&h<4?0:h>25?(rand()<.6?5:7):b===3||b===6?0:6
+ const style=abs(Math.round(x+z*7))%5
+ if(shenzhen&&kind){
+  kind=cat===3||!cat&&h<38?6:cat===1||cat===4||cat===5?7:5
+  facade=info?.color||(kind===6?[0xb9ada0,0xd1c4ae,0xe4ddcf,0xccb6a8,0xeee7d5]:kind===7?[0xb9bfc1,0x97a7ac,0x9eadb3,0xc5c8c6,0xb8b2a5]:[0x669bb1,0x7494ac,0x507b90,0x5e788b,0x6b9fa2])[style]
+ }
  for(let i=0;i<p.length;i+=2){
   const y=H(p[i],p[i+1]);low=min(low,y);top=max(top,y+h*.79)
   verts.push([p[i],0,p[i+1]])
@@ -128,9 +139,14 @@ function building(row,D,remote=false){
  for(let i=0,j=verts.length-1;i<verts.length;j=i++){
   const a=verts[i],end=verts[j],dx=end[0]-a[0],dz=end[2]-a[2],len=hypot(dx,dz)||1
   let br=.84+.22*((dx*(a[2]-z)-dz*(a[0]-x)>0?-1:1)*(dz*.88+dx*.5)/len)
-  const k=kind?kind+(abs(dx)>abs(dz)?20:10):0
+  const k=kind?kind+(shenzhen?20:0)+(abs(dx)>abs(dz)?20:10):0
   quad([a[0],low-.7,a[2]],[end[0],low-.7,end[2]],end,a,tint(facade,br),k)
-  if(shops&&shops.some(q=>q[10]===2*i)){
+  const occupied=shops&&shops.some(q=>q[10]===2*i)
+  if(shenzhen&&!remote&&D<330&&len>6&&!small&&h>5){
+   let u=(a[0]+end[0])*.5,v=(a[2]+end[2])*.5
+   streetWall(a,end,len,x,z,H(u,v),top,cat,info?.name,dist(u,v),occupied,style)
+  }
+  if(occupied){
    for(const item of shops)if(item[10]===2*i){
     const distance=dist(item[2]/4,item[3]/4)
     if(distance<=235){shopFront(item,H,max(0,distance-75));stats.shops++}
@@ -154,7 +170,7 @@ function building(row,D,remote=false){
     quad(P(.05,yy+2.48,1),P(.95,yy+2.48,1),P(.95,yy+2.2,1),P(.05,yy+2.2,1),tint(cloth,.74))
    }
   }else if(h<5.5)quad(P(.42,yy-.1),P(.58,yy-.1),P(.58,yy+2.41),P(.42,yy+2.41),0x604335)
-  if(h>12)for(let j=0;j<len;j+=max(4.4,len/16)){
+  if(h>12&&(!shenzhen||cat===0))for(let j=0;j<len;j+=max(4.4,len/16)){
    let f=j/len
    quad(P(f,yy-.4,.15),P(f+.31/len,yy-.4,.15),P(f+.31/len,top,.15),P(f,top,.15),tint(facade,1.33))
   }
@@ -166,6 +182,12 @@ function building(row,D,remote=false){
  if((!shenzhen||D<2050)&&(detailed||h>24)&&w>7&&u>7&&inside(x,z,p)){
   const q=min(w,u,40)
   box(x,top,z,q*.36,q*.09,q*.29,0x969a99)
+  if(shenzhen&&D<192&&q>10){
+   for(let i=-1;i<=1;i++){
+    box(x+i*q*.118,top,z+q*.19,q*.091,1.13,q*.06,0xd3d3c8)
+    pole(x+i*q*.118,top+1.12,z+q*.19,q*.028,.09,0x495860,8)
+   }
+  }
   if(h>46){
    box(x,top+q*.09,z,q*.23,q*.027,q*.17,0x5d6874)
    if(rand()<.48)pole(x,top,z,.19,9,metal,5,.1)
@@ -248,7 +270,13 @@ function road(row,D){
      bar([u,y+7.7,v],end,.082,metal,4)
      box(end[0],end[1],end[2],.83,.19,.43,0xffe5b7,4)
     }else if(shenzhen?rand()<.12:k<5||rand()<.44)palm(u,v,10+rand()*9,y-.18,false)
-    else{pole(u,y-.4,v,.18,3.8,0x81614d,5);bush(u,y+2.5,v,2.41,0x548147)}
+    else{pole(u,y-.4,v,.18,3.8,0x81614d,5);bush(u,y+2.5,v,2.41,0x548147)
+     if(shenzhen&&mid<154){
+      bush(u+1.3,y+3.11,v-.6,1.47,0x3d6a3e)
+      bush(u-1.2,y+3.58,v+.7,1.65,0x699347)
+      bush(u+.27,y+4.36,v,1.76,0x57843e)
+     }
+    }
    }
    if(k!==0&&rand()<.5)vehicle(...point(i+2.2,(half-1.46)*s,.081),ux*s,uz*s,choose(auto))
   }
@@ -419,6 +447,7 @@ export async function build(x,z){
   let {k,l,r,d,t}=row
   const D=hypot(max(0,X-r,l-X),max(0,Z-t,d-Z))
   if(D>1940)continue
+  if(shenzhen&&k===9)continue
   if(k===16)building(row,D)
   else if(k>=17)field(row,D)
   else road(row,D)
@@ -437,7 +466,7 @@ export async function build(x,z){
   const D=hypot(max(0,X-r.r,r.l-X),max(0,Z-r.t,r.d-Z))
   if(D>1940&&D<12100)road(r,D)
  }
- if(shenzhen){shenzhenLandmarks(H,dist,local);waterfront(H,dist,local)}
+ if(shenzhen){shoppingStreet(H,dist);transit(city,H,dist,local,X,Z,stats);shenzhenLandmarks(H,dist,local);waterfront(H,dist,local)}
  else landmarks()
  const tris=finish(),mesh=[]
  visitScene(b=>mesh.push(b))

@@ -1,4 +1,4 @@
-import {shade} from './sunlight.js?v=7'
+import {shade} from './sunlight.js?v=11'
 // Shared material IDs for CPU rasterisation and the WebGL surface program:
 // 1 asphalt/sand, 4 luminous glass, 5 curtain wall, 6 masonry, 7 mirrored glass.
 const {min,max,abs,floor,sqrt}=Math, sat=x=>max(0,min(1,x))
@@ -32,7 +32,39 @@ export function cityColor({W,H,F,ox,oy,pix,depth,sw,cw,sp,cp},cam,noise,mirror){
    }else{
     const D=1/depth[i],px=cam.x+D*dx,py=sy+D*dy,pz=cam.z+D*dz
     let water=abs(py)<.009,blend=0,red=r,green=g,blue=b
-    if(m===8){
+    if(kind>=30&&m===9){
+     const j=pz*2.7,a=px*1.55+.5*(floor(j)&1)
+     let k=.94+.1*noise[(floor(a)&511)+((floor(j)&511)<<9)]
+     if(min(a-floor(a),j-floor(j))<.028)k-=.24*sat((56-D)/46)
+     r*=k;g*=k;b*=k
+    }else if(kind>=30){
+     const wall=m===6,strip=m===7,h=kind>=40?px:pz
+     const a=h/(wall?3.36:strip?2.5:1.52),j=py/(wall?3.15:strip?4.48:4.11)
+     const ia=floor(a),ij=floor(j),u=a-ia,v=j-ij,e=min(u,1-u),n=noise[(ia&511)+((ij&511)<<9)]
+     blend=.96*sat((D*inv-.18)*.895)
+     if(wall){
+      if(v<.065){r*=.57;g*=.57;b*=.57}
+      else if(e>.12&&v<.79&&v>.22){
+       if(e<.148||abs(u-.5)<.018||v>.77||v<.255){r=206;g=210;b=209}
+       else{
+        r=27+68*n;g=52+76*n;b=69+83*n
+        if(u<.46&&n>.61||u>.66&&n<.24){r+=77;g+=54;b+=34}
+        if(L===2&&n>.68){r=255;g=186;b=109;lit=true}
+       }
+      }
+     }else{
+      const ref=sat(.34+dy*.71+py*.00065),k=.44+.19*n
+      let f=ref<.16+.045*Math.sin(h*.066+py*.011)+noise[floor(h*.053)&511]*.23?.35:.55
+      let l=L===1?max(0,1-abs(dz-.21)*1.24)**3:0
+      r=r*k+(14+137*ref+104*l)*f;g=g*k+(39+162*ref+50*l)*f;b=b*k+(53+176*ref+12*l)*f
+      if(v<(strip?.31:.165)){
+       if(strip){r=red*1.14;g=green*1.14;b=blue*1.14}else{r*=.66;g*=.66;b*=.66}
+      }else if(v<.197||v>.978){r*=.54;g*=.54;b*=.54}
+      else if(L&&n>(L===2?.69:.92)){r=252;g=169+75*n;b=103+83*n;lit=true}
+      if(e<.026){r=40;g=59;b=72}
+      if(e<.012||ia%5===0&&u<.062){r=178;g=196;b=200}
+     }
+    }else if(m===8){
      const wave=smooth(noise,px*1.62,pz*9.2)-.5
      const n=smooth(noise,px*5.12+.74*wave,pz*34.2+wave*2.8)
      const k=.92+(n-.5)*.17+.082*Math.sin(pz*15+px*1.83+wave*4)

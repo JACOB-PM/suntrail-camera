@@ -1,8 +1,8 @@
-import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=7'
+import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=11'
 // GPU path for continuous full-resolution rotation. The software renderer is
 // kept available for browsers without WebGL2 or after a graphics context loss.
-import * as shaders from './shaders.js?v=7'
-import {lensScale} from './optics.js?v=7'
+import * as shaders from './shaders.js?v=11'
+import {lensScale} from './optics.js?v=11'
 export function makeRenderer(canvas,world,sky,sw,sh,noise){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true})
  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(sw,sh))return null

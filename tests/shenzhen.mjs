@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 globalThis.location={search:'?city=sz'}
 global.fetch=async url=>new Response(await readFile(url))
-const {spots}=await import('../spots.js?v=10')
-const {build}=await import('../metromesh.js?v=10')
-const {register,siteAt,streetIndex,nextRegion,usefulRegion,regionalCeiling}=await import('../range.js?v=10')
-const {projectLL,coordinates,MX,MZ,jsonBin,inBounds,binary,decode}=await import('../earth.js?v=10')
-const {takeOff,navigate,altitude,land,gears}=await import('../navigation.js?v=10')
+const {spots}=await import('../spots.js?v=11')
+const {build}=await import('../metromesh.js?v=11')
+const {register,siteAt,streetIndex,nextRegion,usefulRegion,regionalCeiling}=await import('../range.js?v=11')
+const {projectLL,coordinates,MX,MZ,jsonBin,inBounds,binary,decode}=await import('../earth.js?v=11')
+const {takeOff,navigate,altitude,land,gears}=await import('../navigation.js?v=11')
 assert.equal(gears[6].kmh,900)
 assert.equal(regionalCeiling,1200)
 assert.equal(MX,53248);assert.equal(MZ,32768)

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import {vantage,cityNames} from '../route.js?v=9'
-import {createCity,cityFits,cityGround} from '../losangeles.js?v=9'
-import {create,ground,edge} from '../coast.js?v=7'
-import {clearWorld,render,view,load} from '../engine.js?v=7'
-import {navigate,land,takeOff,altitude,ceiling,gears} from '../navigation.js?v=10'
-import {airViews} from '../aerial.js?v=7'
-import {roof} from '../airspace.js?v=7'
+import {vantage,cityNames} from '../route.js?v=11'
+import {createCity,cityFits,cityGround} from '../losangeles.js?v=11'
+import {create,ground,edge} from '../coast.js?v=11'
+import {clearWorld,render,view,load} from '../engine.js?v=11'
+import {navigate,land,takeOff,altitude,ceiling,gears} from '../navigation.js?v=11'
+import {airViews} from '../aerial.js?v=11'
+import {roof} from '../airspace.js?v=11'
 global.Image=class{width=16;height=4;async decode(){}}
 global.document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:new Uint8Array(256).fill(192)})})})}
 await load()

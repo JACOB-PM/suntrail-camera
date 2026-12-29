@@ -1,16 +1,19 @@
-import {getStores,storeSpot} from './storefronts.js?v=10'
-import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=10'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=10'
-import {spots} from './spots.js?v=10'
-import {icon} from './icons.js?v=7'
-import {template} from './fieldmap.js?v=7'
+import {railData,replaced,modeNames,approach} from './urban.js?v=11'
+import {menu,paintRail} from './raildraw.js?v=11'
+let railFilter=-1
+import {getStores,storeSpot} from './storefronts.js?v=11'
+import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=11'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=11'
+import {spots} from './spots.js?v=11'
+import {icon} from './icons.js?v=11'
+import {template} from './fieldmap.js?v=11'
 const {max,min,abs,hypot,PI}=Math
 const $=id=>document.getElementById(id)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 const clamp=(v,l,h)=>max(l,min(v,h))
 let relief=false,refs
 export const credit='<a class="geoCredit" target="_blank" rel="noopener" href="./sources.html">© OpenStreetMap contributors · 地图来源</a>'
-export const metroTemplate=()=>template().replaceAll('搜索洛杉矶机位','店名、街道、地标、坐标').replaceAll('洛杉矶',cityName).replace('</section>',credit+'</section>')
+export const metroTemplate=()=>template().replaceAll('搜索洛杉矶机位',shenzhen?'车站、楼宇、店名、坐标':'店名、街道、地标、坐标').replaceAll('洛杉矶',cityName).replace('</section>',(shenzhen?menu:'')+credit+'</section>')
 let marker=null
 export function clearMark(){marker=null}
 export function nearestPlace(x,z){
@@ -30,6 +33,7 @@ function paint(ctx,rows,X,Y,zoom,w,h,mini=false){
  const visible=[],names=[]
  for(const a of rows){
   if(X(a.r)<0||X(a.l)>w||Y(a.d)<0||Y(a.t)>h)continue
+  if(shenzhen&&!mini&&(a.k===9||a.k===16&&replaced(a.p)))continue
   if(a.k>=16){
    path(ctx,a,X,Y);ctx.fillStyle=(mini?['#3b5060','#1f567c','#685d45','#304e46','#283644','#795c3c']:['#c8c6bf','#79b5d9','#efdeb8','#a1d29a','#c1c5c5','#c4a881'])[a.k-16]||'#decbb8'
    ctx.fill()
@@ -84,7 +88,33 @@ export function mountRegion(c,travel,picker,close){
  let w,h,zoom,fit,x=0,z=0,selected,dead=false,nearby=[],request='',drag=null,touches=new Map(),timer
  const X=u=>w/2+(u-x)*zoom,Y=v=>h/2-(v-z)*zoom
  const world=(u,v)=>({x:x+(u-w/2)/zoom,z:z-(v-h/2)/zoom})
- let ready=false,shops=[]
+ let ready=false,shops=[],rail
+ if(shenzhen){
+  const toggle=$('railSwitch'),opts=$('railOpts')
+  function showMenu(on){
+   opts.hidden=!on;toggle.setAttribute('aria-expanded',String(on))
+   toggle.textContent=(railFilter===5?'轨道已关':modeNames[railFilter]||'轨道交通')+(on?' ▴':' ▾')
+   for(let b of opts.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.track===railFilter))
+  }
+  showMenu(false)
+  toggle.onclick=()=>{hideList();showMenu(opts.hidden)}
+  opts.onclick=e=>{
+   const b=e.target.closest('button')
+   if(!b)return
+   railFilter=+b.dataset.track;showMenu(false)
+   if(rail&&[1,2,3].includes(railFilter)){
+    const a=rail.poi.filter(p=>p.type===railFilter&&Math.abs(p.z)<18500)
+    const xs=a.map(p=>p.x),zs=a.map(p=>p.z)
+    if(a.length){
+     x=(min(...xs)+max(...xs))/2;z=(min(...zs)+max(...zs))/2
+     zoom=max(fit,min((w-109)/(max(...xs)-min(...xs)+700),(h-174)/(max(...zs)-min(...zs)+750)))
+    }
+   }
+   draw()
+  }
+  canvas.addEventListener('pointerdown',()=>showMenu(false))
+  railData().then(d=>{if(!dead){rail=d;draw();if(!list.hidden)suggest()}}).catch(()=>{toggle.textContent='轨道加载失败'})
+ }
  getStores().then(rows=>{
   if(dead)return
   shops=rows.map(storeSpot)
@@ -151,6 +181,7 @@ export function mountRegion(c,travel,picker,close){
    ctx.globalAlpha=relief?.46:1
    paint(ctx,nearby,X,Y,zoom,w,h);ctx.globalAlpha=1
   }
+  if(shenzhen)paintRail(ctx,rail,X,Y,zoom,w,h,railFilter)
   if(zoom>=1.43){
    let labels=[]
    ctx.font='bold 11px system-ui';ctx.textAlign='center'
@@ -177,7 +208,7 @@ export function mountRegion(c,travel,picker,close){
   for(let p of spots){
    const b=btns[p.id],u=X(p.x),v=Y(p.z),W=p.name.length*12+37
    const clash=boxes.some(([a,d,l,r])=>abs(d-v)<36&&l-14<u&&u<r+14)
-   b.hidden=u<10||u>w-10||v<36||v>h-14||clash&&p!==selected
+   b.hidden=shenzhen&&railFilter>=0&&railFilter<5&&p!==selected||u<10||u>w-10||v<36||v>h-14||clash&&p!==selected
    if(b.hidden)continue
    let side=u>w-W-12?-1:1
    b.classList.toggle('chosenPin',selected===p)
@@ -194,11 +225,13 @@ export function mountRegion(c,travel,picker,close){
  function hideList(){list.hidden=true;search.blur();search.value=''}
  function select(p,focus){
   hideList();selected=p
+  if(shenzhen){$('railOpts').hidden=true;$('railSwitch').setAttribute('aria-expanded','false');$('railSwitch').textContent=(railFilter===5?'轨道已关':modeNames[railFilter]||'轨道交通')+' ▾'}
+  if(p.rail&&railFilter!==-1&&railFilter!==p.type){railFilter=p.type;$('railSwitch').textContent=modeNames[railFilter]+' ▾'}
   if(focus||Y(p.z)>h-135||Y(p.z)<72){zoom=max(p.shop?2.15:.57,zoom);x=p.x;z=p.z-19/zoom}
   card.className='poiCard realCard'
   card.innerHTML='<div><strong>'+esc(p.name||'自选机位')+'</strong><small>'+coordText(p.x,p.z)+' · '+distanceText(hypot(c.x-p.x,c.z-p.z))+'</small></div><button id="markGo">'+(marker===p?'取消标记':'标记')+'</button><button id="groundGo">地面</button><button id="mapGo">航拍</button><button id="clearPin" aria-label="取消选点">'+icon('close')+'</button>'
-  $('mapGo').onclick=()=>travel(p,true)
-  $('groundGo').onclick=()=>travel(p,false)
+  $('mapGo').onclick=()=>travel(approach(p,true,rail),true)
+  $('groundGo').onclick=()=>travel(approach(p,false,rail),false)
   $('markGo').onclick=()=>{marker=marker===p?null:p;drawMini(c);close()}
   $('clearPin').onclick=()=>{selected=null;card.innerHTML='';draw()}
   draw()
@@ -212,6 +245,14 @@ export function mountRegion(c,travel,picker,close){
   if(pair.length===2&&pair.every(Number.isFinite)){
    const o=projectLL(...pair)
    if((shenzhen?pair[0]>22&&pair[0]<23&&pair[1]>113&&pair[1]<115:pair[0]>33&&pair[0]<35&&pair[1]<-117&&pair[1]>-119)&&inBounds(o.x,o.z))items.unshift({...o,name:'坐标机位',en:coordText(o.x,o.z)})
+  }
+  if(rail&&q.length>0){
+   for(const pool of [rail.poi,rail.address,...(q.includes("口")||/[a-z0-9]/i.test(q)?[rail.gates]:[])]){
+    const hits=pool.filter(p=>(p.name+' '+p.en+' '+(modeNames[p.type]||'')+' '+(p.gate?p.name.replace('站',''):'')).toLowerCase().includes(q))
+    const score=p=>(p.name===q||p.name===q+'站'?-1e6:p.name.startsWith(q)?-1e5:0)+hypot(p.x-c.x,p.z-c.z)
+    hits.sort((p,r)=>score(p)-score(r))
+    for(const p of hits.slice(0,pool===rail.poi?18:8))items.push(p)
+   }
   }
   if(q.length>1){
    const matches=shops.filter(p=>p.name.toLowerCase().includes(q)||p.en.includes(q))
@@ -251,7 +292,10 @@ export function mountRegion(c,travel,picker,close){
   if(!touches.delete(e.pointerId))return
   if(e.type==='pointerup'&&drag?.click){
    const p=world(...pos(e))
-   if(inBounds(p.x,p.z))select({...p,name:'自选机位'},false)
+   const hit=rail&&railFilter!==5&&rail.poi.find(r=>(railFilter<0||railFilter===r.type)&&hypot(p.x-r.x,p.z-r.z)*zoom<10)
+   const gate=rail&&zoom>.88&&(railFilter===-1||railFilter===0)&&rail.gates.find(r=>hypot(p.x-r.x,p.z-r.z)*zoom<10)
+   if(gate||hit)select(gate||hit,false)
+   else if(inBounds(p.x,p.z))select({...p,name:'自选机位'},false)
    else{card.className='hintCard';card.innerHTML='<span class="tipLabel">请在地图范围内选点</span>'}
   }
   drag=null

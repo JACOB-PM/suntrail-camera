@@ -16,6 +16,18 @@
 | [好莱坞唱片店](https://jacob-pm.github.io/suntrail-camera/?spot=32) | [市中心咖啡店](https://jacob-pm.github.io/suntrail-camera/?spot=33) |
 | ![唱片店](places/earth32.jpg) | ![咖啡店](places/earth33.jpg) |
 
+## 深圳街景与轨道交通
+
+[华强北 · 振兴路口](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=25) · [腾讯滨海大厦](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=26) · [深圳北站广场](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=27) · [东门老街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=28) · [机场 T3](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=29)
+
+| [坪山云巴](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=21) | [龙华有轨电车](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=22) |
+| --- | --- |
+| ![云巴](places/sz21.jpg) | ![有轨电车](places/sz22.jpg) |
+| [塘尾地铁](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=23) | [福海西城际](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=24) |
+| ![高架地铁](places/sz23.jpg) | ![穗深城际](places/sz24.jpg) |
+
+打开深圳大地图，从「轨道交通」里筛选线路，或者搜索“坪山中心站”区分地铁和云巴。虚线代表地下段。放大可见站名、出入口标记，选中站点可直接切到附近取景。车站与列车为静态外景。华强北与深圳北站东广场部分街景参考了百度地图全景，其他地点结合建筑设计资料、公开实拍与程序化立面生成。
+
 ## 第一次玩
 
 1. 点顶部地点切换深圳、洛杉矶、机位、光线或摄影练习。打开大地图可搜街名、店名和坐标，选中后点「地面」或「航拍」。
@@ -29,7 +41,7 @@
 
 仓库根目录就是完整的静态网站，地图按需分块加载。下载或克隆整个项目后，在项目根目录运行 `python3 -m http.server 8000`，用现代浏览器打开 `http://localhost:8000/`。直接双击 HTML 可能无法加载模块和地图工作线程。
 
-回归测试使用 Node.js 24，执行 `node --test tests/*.mjs`。其中 `bridges.mjs` 检查桥面和桥下通行，`fast.mjs` 检查高速移动时的地图更新。`shenzhen.mjs` 会校验深圳的 345 个地图分块、21 个机位和客机档的延迟加载。
+回归测试使用 Node.js 24，执行 `node --test tests/*.mjs`。其中 `bridges.mjs` 检查桥面和桥下通行，`fast.mjs` 检查高速移动时的地图更新。`shenzhen.mjs` 会校验深圳的 345 个地图分块、30 个机位和客机档的延迟加载。`exteriors.mjs` 检查轨道分类、地下站消隐和四类实景机位。
 
 ## 数据与范围
 

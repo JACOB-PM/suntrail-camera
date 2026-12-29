@@ -1,7 +1,7 @@
-import {airViews} from './aerial.js?v=7'
-import {cityNames,coastNames,locations} from './route.js?v=9'
-import {icon} from './icons.js?v=7'
-import {namesEN as zone} from './fieldmap.js?v=7'
+import {airViews} from './aerial.js?v=11'
+import {cityNames,coastNames,locations} from './route.js?v=11'
+import {icon} from './icons.js?v=11'
+import {namesEN as zone} from './fieldmap.js?v=11'
 export function picker({city,c,place,completed,times}){
  const names=city?cityNames:coastNames
  const same=!c.metro&&c.city===city
@@ -9,7 +9,7 @@ export function picker({city,c,place,completed,times}){
  const time='<div class="lighting"><span>当前光线</span>'+times.map((name,i)=>'<button data-time="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+name+'</button>').join('')+'</div>'
  let tiles=names.map((name,i)=>{
   let m=city?zone[i].toUpperCase():['SHORE','CLIFF','FLOWERS','LIGHTHOUSE'][i]
-  return '<button class="dest '+(same&&i===place?'here':'')+'" data-l="'+i+'" aria-label="'+(!city&&!i?'白帆海岸远景':name)+'"><img src="./places/'+(city?'la':'bay')+i+'.jpg?v=7" alt=""><span><small>'+m+'</small>'+name+'</span>'+(completed.includes(i)?'<i>'+icon('ok')+'</i>':'')+'</button>'
+  return '<button class="dest '+(same&&i===place?'here':'')+'" data-l="'+i+'" aria-label="'+(!city&&!i?'白帆海岸远景':name)+'"><img src="./places/'+(city?'la':'bay')+i+'.jpg?v=11" alt=""><span><small>'+m+'</small>'+name+'</span>'+(completed.includes(i)?'<i>'+icon('ok')+'</i>':'')+'</button>'
  }).join('')
  const view='<div class="destinations '+(city?'':'bay')+'">'+tiles+'</div>'
  const sky='<div class="airViews"><span>'+icon('drone')+'航拍</span>'+airViews(city).map(({name,height},i)=>'<button data-air="'+i+'">'+name+'<small>'+height+' m</small></button>').join('')+'</div>'

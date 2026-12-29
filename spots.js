@@ -1,4 +1,4 @@
-import {shenzhen,projectLL} from './earth.js?v=10'
+import {shenzhen,projectLL} from './earth.js?v=11'
 // Viewpoints, not the centroids of subjects. Clockwise bearing, inclination,
 // height above surface, focal length in millimetres, light preset.
 const rows=[
@@ -58,6 +58,15 @@ const szRows=[
  ['大鹏 · 鹿嘴山庄','Dapeng Peninsula',22.54155,114.60678,265,-16,274,29,1],
  ['光明科学城','Guangming',22.77819,113.93882,26,-13,287,32,0],
  ['赛格电子市场','SEG Electronics',22.543946,114.081868,89,5,0,22,0],
- ['坪山中心','Pingshan',22.68749,114.34468,348,-13,223,32,1]
+ ['坪山中心','Pingshan',22.68749,114.34468,348,-13,223,32,1],
+ ['坪山中心 · 云巴','SkyShuttle',22.71373871,114.34717621,-103.29,-4,14,30,0],
+ ['文澜 · 有轨电车','Longhua Tram',22.68957737,114.04431379,162.27,1,0,31,0],
+ ['塘尾 · 地铁 11 号线','Elevated Metro',22.70614022,113.81249085,157.53,-6,26,35,0],
+ ['福海西 · 穗深城际','Intercity Rail',22.69381933,113.78490927,-150.12,-2,20,38,0],
+ ['华强北 · 振兴路口','Zhenxing Road',22.54908775,114.08153883,171.42,7,0,16,0],
+ ['腾讯滨海大厦','Seafront Towers',22.52502872,113.92729515,75.07,-2,132,24,0],
+ ['深圳北站 · 东广场','North Station Plaza',22.6148476,114.02740981,-130.84,-8,65,27,0],
+ ['东门老街','Dongmen',22.54708229,114.11327239,-142.03,8,0,23,0],
+ ['深圳机场 · 蜂巢屋面','Bao’an T3',22.62310535,113.8115718,-30.14,-13,244,31,0]
 ]
 export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light],id)=>({id,pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))

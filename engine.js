@@ -1,9 +1,9 @@
-import {resetLight,makeLight} from './sunlight.js?v=7'
-import {rebuildAirspace} from './airspace.js?v=7'
-import {cityColor} from './citylight.js?v=7'
+import {resetLight,makeLight} from './sunlight.js?v=11'
+import {rebuildAirspace} from './airspace.js?v=11'
+import {cityColor} from './citylight.js?v=11'
 // Perspective software renderer. X right, Y up, Z forward. Inverse depth also drives focus.
-import {projection} from './camera.js?v=7'
-import {makeRenderer} from './accelerator.js?v=7'
+import {projection} from './camera.js?v=11'
+import {makeRenderer} from './accelerator.js?v=11'
 const {sin,cos,tan,atan2,sqrt,abs,max,min,round,floor,PI}=Math
 export const clamp=(v,l=0,h=1)=>min(h,max(l,v))
 export const mix=(a,b,t)=>a+(b-a)*t
