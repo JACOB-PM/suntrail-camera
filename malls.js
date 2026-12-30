@@ -1,6 +1,6 @@
-import {shenzhen} from './earth.js?v=13'
-import {quad,face,tint} from './engine.js?v=13'
-import {bush,oval} from './losangeles.js?v=13'
+import {shenzhen} from './earth.js?v=14'
+import {quad,face,tint} from './engine.js?v=14'
+import {bush,oval} from './losangeles.js?v=14'
 const {PI,sin,cos,round,min,max,abs}=Math
 const ivory=0xe5dfcf,white=0xedeff1,dark=0x1b2831,blue=0x39657c,steel=0x97abb4,gold=0xf6cd81,bronze=0xb9976b,wood=0x865641,mint=0x58aca5
 // Dimensions in facade space, bottom-centre origin. Panel depth follows the window.
@@ -179,7 +179,11 @@ function coco(f){
  ring(0,v,b+16.25,28,14,1.67,dark,0,34,21)
  ring(0,v,b+17.9,34,21,.24,gold,4)
  ring(0,v,b+18.15,34,21,1.16,0x383b37)
- panel(f,0,v+20.64,b+15.58,26,4.88,0)
+ // Project the sign box beyond the deepest point of the curved roof.
+ const edge=21
+ slab(0,v+edge+.38,b+15.46,26.28,1.04,5.12,0x34423a)
+ for(const x of [-10,10])slab(x,v+edge-1,b+17.84,.62,2.97,.6,dark)
+ panel(f,0,v+edge+.96,b+15.58,26,4.88,0)
 }
 function wongtee(f){
  const {slab,beam,P,near}=f,[v,b]=street(f,157,150,11.2,[28,29,30,31],0xb2684f)

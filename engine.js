@@ -1,11 +1,11 @@
-import {atlasW,atlasH,tile} from './panels.js?v=13'
+import {atlasW,atlasH,tile} from './panels.js?v=14'
 let retail=new Uint32Array([0xff53504a])
-import {resetLight,makeLight} from './sunlight.js?v=13'
-import {rebuildAirspace} from './airspace.js?v=13'
-import {cityColor} from './citylight.js?v=13'
+import {resetLight,makeLight} from './sunlight.js?v=14'
+import {rebuildAirspace} from './airspace.js?v=14'
+import {cityColor} from './citylight.js?v=14'
 // Perspective software renderer. X right, Y up, Z forward. Inverse depth also drives focus.
-import {projection} from './camera.js?v=13'
-import {makeRenderer} from './accelerator.js?v=13'
+import {projection} from './camera.js?v=14'
+import {makeRenderer} from './accelerator.js?v=14'
 const {sin,cos,tan,atan2,sqrt,abs,max,min,round,floor,PI}=Math
 export const clamp=(v,l=0,h=1)=>min(h,max(l,v))
 export const mix=(a,b,t)=>a+(b-a)*t
@@ -71,7 +71,7 @@ export function disableGPU(){gpu=null}
 export function pickMany(points){return gpu?gpu.probe(points):points.map(p=>pick(...p))}
 export async function load(){
  const signs=new Image()
- signs.src='./retail.webp?v=13'
+ signs.src='./retail.webp?v=14'
  const ready=signs.decode().then(()=>true,()=>false)
  let tex=new Image()
  tex.src='./sky.jpg';await tex.decode();skyw=tex.width;skyh=tex.height

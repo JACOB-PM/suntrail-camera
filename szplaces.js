@@ -1,7 +1,7 @@
-import {boutique,panel} from './malls.js?v=13'
-import {quad,face,tint} from './engine.js?v=13'
-import {bar,oval,bush} from './losangeles.js?v=13'
-import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=13'
+import {boutique,panel} from './malls.js?v=14'
+import {quad,face,tint} from './engine.js?v=14'
+import {bar,oval,bush} from './losangeles.js?v=14'
+import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=14'
 const {PI,abs,cos,sin,min,max,sqrt,exp,hypot}=Math
 const brass=0xcb9960,teal=0x368986,scarlet=0xbe3625
 export const delta=[

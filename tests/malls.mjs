@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
 import {readFile} from 'node:fs/promises'
-import {studio} from '../architecture.js?v=13'
-import {szMalls,laMalls} from '../malls.js?v=13'
-import {clearWorld,visitScene} from '../engine.js?v=13'
-import {labels,atlasW,atlasH,tile} from '../panels.js?v=13'
+import {studio} from '../architecture.js?v=14'
+import {szMalls,laMalls} from '../malls.js?v=14'
+import {clearWorld,visitScene} from '../engine.js?v=14'
+import {labels,atlasW,atlasH,tile} from '../panels.js?v=14'
 assert.equal(labels.length,88)
 const tex=await readFile(new URL('../retail.webp',import.meta.url))
 assert.equal(tex.toString('ascii',8,12),'WEBP')

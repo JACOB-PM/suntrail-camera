@@ -1,9 +1,9 @@
-import {atlasW,atlasH} from './panels.js?v=13'
-import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=13'
+import {atlasW,atlasH} from './panels.js?v=14'
+import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=14'
 // GPU path for continuous full-resolution rotation. The software renderer is
 // kept available for browsers without WebGL2 or after a graphics context loss.
-import * as shaders from './shaders.js?v=13'
-import {lensScale} from './optics.js?v=13'
+import * as shaders from './shaders.js?v=14'
+import {lensScale} from './optics.js?v=14'
 export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true})
  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(sw,sh))return null

@@ -1,6 +1,6 @@
-import {frame} from './frames.js?v=13'
-import {quad,face,tint,seedAt} from './engine.js?v=13'
-import {bar,label,palm} from './losangeles.js?v=13'
+import {frame} from './frames.js?v=14'
+import {quad,face,tint,seedAt} from './engine.js?v=14'
+import {bar,label,palm} from './losangeles.js?v=14'
 const {cos,sin,abs,PI,max,min}=Math
 export const T=2*PI, pearl=0xe8e8e2,steel=0x98aab6,ink=0x233743,glass=0x49768b,gold=0xfac378
 // A site uses metres along the facade, out toward its front, and above grade.

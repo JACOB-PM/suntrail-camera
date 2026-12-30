@@ -1,4 +1,4 @@
-import {level,beginTower,endTower,face,quad,finish,unit,sub,add,mul,cross,rand as r,blend,tint,clamp,mix,value} from './engine.js?v=13'
+import {level,beginTower,endTower,face,quad,finish,unit,sub,add,mul,cross,rand as r,blend,tint,clamp,mix,value} from './engine.js?v=14'
 const {sin,cos,abs,max,min,PI,exp,sqrt,hypot}=Math,T=2*PI
 const p=(x,y,z)=>[x,y,z],up=[0,1,0],pick=a=>a[r()*a.length|0],R=(a,b)=>mix(a,b,r())
 const ring=(x,y,z,rad,a)=>[x+rad*sin(a),y,z+rad*cos(a)]

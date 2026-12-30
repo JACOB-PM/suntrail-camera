@@ -1,4 +1,4 @@
-import {shenzhen,projectLL} from './earth.js?v=13'
+import {shenzhen,projectLL} from './earth.js?v=14'
 // Viewpoints, not the centroids of subjects. Clockwise bearing, inclination,
 // height above surface, focal length in millimetres, light preset.
 const rows=[

@@ -1,8 +1,8 @@
-import {regionalStep,baseAt,climb,riseRegional,setDown} from './range.js?v=13'
-import {cityGround,cityFits,moveCity} from './losangeles.js?v=13'
-import {edge,ground} from './coast.js?v=13'
-import {clamp} from './engine.js?v=13'
-import {roof} from './airspace.js?v=13'
+import {regionalStep,baseAt,climb,riseRegional,setDown} from './range.js?v=14'
+import {cityGround,cityFits,moveCity} from './losangeles.js?v=14'
+import {edge,ground} from './coast.js?v=14'
+import {clamp} from './engine.js?v=14'
+import {roof} from './airspace.js?v=14'
 
 const {max,min,hypot,sin,cos,PI}=Math
 export const gears=[

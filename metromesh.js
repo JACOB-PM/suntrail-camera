@@ -1,4 +1,4 @@
-import {spots as cameraViews} from './spots.js?v=13'
+import {spots as cameraViews} from './spots.js?v=14'
 // Keep auto-placed roadside props out of the approach to the photographed entrance.
 const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
 function inApproach(x,z){
@@ -10,18 +10,18 @@ function inApproach(x,z){
  }
  return false
 }
-import {photoSites,replacement} from './landmarks.js?v=13'
-import {shoppingStreet,streetWall} from './exteriors.js?v=13'
-import {cityData,replaced,facadeInfo} from './urban.js?v=13'
-import {railProfiles,transit} from './transit.js?v=13'
+import {photoSites,replacement} from './landmarks.js?v=14'
+import {shoppingStreet,streetWall} from './exteriors.js?v=14'
+import {cityData,replaced,facadeInfo} from './urban.js?v=14'
+import {railProfiles,transit} from './transit.js?v=14'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=13'
-import {applyGrade,spanDetails} from './decks.js?v=13'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=13'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=14'
+import {applyGrade,spanDetails} from './decks.js?v=14'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=14'
 let grades,fronts,joins,crossing
-import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=13'
-import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=13'
-import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=13'
+import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=14'
+import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=14'
+import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=14'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats

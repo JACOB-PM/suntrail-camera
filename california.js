@@ -1,8 +1,8 @@
-import {panel} from './malls.js?v=13'
-import {quad,face,tint} from './engine.js?v=13'
-import {bar,oval,pole} from './losangeles.js?v=13'
-import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=13'
-import {sofi,forum,dome} from './hollywoodpark.js?v=13'
+import {panel} from './malls.js?v=14'
+import {quad,face,tint} from './engine.js?v=14'
+import {bar,oval,pole} from './losangeles.js?v=14'
+import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=14'
+import {sofi,forum,dome} from './hollywoodpark.js?v=14'
 const {PI,sin,cos,sqrt,max,min,abs,hypot}=Math
 const sand=0xf3e0bc,red=0xb73626,green=0x266257
 export const california=[

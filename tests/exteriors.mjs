@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 globalThis.location={search:'?city=sz'}
 global.fetch=async url=>new Response(await readFile(url))
-const {railData,replaced,approach}=await import('../urban.js?v=13')
-const {build}=await import('../metromesh.js?v=13')
-const {register,siteAt}=await import('../range.js?v=13')
-const {spots}=await import('../spots.js?v=13')
-const {paintRail}=await import('../raildraw.js?v=13')
-const {decode,binary,cellsAround,inside}=await import('../earth.js?v=13')
+const {railData,replaced,approach}=await import('../urban.js?v=14')
+const {build}=await import('../metromesh.js?v=14')
+const {register,siteAt}=await import('../range.js?v=14')
+const {spots}=await import('../spots.js?v=14')
+const {paintRail}=await import('../raildraw.js?v=14')
+const {decode,binary,cellsAround,inside}=await import('../earth.js?v=14')
 const d=await railData()
 assert.equal(d.poi.filter(q=>q.type===1).length,11)
 assert.equal(d.poi.filter(q=>q.type===2).length,20)

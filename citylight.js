@@ -1,4 +1,4 @@
-import {shade} from './sunlight.js?v=13'
+import {shade} from './sunlight.js?v=14'
 // Shared material IDs for CPU rasterisation and the WebGL surface program:
 // 1 asphalt/sand, 4 luminous glass, 5 curtain wall, 6 masonry, 7 mirrored glass.
 const {min,max,abs,floor,sqrt}=Math, sat=x=>max(0,min(1,x))
