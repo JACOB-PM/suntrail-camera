@@ -1,4 +1,4 @@
-import {shoreline} from './lake.js?v=12'
+import {shoreline} from './lake.js?v=13'
 // Tangent plane on the WGS84 ellipsoid. Metres east / north.
 const {sin,cos,sqrt,PI,asin,abs,min,max,floor,hypot}=Math
 export const shenzhen=new URLSearchParams(globalThis.location?.search).get('city')==='sz'

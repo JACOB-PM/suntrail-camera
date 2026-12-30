@@ -1,4 +1,4 @@
-import {shenzhen,projectLL} from './earth.js?v=12'
+import {shenzhen,projectLL} from './earth.js?v=13'
 // Viewpoints, not the centroids of subjects. Clockwise bearing, inclination,
 // height above surface, focal length in millimetres, light preset.
 const rows=[
@@ -56,7 +56,19 @@ const rows=[
  ["好莱坞露天剧场","Hollywood Bowl",34.11165305,-118.3392581,15.02,-19,33,41,0],
  ["中央市场","Grand Central Market",34.05064777,-118.24944632,60.26,4,7,19,0],
  ["盖蒂中心 · 南馆","Getty Center · South",34.07476444,-118.46911882,-24.07,-13,42,33,0],
- ["格罗夫购物中心","The Grove",34.07178357,-118.357499,-5.44,-13,7,19,0]
+ ["格罗夫购物中心","The Grove",34.07178357,-118.357499,-5.44,-13,7,19,0],
+ ["洛杉矶 · 农夫市场钟楼","The Original Farmers Market",34.07138735,-118.36010994,-14.68,10,0,22,0,"农贸市场 Fairfax"],
+ ["格罗夫 · 复古影院","The Grove Theatre",34.07225559,-118.35839621,159.35,22,0,13,1,"购物中心 AMC"],
+ ["比佛利中心","Beverly Center",34.07307475,-118.37639242,-48.37,13,0,22,0,"贝弗利"],
+ ["西田 · 世纪城","Westfield Century City",34.06025017,-118.42013896,151.34,13,0,15,0,"购物中心"],
+ ["比佛利 · 罗迪欧精品街","Two Rodeo Drive",34.06695175,-118.40063648,-17.59,11,0,17,0,"比弗利 Beverly Hills"],
+ ["好莱坞 · 星光大道商场","Ovation Hollywood",34.10145715,-118.3400541,-1.43,16,0,13,0,"杜比剧院 Dolby Theatre"],
+ ["洛城娱乐广场","L.A. Live",34.04438232,-118.26533471,5.73,26,0,13,2,"洛杉矶市中心"],
+ ["格伦代尔 · 美式购物街","The Americana at Brand",34.14400765,-118.25687106,165.38,10,0,18,0,"Glendale"],
+ ["环球影城 · 城市大道","Universal CityWalk",34.13642817,-118.35219845,-38.61,20,0,14,2,"Hollywood"],
+ ["圣莫尼卡 · 露天商场","Santa Monica Place",34.01346047,-118.4929366,-116.88,9,0,18,0,"第三街"],
+ ["农夫市场 · 露天餐桌","Farmers Market · Café",34.0716398,-118.36022905,-38.16,4,0,23,0,"Fairfax"],
+ ["罗迪欧大道 · 精品橱窗","Rodeo Drive · Boutiques",34.06718614,-118.40067987,30.96,5,0,24,1,"比佛利"]
 ]
 const szRows=[
  ['福田 · 平安金融中心','Futian skyline',22.54411,114.05619,218,1,310,27,1],
@@ -104,6 +116,20 @@ const szRows=[
  ["宝安 · 壹方城","Uniwalk",22.55438898,113.88221599,34.05,-4,22,15,0],
  ["深圳体育场","Shenzhen Stadium",22.56003453,114.08468084,43.52,-24,177,30,0],
  ["南山 · 汉京中心","Hanking Center",22.54042812,113.9289095,38.46,0,211,23,1],
- ["宝安 · 深圳国际会展中心","Shenzhen World",22.68955145,113.75784612,42.68,-26,950,26,0]
+ ["宝安 · 深圳国际会展中心","Shenzhen World",22.68955145,113.75784612,42.68,-26,950,26,0],
+ ["福田 · 星河 COCO Park","Futian · COCO Park",22.53749554,114.04897183,-167.47,10,0,15,0,"购物公园"],
+ ["福田 · 皇庭广场","Wongtee Plaza",22.53740997,114.05466852,178.41,8,0,18,1,""],
+ ["福田 · 领展中心城","Link CentralWalk",22.53740986,114.05453242,15.12,9,0,15,0,""],
+ ["卓悦中心 · 中央大街","One Avenue",22.5382002,114.06044218,-29.74,8,0,18,1,"福田"],
+ ["南山 · 海岸城","Coastal City",22.52075285,113.93353245,-169.87,18,0,13,0,"后海"],
+ ["南山 · 来福士广场","Raffles City",22.51448673,113.91960702,60.36,8,0,17,1,""],
+ ["罗湖 · 金光华广场","KingGlory Plaza",22.54301632,114.11507851,178.85,12,0,18,2,"国贸"],
+ ["华侨城 · 益田假日广场","Holiday Plaza",22.53948161,113.97006594,-5.69,9,0,18,0,"世界之窗"],
+ ["宝安 · 海雅缤纷城","Haiya Mega Mall",22.56284221,113.90246038,-80.71,11,0,16,0,""],
+ ["前海 · 万象前海","MixC Qianhai",22.5336423,113.89475274,-32.47,14,0,14,0,"桂湾"],
+ ["龙华 · 壹方天地 C 区","Uniworld · Longhua",22.64828692,114.02580969,-164.46,12,0,15,0,""],
+ ["华强北 · 茂业天地","MOI · Huaqiangbei",22.54822991,114.0815978,-74.62,18,0,14,1,""],
+ ["卓悦中心 · 沿街橱窗","One Avenue · Windows",22.53875087,114.06020546,-60.11,7,0,18,0,"福田"],
+ ["来福士 · 波浪檐下","Raffles City · Canopy",22.51499317,113.92005316,133.36,9,0,18,1,"南山"]
 ]
-export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light],id)=>({id,pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
+export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55||[10,14,30,32,33,49,52,54].includes(id),pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))

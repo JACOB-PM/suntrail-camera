@@ -247,6 +247,7 @@ layout(location=0) in vec3 pos;
 layout(location=1) in vec4 color;
 out vec3 world;
 flat out vec4 material;
+out vec2 artUV;
 void main(){
  vec3 pt=pos-eye;
  if(mirrored)pt.y=2.*planeY-pos.y-eye.y;
@@ -256,17 +257,30 @@ void main(){
  gl_Position=vec4(xy*focal*2./size,z-.13,z);
  world=pos;
  material=color*255.;
+ artUV=vec2(0.);
+ if(material.a>63.5){
+  // Two oriented triangles per panel. Vertex buffers contain whole triangles.
+  int i=gl_VertexID%3;
+  vec2 uv=i==0?vec2(0.,1.):vec2(i==1||material.a<64.5?1.:0.,i==1&&material.a<64.5?1.:0.);
+  float id=floor(material.b+.5);
+  vec2 dim=id<88.?vec2(384.,72.):vec2(192.);
+  vec2 cell=id<88.?vec2(mod(id,4.),floor(id/4.)):vec2(mod(id,8.),floor((id-88.)/8.)+8.25);
+  artUV=(cell*dim+1.5+uv*(dim-3.))/vec2(1536.,1968.);
+ }
 }`
 export const surfaces=head+common+`
 uniform sampler2D reflectionMap;
 uniform float waterMix;
 in vec3 world;
 flat in vec4 material;
+in vec2 artUV;
+uniform sampler2D retailMap;
 void main(){
- vec3 rgb=material.rgb;
+ bool panel=material.a>63.5;
+ vec3 rgb=panel?texture(retailMap,artUV).rgb*255.:material.rgb;
  if(city>0){
   if(mirrored&&world.y<planeY+.035)discard;
-  vec3 col=urban(rgb,ray(),false,abs(material.a-8.)<.5,material.a,world);
+  vec3 col=urban(rgb,ray(),false,abs(material.a-8.)<.5,panel?4.:material.a,world);
   if(waterMix>.5&&abs(material.a-8.)<.5){
    vec2 uv=gl_FragCoord.xy/size;
    float k=noiseAt(world.xz*vec2(2.5,22.67))-.5;

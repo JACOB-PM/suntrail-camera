@@ -1,6 +1,6 @@
-import {additions,extraLesson} from './stops.js?v=12'
-import {cityGround} from './losangeles.js?v=12'
-import {jet} from './airliner.js?v=12'
+import {additions,extraLesson} from './stops.js?v=13'
+import {cityGround} from './losangeles.js?v=13'
+import {jet} from './airliner.js?v=13'
 export const cityNames=['日落大道','好莱坞山','格里菲斯天文台','山顶观景台','市中心','六街大桥','圣莫尼卡码头','威尼斯海滩','比佛利山庄','复古街角','唐人街','洛杉矶机场',...additions.map(d=>d.name)]
 export const coastNames=['白帆海岸','观海崖','花间小径','灯塔下']
 export const locations=[

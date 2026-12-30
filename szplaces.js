@@ -1,6 +1,7 @@
-import {quad,face,tint} from './engine.js?v=12'
-import {bar,oval,bush} from './losangeles.js?v=12'
-import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=12'
+import {boutique,panel} from './malls.js?v=13'
+import {quad,face,tint} from './engine.js?v=13'
+import {bar,oval,bush} from './losangeles.js?v=13'
+import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=13'
 const {PI,abs,cos,sin,min,max,sqrt,exp,hypot}=Math
 const brass=0xcb9960,teal=0x368986,scarlet=0xbe3625
 export const delta=[
@@ -172,17 +173,9 @@ function seg({P,slab,beam,ring,hit,D,sign}){
  slab(-7,31.4,45,25,.48,6.3,pearl)
  sign('赛格广场',-7,31.8,46,4,ink,0)
 }
-function boutiques({slab,text,near},w,v,b){
- const names=['GALLERY','TEA','BOOKS','STUDIO','FLOWERS','COFFEE','ATELIER']
- if(!near)return
- for(let i=-3;i<=3;i++){
-  let u=i*w/7
-  slab(u,v,b,w/7-.36,1.8,6.46,0x294450,45)
-  slab(u,v+1,b+4.75,w/7-.35,1.27,1.35,[ink,brass,teal][(i+3)%3])
-  text(names[i+3],u,v+1.68,b+5.1,.77,pearl)
-  for(let j=-2;j<=2;j++)slab(u+w/36*j,v+1,b,.14,.21,4.78,steel)
-  slab(u,v+1,b+4.53,w/7-.33,.75,.13,0xffd185,4)
- }
+function boutiques(f,w,v,b){
+ const ids=w===108?[51,36,56,59,37,57,49]:w===90?[33,39,46,34,31,32,52]:[46,31,33,25,32,48,43]
+ for(let i=-3;i<=3;i++)boutique(f,i*w/7,v+(w===90?3.15:0),b,w/7-.24,ids[i+3])
 }
 function upper(f){
  const {P,slab,solid,sign,text,near,tree}=f
@@ -206,7 +199,9 @@ function upper(f){
     slab(i*20,5.92*s,25.9,16,.19,.09,gold,4)
     slab(i*20+5,5.5*s,20,2.8,.78,.73,0x787578)
     bush(...P(i*20+5,5.5*s,20.8),1.02,0x577647)
-    if(s>0)text(i%2?'STUDIO':'CAFE',i*20+1,5.79,26.8,.59,pearl)
+    panel(f,i*20+1,s*5.39,26.63,5.72,1.07,[31,46,33,32,43][(i+5)%5],s>0?PI:0)
+    panel(f,i*20-4,s*5.48,21.13,3.87,3.87,88+(i+5)%7,s>0?PI:0)
+    slab(i*20+1,s*5.45,25.81,13,.78,.12,gold,4)
    }
   }
   if(i%3===0){
@@ -264,9 +259,11 @@ function uniwalk(f){
  boutiques(f,90,87,0)
  if(near)for(let i=-10;i<=10;i++)tree(i*14,109,15+i%3)
 }
-function elephant({P,slab,solid,beam,sign,line,near,tree,ring}){
+function elephant(f){
+ const {P,slab,solid,beam,sign,line,near,tree,ring}=f
+ for(let i=-2;i<=2;i++)boutique(f,13*i,14.13,0,12.64,[56,32,51,31,36][i+2])
  solid(0,0,-2,65,27,17,0x5a7889,45)
- for(let i=-17;i<=17;i++)slab(i*1.84,13.97,1,.67,.73,12,i%2?brass:0x8b6048)
+ for(let i=-17;i<=17;i++)slab(i*1.84,13.97,6.1,.67,.73,6.9,i%2?brass:0x8b6048)
  slab(0,14.1,13,66,1.31,1.72,ink)
  sign('万象天地',-8,14.91,13.9,1.48,pearl)
  const grey=0x929da5

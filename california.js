@@ -1,7 +1,8 @@
-import {quad,face,tint} from './engine.js?v=12'
-import {bar,oval,pole} from './losangeles.js?v=12'
-import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=12'
-import {sofi,forum,dome} from './hollywoodpark.js?v=12'
+import {panel} from './malls.js?v=13'
+import {quad,face,tint} from './engine.js?v=13'
+import {bar,oval,pole} from './losangeles.js?v=13'
+import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=13'
+import {sofi,forum,dome} from './hollywoodpark.js?v=13'
 const {PI,sin,cos,sqrt,max,min,abs,hypot}=Math
 const sand=0xf3e0bc,red=0xb73626,green=0x266257
 export const california=[
@@ -284,7 +285,12 @@ function bowl({P,slab,line,near,beam}){
   quad(q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1),i%4===0?0xa69e87:j%2?0x554c43:0x856954)
  }
 }
-function market({P,slab,solid,arcades,text,near}){
+function market(f){
+ const {P,slab,solid,arcades,text,near}=f
+ for(let i=-2;i<=2;i++){
+  panel(f,i*9.6,18.64,2.93,7.85,1.47,[69,68,70,71,69][i+2])
+  for(let s of [-1,1])panel(f,i*9.6+s*2.04,18.63,.39,2.46,2.4,i%2?92:100)
+ }
  solid(0,0,-2,52,36,29,0xa4937c,46)
  arcades(48,18,8,5,sand)
  slab(0,20,6,52,5,.6,0x423633)

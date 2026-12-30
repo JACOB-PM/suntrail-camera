@@ -1,9 +1,11 @@
-import {resetLight,makeLight} from './sunlight.js?v=12'
-import {rebuildAirspace} from './airspace.js?v=12'
-import {cityColor} from './citylight.js?v=12'
+import {atlasW,atlasH,tile} from './panels.js?v=13'
+let retail=new Uint32Array([0xff53504a])
+import {resetLight,makeLight} from './sunlight.js?v=13'
+import {rebuildAirspace} from './airspace.js?v=13'
+import {cityColor} from './citylight.js?v=13'
 // Perspective software renderer. X right, Y up, Z forward. Inverse depth also drives focus.
-import {projection} from './camera.js?v=12'
-import {makeRenderer} from './accelerator.js?v=12'
+import {projection} from './camera.js?v=13'
+import {makeRenderer} from './accelerator.js?v=13'
 const {sin,cos,tan,atan2,sqrt,abs,max,min,round,floor,PI}=Math
 export const clamp=(v,l=0,h=1)=>min(h,max(l,v))
 export const mix=(a,b,t)=>a+(b-a)*t
@@ -61,18 +63,25 @@ export function seedAt(k){seed=k|0}
 let W,H,F,X,Y,Z,sw,cw,sp,cp,ox,oy,pix,depth,sky,skyw,skyh,img,light,ctx
 let city=false,gpu=null,softwareW,softwareH
 export function enableGPU(canvas){
- try{gpu=makeRenderer(canvas,batches,sky,skyw,skyh,noise)}
+ try{gpu=makeRenderer(canvas,batches,sky,skyw,skyh,noise,retail)}
  catch(e){gpu=null;console.warn('Using canvas rendering',e)}
  return !!gpu
 }
 export function disableGPU(){gpu=null}
 export function pickMany(points){return gpu?gpu.probe(points):points.map(p=>pick(...p))}
 export async function load(){
+ const signs=new Image()
+ signs.src='./retail.webp?v=13'
+ const ready=signs.decode().then(()=>true,()=>false)
  let tex=new Image()
  tex.src='./sky.jpg';await tex.decode();skyw=tex.width;skyh=tex.height
  let c=document.createElement("canvas");c.width=skyw;c.height=skyh
  let ct=c.getContext('2d');ct.drawImage(tex,0,0)
  sky=new Uint32Array(ct.getImageData(0,0,skyw,skyh).data.buffer)
+ if(await ready&&signs.width===atlasW&&signs.height===atlasH){
+  c.width=atlasW;c.height=atlasH;ct.drawImage(signs,0,0)
+  retail=new Uint32Array(ct.getImageData(0,0,atlasW,atlasH).data.buffer)
+ }
 
 }
 const sea=0x2074ac, shallow=0x40d6c9
@@ -163,6 +172,32 @@ export function project(x,y,z){
  let a=x*sw+z*cw,b=x*cw-z*sw,d=a*cp+y*sp
  return [ox+b*F/d,oy-(y*cp-a*sp)*F/d,d]
 }
+// Clip in camera space before perspective division, including both UV attributes.
+function printFace(kind,id,verts){
+ const [tx,ty,w,h]=tile(id),pts=[]
+ for(let i=0;i<3;i++){
+  const a=verts[i],b=verts[(i+1)%3]
+  if(a[2]>=near)pts.push(a)
+  if((a[2]<near)!=(b[2]<near))pts.push(a.map((v,k)=>mix(v,b[k],(near-a[2])/(b[2]-a[2]))))
+ }
+ const screen=pts.map(([x,y,z,u,v])=>[ox+F*x/z,oy-F*y/z,1/z,u/z,v/z])
+ for(let i=2;i<screen.length;i++){
+  const A=screen[0],B=screen[i-1],C=screen[i],dx=B[0]-A[0],dy=B[1]-A[1],ex=C[0]-A[0],ey=C[1]-A[1],det=dx*ey-dy*ex
+  if(abs(det)<.0001)continue
+  const l=max(0,Math.ceil(min(A[0],B[0],C[0]))),r=min(W-1,floor(max(A[0],B[0],C[0])))
+  const t=max(0,Math.ceil(min(A[1],B[1],C[1]))),b=min(H-1,floor(max(A[1],B[1],C[1])))
+  for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+   const j=((x-A[0])*ey-(y-A[1])*ex)/det,k=((y-A[1])*dx-(x-A[0])*dy)/det,q=1-j-k
+   if(min(j,k,q)<-1e-6)continue
+   const z=q*A[2]+j*B[2]+k*C[2],p=y*W+x
+   if(z<=depth[p])continue
+   const u=tx+1.5+(w-3)*(q*A[3]+j*B[3]+k*C[3])/z,v=ty+1.5+(h-3)*(q*A[4]+j*B[4]+k*C[4])/z
+   const a=floor(u),b=floor(v),o=a+atlasW*b,du=(u-a)*256|0
+   pix[p]=skyLerp(skyLerp(retail[o],retail[o+1],du),skyLerp(retail[o+atlasW],retail[o+atlasW+1],du),(v-b)*256|0)&0xffffff|0xfb000000
+   depth[p]=z
+  }
+ }
+}
 function mesh(mirror=false){
  const fx=ox/F,fy=oy/F,rx=sqrt(1+fx*fx),ry=sqrt(1+fy*fy)
  for(let b of batches.values()){
@@ -181,6 +216,13 @@ function mesh(mirror=false){
    if(d0<=near&&d1<=near&&d2<=near)continue
    if((a>d0*fx&&b1>d1*fx&&c>d2*fx)||(a<-d0*fx&&b1<-d1*fx&&c<-d2*fx)||(l>fy*d0&&m>fy*d1&&n>fy*d2)||(l<-fy*d0&&m<-fy*d1&&n<-fy*d2))continue
    let color=cols[k],kind=color>>>24
+   if(kind===64||kind===65){
+    if(retail.length>1){
+     printFace(kind,color&255,[[a,l,d0,0,1],[b1,m,d1,1,65-kind],[c,n,d2,65-kind,0]])
+     continue
+    }
+    color=0x635e54;kind=0
+   }
    if(!city&&d0>29&&!kind)color=blend(color,0xbde4ec,clamp((d0-29)*.0026,0,.76))
    let col=(color&255)<<16|(color&65280)|(color>>16&255)|((255-kind)<<24)
    if(d0<near||d1<near||d2<near){clipTri([a,l,d0],[b1,m,d1],[c,n,d2],col);continue}

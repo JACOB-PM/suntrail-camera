@@ -16,9 +16,21 @@
 | [好莱坞唱片店](https://jacob-pm.github.io/suntrail-camera/?spot=32) | [市中心咖啡店](https://jacob-pm.github.io/suntrail-camera/?spot=33) |
 | ![唱片店](places/earth32.jpg) | ![咖啡店](places/earth33.jpg) |
 
+## 商圈街拍
+
+点顶部地点，再点「商圈」即可筛选。支持中英文检索，也能搜“购物公园”“后海”“桂湾”等别名。
+
+| [福田 · 星河 COCO Park](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=46) | [格罗夫 · 复古影院](https://jacob-pm.github.io/suntrail-camera/?spot=56) |
+| --- | --- |
+| ![福田弧形门厅](places/sz46.jpg) | ![格罗夫影院](places/earth56.jpg) |
+| [南山 · 来福士](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=51) | [洛杉矶 · 农夫市场](https://jacob-pm.github.io/suntrail-camera/?spot=55) |
+| ![落日中的波浪雨棚](places/sz51.jpg) | ![农夫市场钟楼](places/earth55.jpg) |
+
+还可以在 [卓悦中心](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=58) 或 [罗迪欧大道](https://jacob-pm.github.io/suntrail-camera/?spot=66) 练习近景对焦。外立面以公开照片和地图轮廓为参考，店铺位置、橱窗与广告画经过简化。游戏仅开放室外。
+
 ## 双城建筑摄影
 
-洛杉矶有 55 个预设机位，深圳有 46 个。点顶部地点，输入地标的中文或英文名。在机位列表中选择一个地点，复制地址栏链接即可分享该预设的取景位置、方向、光线和焦距。竖屏会自动适当拉宽视角。
+洛杉矶有 67 个预设机位，深圳有 60 个。点顶部地点，输入地标的中文或英文名。在机位列表中选择一个地点，复制地址栏链接即可分享该预设的取景位置、方向、光线和焦距。竖屏会自动适当拉宽视角。
 
 | [英格尔伍德 · SoFi 体育场](https://jacob-pm.github.io/suntrail-camera/?spot=34) | [SoFi 湖畔](https://jacob-pm.github.io/suntrail-camera/?spot=35) |
 | --- | --- |

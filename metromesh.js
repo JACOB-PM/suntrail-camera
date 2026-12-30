@@ -1,15 +1,27 @@
-import {photoSites,replacement} from './landmarks.js?v=12'
-import {shoppingStreet,streetWall} from './exteriors.js?v=12'
-import {cityData,replaced,facadeInfo} from './urban.js?v=12'
-import {railProfiles,transit} from './transit.js?v=12'
+import {spots as cameraViews} from './spots.js?v=13'
+// Keep auto-placed roadside props out of the approach to the photographed entrance.
+const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
+function inApproach(x,z){
+ for(const [a,b,s,c] of approaches){
+  const u=x-a,v=z-b
+  if(Math.abs(u)>86||Math.abs(v)>86)continue
+  const d=u*s+v*c
+  if(d>-5&&d<80&&Math.abs(u*c-v*s)<6+d*.19)return true
+ }
+ return false
+}
+import {photoSites,replacement} from './landmarks.js?v=13'
+import {shoppingStreet,streetWall} from './exteriors.js?v=13'
+import {cityData,replaced,facadeInfo} from './urban.js?v=13'
+import {railProfiles,transit} from './transit.js?v=13'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=12'
-import {applyGrade,spanDetails} from './decks.js?v=12'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=12'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=13'
+import {applyGrade,spanDetails} from './decks.js?v=13'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=13'
 let grades,fronts,joins,crossing
-import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=12'
-import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=12'
-import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=12'
+import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=13'
+import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=13'
+import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=13'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
@@ -272,6 +284,7 @@ function road(row,D){
   if(q===2&&L>18&&k>0&&k<=4&&m)for(let j=-half+.5;j<half;j+=1.07)ribbon(2,4.63,j,j+.52,.05,0xeeeae1)
   for(let s of [-1,1])for(let i=7+rand()*6;i<L-3;i+=12+rand()*10){
    const [u,y,v]=point(i,(half+1.43)*s)
+   if(inApproach(u,v))continue
    // Keep the curb in front of a featured composition clear of random trees.
    if(!shenzhen&&hypot((u-3821)/134,(v+8812)/126)<1.12)continue
    if(!shenzhen&&(hypot(u-12914.5,v-2216)<10||hypot(u-5059,v-7927)<8||hypot(u-12200,v-2316)<8))continue
@@ -332,7 +345,7 @@ function field(row,D){
   seedAt(x*31+z)
   for(let j=0;j<min(40,(r-l)*(t-d)/195);j++){
    const u=l+rand()*(r-l),v=d+rand()*(t-d)
-   if(inside(u,v,p)){let y=H(u,v);pole(u,y-.23,v,.21,4,0x81634e,5);bush(u,y+2.48,v,2.25,0x507747)}
+   if(!inApproach(u,v)&&inside(u,v,p)){let y=H(u,v);pole(u,y-.23,v,.21,4,0x81634e,5);bush(u,y+2.48,v,2.25,0x507747)}
   }
  }
 }

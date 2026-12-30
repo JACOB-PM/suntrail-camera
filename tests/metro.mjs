@@ -1,10 +1,10 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {spots} from '../spots.js?v=12'
-import {build} from '../metromesh.js?v=12'
-import {register,closestStreet,siteAt,streetIndex} from '../range.js?v=12'
-import {projectLL,coordinates,MX,MZ,jsonBin,inBounds} from '../earth.js?v=12'
-import {takeOff,navigate,altitude,land,gears} from '../navigation.js?v=12'
+import {spots} from '../spots.js?v=13'
+import {build} from '../metromesh.js?v=13'
+import {register,closestStreet,siteAt,streetIndex} from '../range.js?v=13'
+import {projectLL,coordinates,MX,MZ,jsonBin,inBounds} from '../earth.js?v=13'
+import {takeOff,navigate,altitude,land,gears} from '../navigation.js?v=13'
 global.fetch=async url=>new Response(await readFile(url))
 const names=await streetIndex(),search=await jsonBin('search')
 assert.ok(search.length>31000&&search.every(([i,x,z])=>names[i]&&Math.abs(x)<MX&&Math.abs(z)<MZ))
@@ -29,7 +29,7 @@ for(let p of spots){
   }
   assert.ok(navigate(c,0,1,0,.16,0,false)>.3,p.name)
  }
- if(p.id>=34){
+ if(p.id>=34&&p.h){
   takeOff(c,p.h,p.pitch)
   assert.ok(Math.abs(altitude(c)-p.h)<3,p.name+' blocked '+altitude(c))
  }

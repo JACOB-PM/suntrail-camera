@@ -1,9 +1,10 @@
-import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=12'
+import {atlasW,atlasH} from './panels.js?v=13'
+import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=13'
 // GPU path for continuous full-resolution rotation. The software renderer is
 // kept available for browsers without WebGL2 or after a graphics context loss.
-import * as shaders from './shaders.js?v=12'
-import {lensScale} from './optics.js?v=12'
-export function makeRenderer(canvas,world,sky,sw,sh,noise){
+import * as shaders from './shaders.js?v=13'
+import {lensScale} from './optics.js?v=13'
+export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true})
  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(sw,sh))return null
  function shader(type,src){
@@ -20,7 +21,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
   gl.linkProgram(p)
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
   const loc={}
-  for(const name of ['eye','size','rotation','focal','noiseMap','shadeMap','lightOrigin','regional','mirrored','planeY','reflectionMap','waterMix','skyMap','lightMode','city','gain','grain','source','depths','lens','axis','samplesAt[0]'])loc[name]=gl.getUniformLocation(p,name)
+  for(const name of ['eye','size','rotation','focal','noiseMap','shadeMap','lightOrigin','regional','mirrored','planeY','reflectionMap','waterMix','skyMap','retailMap','lightMode','city','gain','grain','source','depths','lens','axis','samplesAt[0]'])loc[name]=gl.getUniformLocation(p,name)
   return {p,...loc}
  }
  const bg=program(shaders.fullScreen,shaders.landscape)
@@ -60,6 +61,10 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
   gl.drawArrays(gl.TRIANGLES,0,3)
  }
  const skyTex=texture(new Uint8Array(sky.buffer),sw,sh,gl.RGBA8,true)
+ const atlas=texture(new Uint8Array(retail.buffer),retail.length>1?atlasW:1,retail.length>1?atlasH:1)
+ gl.generateMipmap(gl.TEXTURE_2D)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,3)
  const noiseTex=texture(Uint8Array.from(noise,x=>x*255),512,512,gl.R8,true,true)
  const shadow=gl.createTexture()
  gl.bindTexture(gl.TEXTURE_2D,shadow)
@@ -144,6 +149,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
    gl.uniform1i(p.lightMode,c.light);gl.uniform1i(p.city,c.city?(c.oceanSun?2:1):0)
    gl.uniform1f(p.gain,Math.min(7,Math.max(.05,2**(.49*ev))))
    gl.uniform1f(p.grain,5*Math.sqrt(Math.max(0,c.iso/100-1)))
+   if(p===objects)bind(p.retailMap,2,atlas)
    bind(p.noiseMap,0,noiseTex)
    bind(p.shadeMap,3,shadow)
    if(c.city&&heights&&shadowRevision!==revision){

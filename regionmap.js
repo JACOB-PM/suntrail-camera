@@ -1,12 +1,12 @@
-import {railData,replaced,modeNames,approach} from './urban.js?v=12'
-import {menu,paintRail} from './raildraw.js?v=12'
+import {railData,replaced,modeNames,approach} from './urban.js?v=13'
+import {menu,paintRail} from './raildraw.js?v=13'
 let railFilter=-1
-import {getStores,storeSpot} from './storefronts.js?v=12'
-import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=12'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=12'
-import {spots} from './spots.js?v=12'
-import {icon} from './icons.js?v=12'
-import {template} from './fieldmap.js?v=12'
+import {getStores,storeSpot} from './storefronts.js?v=13'
+import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=13'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=13'
+import {spots} from './spots.js?v=13'
+import {icon} from './icons.js?v=13'
+import {template} from './fieldmap.js?v=13'
 const {max,min,abs,hypot,PI}=Math
 const $=id=>document.getElementById(id)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
@@ -240,7 +240,7 @@ export function mountRegion(c,travel,picker,close){
   let r=world(u,v);zoom=clamp(zoom*f,fit,6);x=r.x-(u-w/2)/zoom;z=r.z+(v-h/2)/zoom;draw()
  }
  function suggest(){
-  const q=search.value.trim().toLowerCase(),items=spots.filter(p=>(p.name+' '+p.en).toLowerCase().includes(q))
+  const q=search.value.trim().toLowerCase(),items=spots.filter(p=>(p.name+' '+p.en+' '+p.alias+(p.mall?' 商圈 商场 mall':'')).toLowerCase().includes(q))
   let pair=q.split(/[,，\s]+/).map(Number)
   if(pair.length===2&&pair.every(Number.isFinite)){
    const o=projectLL(...pair)

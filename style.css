@@ -544,3 +544,7 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
 .earthPicker .dest span{right:8px;line-height:1.24}
 .earthPicker .dest small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:540px){.earthPicker .dest{aspect-ratio:1.45}.earthPicker .dest span{left:9px;bottom:7px;font-size:14px}.earthPicker .dest em{top:5px;right:6px}.spotFilter{gap:7px}.spotFilter input{padding:9px}}
+
+.spotFilter #mallOnly{flex:0 0 auto;color:#f3f8ff;border:1px solid #ffffff40;background:#233744;border-radius:12px;font-weight:600;padding:10px 14px;line-height:20px}
+.spotFilter #mallOnly[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#172534}
+.spotFilter small{white-space:nowrap}

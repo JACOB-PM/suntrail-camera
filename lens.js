@@ -1,7 +1,7 @@
-import {airliner,jet} from './airliner.js?v=12'
-import {defocus,lensScale,radius} from './optics.js?v=12'
-import {clamp,render,project,pick,pickMany,view,enableGPU,disableGPU} from './engine.js?v=12'
-import {previewSize} from './camera.js?v=12'
+import {airliner,jet} from './airliner.js?v=13'
+import {defocus,lensScale,radius} from './optics.js?v=13'
+import {clamp,render,project,pick,pickMany,view,enableGPU,disableGPU} from './engine.js?v=13'
+import {previewSize} from './camera.js?v=13'
 const {sin,cos,abs,min,max,round,sqrt,log2,PI}=Math
 const scene=document.querySelector('#scene'),birds=document.querySelector('#birds')
 const ctx=scene.getContext('2d',{alpha:false}),bc=birds.getContext('2d')

@@ -1,8 +1,9 @@
-import {studio} from './architecture.js?v=12'
-import {california} from './california.js?v=12'
-import {delta} from './szplaces.js?v=12'
-import {shenzhen} from './earth.js?v=12'
-const places=shenzhen?delta:california
+import {studio} from './architecture.js?v=13'
+import {california} from './california.js?v=13'
+import {delta} from './szplaces.js?v=13'
+import {shenzhen} from './earth.js?v=13'
+import {szMalls,laMalls} from './malls.js?v=13'
+const places=shenzhen?[...delta,...szMalls]:[...california,...laMalls]
 // Index the centres of the original footprints; avoid a city-wide linear
 // scan at each building, and retain the stores on the SEG podium.
 const byCell=new Map(),key=(x,z)=>Math.floor(x/128)*8192+Math.floor(z/128)

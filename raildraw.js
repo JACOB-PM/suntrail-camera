@@ -1,4 +1,4 @@
-import {modeNames,inks} from './urban.js?v=12'
+import {modeNames,inks} from './urban.js?v=13'
 export const menu='<div id="railMenu"><button id="railSwitch" aria-expanded="false" aria-controls="railOpts">轨道交通 ▾</button><div id="railOpts" hidden>'+['全部线路',...modeNames,'隐藏线路'].map((v,i)=>'<button data-track="'+(i-1)+'"><i style="background:'+(inks[i-1]||'#6b7c88')+'"></i>'+v+'</button>').join('')+'<small>虚线表示地下段</small></div></div>'
 export function paintRail(ctx,rail,X,Y,zoom,w,h,filter){
  if(!rail||filter===5)return
