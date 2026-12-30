@@ -1,4 +1,5 @@
 const shapes={
+ keyboard:'<rect x="1.8" y="5" width="20.4" height="14" rx="3"/><path d="M5.7 9h.1m3 0h.1m3.1 0h.1m3 0h.1m3 0h.1M5.7 12.3h.1m3 0h.1m3.1 0h.1m3 0h.1m3 0h.1M8.3 15.5h7.4"/>',
  map:'<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/>',
  search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
  layers:'<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',

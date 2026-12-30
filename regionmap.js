@@ -5,8 +5,8 @@ import {getStores,storeSpot} from './storefronts.js?v=14'
 import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=14'
 import {streetNames,neighbourhood,streetIndex} from './range.js?v=14'
 import {spots} from './spots.js?v=14'
-import {icon} from './icons.js?v=14'
-import {template} from './fieldmap.js?v=14'
+import {icon} from './icons.js?v=15'
+import {template} from './fieldmap.js?v=15'
 const {max,min,abs,hypot,PI}=Math
 const $=id=>document.getElementById(id)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))

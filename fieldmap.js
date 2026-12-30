@@ -3,7 +3,7 @@ import {airViews} from './aerial.js?v=14'
 import {additions} from './stops.js?v=14'
 import {avenues,streets,lake,canal,loopRoad,ridgeRoad,freeway,districtAt} from './layout.js?v=14'
 import {blocks} from './plots.js?v=14'
-import {icon} from './icons.js?v=14'
+import {icon} from './icons.js?v=15'
 export const namesEN=['Sunset Blvd','Hollywood Sign','Griffith Observatory','Skyline','Downtown','6th Street','Santa Monica Pier','Venice Beach','Beverly Hills','Classic Car','Chinatown','LAX',...additions.map(d=>d.en)]
 const pois=locations.map(([x,z,,,mm,light],i)=>({i,x,z,mm,light,name:cityNames[i],en:namesEN[i]}))
 for(const [j,v] of airViews(true).entries())pois.push({...v,i:locations.length+j,air:j,en:'Drone '+namesEN[v.station]})

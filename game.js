@@ -1,12 +1,13 @@
+import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=15'
 import {spots} from './spots.js?v=14'
 import {coordText,cityName,region,shenzhen} from './earth.js?v=14'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=14'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=15'
 import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=14'
-import {mountMap,template} from './fieldmap.js?v=14'
+import {mountMap,template} from './fieldmap.js?v=15'
 import {districtAt} from './layout.js?v=14'
 import {airViews} from './aerial.js?v=14'
-import {icon} from './icons.js?v=14'
-import {picker} from './atlas.js?v=14'
+import {icon} from './icons.js?v=15'
+import {picker} from './atlas.js?v=15'
 import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=14'
 import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=14'
 import {createCity} from './losangeles.js?v=14'
@@ -38,6 +39,50 @@ let fine=false,rate=1,arrowStart=0
 let task=0,done=[],grid=false,sound=true,high=true,active='',clock=0,ready=false,shooting=false,dirty=false,busy=false,movement=0,focus=null,db,photos=[],place=0
 let noticeTimer,animation=0,last=0,frameAt=0,moved=0,keys=new Set(),joy=[0,0],startDrag=null,touches=new Map(),pinch=null
 let stations=cityNames,lessons=cityLessons,cityDone=[],coastDone=[],firstCity=true
+const kb=createKeyboard(gears)
+const desktop=matchMedia('(any-pointer: fine) and (min-width: 700px)')
+const editor=keyEditor(kb,$,all,modal,updateKeys,settings)
+let clearKeyboard=()=>keys.clear()
+const hintOn=()=>desktop.matches&&kb.hints
+function updateGearHint(){
+ const label=kb.standardGears()?'1–7':kb.label('gear'+gear)
+ $('gearControl').dataset.hint=hintOn()?label:''
+ $('speedSelect').title='选择移动速度'+(hintOn()&&label?' · '+(kb.standardGears()?'':'当前档 ')+label:'')
+}
+function updateKeys(){
+ const on=hintOn()
+ $('game').classList.toggle('keyMode',on)
+ $('keyHints').hidden=!desktop.matches
+ $('keyHints').setAttribute('aria-pressed',kb.hints)
+ for(const [id,name] of kb.items){
+  if(id.startsWith('gear'))continue
+  const el=(['forward','back','left','right','lookUp','lookDown','lookLeft','lookRight'].includes(id))?$(id+'Cap'):$(id)
+  const label=kb.label(id)
+  const cap=el.id.endsWith('Cap')
+  if(cap){
+   el.textContent=label||'·'
+   el.classList.toggle('longKey',label.length>2)
+   continue
+  }
+  el.dataset.hint=on?label:''
+  el.title=(id==='keyHints'?(on?'隐藏按键提示':'显示按键提示'):name)+(on&&label?' ('+label+')':'')
+  const code=kb.bindings[id]
+  if(code)el.setAttribute('aria-keyshortcuts',code==='Equal'?'=':code==='Minus'?'-':code.replace(/^(Key|Digit)/,''))
+  else el.removeAttribute?.('aria-keyshortcuts')
+ }
+ updateGearHint()
+}
+function toggleHints(){
+ const saved=kb.toggle()
+ updateKeys()
+ const message=kb.hints?'已显示按键提示':'已隐藏按键提示，快捷键仍可用'
+ if(!dialog.open)notice(message+(saved?'':' · 仅本次生效'))
+}
+function keyboardGuide(){
+ if(!desktop.matches)return ''
+ const group=ids=>ids.map(id=>kb.label(id)?'<span><kbd>'+kb.label(id)+'</kbd> '+kb.labels[id]+'</span>':'').join('')
+ return '<h3>当前键位</h3><div class="keyGuide">'+group(kb.items.map(([id])=>id))+'<span><kbd>Esc</kbd> 关闭</span></div><p>点右上角键盘图标可开关提示。在「游戏设置」里可修改键位。</p>'
+}
 const pad=n=>String(n).padStart(2,'0')
 function enter(city){
  if(c.metro){clearRegion();c.metro=false;c.city=undefined;showRegion(false)}
@@ -201,6 +246,7 @@ function closeParam(){
 }
 let unmap
 function closeAll(){
+ editor.cancel()
  unmap?.();unmap=null
  stopMoving();closeParam()
  if(dialog.open)dialog.close()
@@ -208,6 +254,7 @@ function closeAll(){
 }
 dialog.addEventListener('cancel',e=>{e.preventDefault();closeAll()})
 function modal(title,html,wide=false){
+ editor.cancel()
  unmap?.();unmap=null
  closeParam();stopMoving()
  dialog.className=wide?'wide':''
@@ -488,17 +535,26 @@ function missionMenu(){
  modal((c.city?'洛杉矶':'白帆海岸')+' · '+done.length+' / '+lessons.length,(task>=0?'<div class="tip"><b class="gold">本关提示　</b>'+lessons[task][2]+'</div>':'')+lessons.map((s,i)=>'<button data-task="'+i+'" class="taskRow '+(i===task?'chosen':'')+'"><b>'+(done.includes(i)?icon('ok'):pad(i+1))+'</b><span>'+s[0]+'<small>'+s[1]+'</small></span>'+icon('right')+'</button>').join('')+'<div class="row"><button class="secondary" data-task="-1">自由拍摄</button><button class="primary" data-task="'+max(0,task)+'">'+(task===-1?'开始练习':'重开本关')+'</button></div>')
  all('[data-task]').forEach(b=>b.onclick=()=>lesson(+b.dataset.task))
 }
-const speedHelp='<p>'+gears.map(({label,kmh},i)=>(i+1)+' 键 '+label+' '+kmh+' km/h').join('，')+'。高速档逐渐加速，松手即停。地面和飞行都能换档，直升机和客机档只改变速度。按住 Shift 可慢速移动。</p>'
+const speedHelp='<p>高速档逐渐加速，松手即停。地面和飞行共用七档速度，切到直升机或客机档不会自动起飞。</p>'
 function help(){
  if(c.metro){
-  modal(cityName+' · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换深圳和洛杉矶、选择光线或回到摄影练习。当前城市有 '+spots.length+' 个漫游机位。点左上角小地图或按 M，可搜索店名、地标、街道及坐标。试试搜索「'+(shenzhen?'海上世界':'SoFi')+'」，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆或用 WASD 移动，按 1–7 或点移速旁的下拉按钮选档。F 起飞或降落，E 上升、Q 下降，T 俯拍。无人机最高离地 '+regionalCeiling+' 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。按空格或黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
+  modal(cityName+' · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换深圳和洛杉矶、选择光线或回到摄影练习。当前城市有 '+spots.length+' 个漫游机位。点左上角小地图，可搜索店名、地标、街道及坐标。试试搜索「'+(shenzhen?'海上世界':'SoFi')+'」，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆移动，点移速旁的下拉按钮选档。点「无人机」起飞，用上下箭头升降，点「俯拍」垂直向下看。无人机最高离地 '+regionalCeiling+' 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。点黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+keyboardGuide()+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
   $('realGuide').onclick=regionPicker;return
  }
- modal('摄影入门指南','<div class="tip">点顶部地点可以切换洛杉矶和白帆海岸，还可以选择光线。洛杉矶是缩比例创作，街道和距离仅供游戏取景。点左上角地图或按 M，可搜索机位、拖动地图和双指缩放。蓝点标出当前位置，点空地可自选地面或航拍机位，建筑和水面的地面落点会移到附近空地。点黄色快门，照片里不会出现按钮和辅助线。拍完可以看点评，也能重新取景。</div><h3>取景与走动</h3><p>拖动画面转动镜头，轻点主体对焦。按住左下角「移动」摇杆并推向想去的方向，轻点方向标记可以微调位置。电脑也可用 WASD 移动。点摇杆上方的移速键循环换档，点旁边的下拉按钮或按 1–7 直接选档。</p>'+speedHelp+'<p>点右侧焦距数字可在 13–200 mm 之间按 1 mm 调节，也可以用双指、滚轮或右侧加减键变焦。</p><h3>无人机航拍</h3><p>点「无人机」或按 F 起飞。摇杆控制平移，按住上、下箭头或 E / Q 升降，松开悬停。移速键仍可用。高度以地面或海面为基准，最高 120 米。点「俯拍」或按 T 垂直向下看，再按一次恢复角度。</p><p>点「降落」或再按 F 落到附近空地。切机位、重置机位会回到地面，移速档位保留。试着从日落大道升到 30 米，俯拍马路上的几何图形。</p><p>短距离拖动可细调构图，长距离拖动可快速转身。打开「微调」或按住 Shift 可进一步降低灵敏度，方向键可逐步调整。</p><p>默认围绕画面中心变焦。先点主体对焦再变焦，镜头会自动转向，尽量保留对焦点的构图位置。只要它还在画面里，走近或后退时对焦距离就会跟着更新。点右下角可回到推荐机位。</p><h3>从自动到手动</h3><p>用 P 档开始。调光圈会进入 A 档，调快门会进入 S 档，另一项由相机搭配。点模式可以切到 M 档，同时控制三项参数。</p><h3>光圈、快门和感光度</h3><p>小 F 值能让背景更虚。快门从 1/60 调到 1/1000 秒，动作更清楚，进光也更少。提高 ISO 会让照片变亮，同时增加噪点。</p><h3>试试三分法</h3><p>打开九宫格，把主要拍摄对象对准一条竖线，让左侧的海面有空间。点任务卡可查看每一关的提示。</p><p>空格拍摄 · M 地图 · G 网格 · R 重置机位 · H 帮助 · Esc 关闭</p><div class="row"><button class="primary" id="go">开始取景</button></div>');$('go').onclick=closeAll
+ modal('摄影入门指南','<div class="tip">点顶部地点可以切换洛杉矶和白帆海岸，还可以选择光线。洛杉矶是缩比例创作，街道和距离仅供游戏取景。点左上角地图，可搜索机位、拖动地图和双指缩放。蓝点标出当前位置，点空地可自选地面或航拍机位，建筑和水面的地面落点会移到附近空地。点黄色快门，照片里不会出现按钮和辅助线。拍完可以看点评，也能重新取景。</div><h3>取景与走动</h3><p>拖动画面转动镜头，轻点主体对焦。按住左下角「移动」摇杆并推向想去的方向，轻点方向标记可以微调位置。点摇杆上方的移速键循环换档，点旁边的下拉按钮直接选档。</p>'+speedHelp+'<p>点右侧焦距数字可在 13–200 mm 之间按 1 mm 调节，也可以用双指、滚轮或右侧加减键变焦。</p><h3>无人机航拍</h3><p>点「无人机」起飞。摇杆控制平移，按住上、下箭头升降，松开悬停。移速键仍可用。高度以地面或海面为基准，最高 120 米。点「俯拍」垂直向下看，再按一次恢复角度。</p><p>点「降落」落到附近空地。切机位、重置机位会回到地面，移速档位保留。试着从日落大道升到 30 米，俯拍马路上的几何图形。</p><p>短距离拖动可细调构图，长距离拖动可快速转身。打开「微调」可进一步降低灵敏度。</p><p>默认围绕画面中心变焦。先点主体对焦再变焦，镜头会自动转向，尽量保留对焦点的构图位置。只要它还在画面里，走近或后退时对焦距离就会跟着更新。点右下角可回到推荐机位。</p><h3>从自动到手动</h3><p>用 P 档开始。调光圈会进入 A 档，调快门会进入 S 档，另一项由相机搭配。点模式可以切到 M 档，同时控制三项参数。</p><h3>光圈、快门和感光度</h3><p>小 F 值能让背景更虚。快门从 1/60 调到 1/1000 秒，动作更清楚，进光也更少。提高 ISO 会让照片变亮，同时增加噪点。</p><h3>试试三分法</h3><p>打开九宫格，把主要拍摄对象对准一条竖线，让左侧的海面有空间。点任务卡可查看每一关的提示。</p>'+keyboardGuide()+'<div class="row"><button class="primary" id="go">开始取景</button></div>');$('go').onclick=closeAll
 }
 function settings(){
- let sw=(k,name,v)=>'<button class="line" id="'+k+'">'+name+'<span class="switch '+(v?'yes':'')+'"></span></button>'
- modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
+ let sw=(k,name,v)=>'<button class="line" role="switch" aria-checked="'+v+'" id="'+k+'">'+name+'<span class="switch '+(v?'yes':'')+'"></span></button>'
+ const keyboard=desktop.matches?sw('showKeys','按键提示',kb.hints)+'<button class="line" id="editKeys">键位设置<span>修改键位 '+icon('right')+'</span></button>':''
+ modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+keyboard+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
+ if(desktop.matches){
+  $('showKeys').onclick=()=>{
+   toggleHints()
+   $('showKeys').setAttribute('aria-checked',kb.hints)
+   $('showKeys').querySelector('.switch').classList.toggle('yes',kb.hints)
+  }
+  $('editKeys').onclick=editor.open
+ }
  $('panRate').oninput=e=>{rate=Number(e.target.value)/100;$('rateValue').textContent=e.target.value+'%';save()}
  $('noise').onclick=()=>{sound=!sound;save();settings();if(sound)clickSound()}
  $('lines').onclick=()=>{grid=!grid;update();settings()}
@@ -625,7 +681,7 @@ function compare(i,j){
  $('back').onclick=album;$('try').onclick=closeAll
 }
 function fineUI(){
- $('fine').setAttribute('aria-pressed',fine||keys.has('shift'))
+ $('fine').setAttribute('aria-pressed',fine||keys.has('fine'))
 }
 function releaseCapture(id,pid){
  if(pid==null)return
@@ -649,15 +705,15 @@ function stopMoving(){
  brake()
  // A modal (notably the scene picker) can swallow the previous pointerup.
  // Clear ownership as well as the visual position, then release any captures.
- keys.clear();fineUI();clearStick();clearLift()
+ clearKeyboard();fineUI();clearStick();clearLift()
  const ids=[...touches.keys()]
  touches.clear();startDrag=null;pinch=null
  for(const id of ids)releaseCapture('field',id)
  blockAt=0;inputTime=performance.now()
 }
 function liftUI(){
- $('rise').classList.toggle('pressed',lift>0||keys.has('e'))
- $('lowerDrone').classList.toggle('pressed',lift<0||keys.has('q'))
+ $('rise').classList.toggle('pressed',lift>0||keys.has('rise'))
+ $('lowerDrone').classList.toggle('pressed',lift<0||keys.has('lowerDrone'))
 }
 function telemetry(){
  if(!c.flying)return
@@ -672,7 +728,7 @@ function telemetry(){
 function travelUI(){
  const flying=!!c.flying
  $('airControls').hidden=!flying
- document.querySelector('.airHint').hidden=!flying
+ updateGearHint()
  const {label,kmh}=gears[gear]
  $('gearName').textContent=label
  $('gearRate').textContent=kmh+' km/h'
@@ -685,7 +741,7 @@ function travelUI(){
 }
 function speedPicker(){
  if(!ready||shooting||dialog.open)return
- const choices=gears.map(({label,kmh},i)=>'<button data-gear="'+i+'" aria-pressed="'+(i===gear)+'"><kbd>'+(i+1)+'</kbd><span>'+label+'<small><b>'+kmh+'</b> km/h</small></span></button>').join('')
+ const choices=gears.map(({label,kmh},i)=>'<button data-gear="'+i+'" aria-pressed="'+(i===gear)+'">'+(hintOn()&&kb.label('gear'+i)?'<kbd>'+kb.label('gear'+i)+'</kbd>':'')+'<span>'+label+'<small><b>'+kmh+'</b> km/h</small></span></button>').join('')
  modal('移动速度','<div class="gearGrid">'+choices+'</div><p>地面和飞行共用这七档。轻推摇杆可慢行，松开即停。直升机和客机档不会自动起飞。</p>')
  dialog.classList.add('gearDialog')
  all('[data-gear]').forEach(b=>b.onclick=()=>shiftGear(+b.dataset.gear))
@@ -707,7 +763,7 @@ function toggleDrone(){
   notice(result==='near'?'已在附近空地降落':'已降落')
  }else{
   takeOff(c);previousTilt=c.pitch
-  notice('已起飞 · 点升降按钮或按 E / Q')
+  notice('已起飞 · 点升降按钮'+(hintOn()&&kb.label('rise')&&kb.label('lowerDrone')?'或按 '+kb.label('rise')+' / '+kb.label('lowerDrone'):''))
  }
  resetFocus();travelUI();moved=true;dirty=true
 }
@@ -718,6 +774,9 @@ function toggleTilt(){
  resetFocus();telemetry();moved=true;dirty=true
 }
 function connect(){
+ updateKeys()
+ desktop.addEventListener?.('change',updateKeys)
+ $('keyHints').onclick=toggleHints
  $('speed').onclick=()=>shiftGear((gear+1)%gears.length)
  $('speedSelect').onclick=speedPicker
  $('drone').onclick=toggleDrone;$('nadir').onclick=toggleTilt
@@ -794,7 +853,7 @@ function connect(){
   let g=startDrag;if(!g)return
   const x=e.clientX-g.x,y=e.clientY-g.y
   if(!g.drag&&hypot(x,y)<g.threshold)return
-  const [yaw,pitch]=panDelta(c,innerWidth,innerHeight,g.sx,g.sy,x-g.sx,y-g.sy,fine||e.shiftKey,rate)
+  const [yaw,pitch]=panDelta(c,innerWidth,innerHeight,g.sx,g.sy,x-g.sx,y-g.sy,fine||keys.has('fine'),rate)
   g.sx=x;g.sy=y
   c.yaw+=yaw;c.pitch=clamp(c.pitch+pitch,minPitch(c),1.14)
   movement=performance.now();g.drag=true;moved=true;dirty=true
@@ -814,46 +873,60 @@ function connect(){
  }
  let wheel=0
  field.onwheel=e=>{e.preventDefault();if(performance.now()-wheel>70){zoom(e.deltaY>0?-1:1);wheel=performance.now()}}
- const keyName=e=>/^Key[WASDQEFTRMGH]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.toLowerCase()
+ const pressed=new Map()
+ function releaseKeys(){pressed.clear();keys.clear()}
+ clearKeyboard=releaseKeys
  window.addEventListener('keydown',e=>{
-  const speedKey=/^[1-7]$/.test(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey
-  if(dialog.open&&speedKey&&dialog.classList.contains('gearDialog')){
-   if(!e.repeat)shiftGear(+e.key-1)
+  if(dialog.open&&editor.capture(e))return
+  if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.keyCode===229)return
+  if(e.key==='Escape'){
+   if(!dialog.open)closeAll()
    return
   }
-  if(dialog.open&&unmap&&e.code==='KeyM'&&e.target.tagName!=='INPUT'&&!e.repeat){closeAll();return}
-  if(!ready||shooting||dialog.open||e.altKey||e.metaKey||e.ctrlKey)return
-  if(e.key==='Escape'){closeAll();return}
-  if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return
-  if(e.code==='Space'){e.preventDefault();if(!e.repeat)shoot();return}
-  let k=keyName(e)
-  const direction=['w','a','s','d'].includes(k),vertical=c.flying&&(k==='e'||k==='q')
+  const target=e.target,slider=target?.type==='range'
+  if(target?.isContentEditable||target?.tagName==='TEXTAREA'||target?.tagName==='SELECT'||target?.tagName==='INPUT'&&!slider)return
+  if(slider&&/^(Arrow|Home|End|Page)/.test(e.key))return
+  const k=kb.owner(keyCode(e))
+  if(!k)return
+  const speedKey=/^gear[0-6]$/.test(k)
+  if(dialog.open){
+   if(speedKey&&dialog.classList.contains('gearDialog')){
+    e.preventDefault()
+    if(!e.repeat)shiftGear(+k.slice(4))
+   }else if(k==='mapOpen'&&unmap&&!e.repeat){e.preventDefault();closeAll()}
+   return
+  }
+  if(!ready||shooting)return
+  const direction=['forward','back','left','right'].includes(k)
+  const vertical=k==='rise'||k==='lowerDrone'
+  if(!c.flying&&(vertical||k==='nadir'))return
+  e.preventDefault()
+  const hold=()=>{pressed.set(e.code||e.key,k);keys.add(k)}
   if(direction||vertical){
-   e.preventDefault()
    // A held key can re-enter after the dialog closed on a repeat event.
-   if(!keys.has(k)){syncInput();keys.add(k);liftUI();if(!gears[gear].ramp)walk(.024)}
+   if(!keys.has(k)){syncInput();hold();liftUI();if(!gears[gear].ramp)walk(.024)}
+   else hold()
    return
   }
   if(e.repeat)return
-  if(speedKey)return shiftGear(Number(k)-1)
-  if(k==='f')return toggleDrone()
-  if(k==='t')return toggleTilt()
-  if(k==='shift'){keys.add(k);fineUI();return}
-  if(k.startsWith('arrow')){
-   e.preventDefault();keys.add(k);arrowStart=performance.now()
-   const step=((fine||e.shiftKey) ? .3 : 1.5)/projection(innerWidth,innerHeight,c.focal)
-   c.yaw+=((k==='arrowright')-(k==='arrowleft'))*step/max(.6,cos(c.pitch))
-   c.pitch=clamp(c.pitch+((k==='arrowup')-(k==='arrowdown'))*step,minPitch(c),1.14)
+  if(speedKey)return shiftGear(+k.slice(4))
+  if(k==='fine'){hold();fineUI();return}
+  if(k.startsWith('look')){
+   hold();arrowStart=performance.now()
+   const step=((fine||keys.has('fine')) ? .3 : 1.5)/projection(innerWidth,innerHeight,c.focal)
+   c.yaw+=((k==='lookRight')-(k==='lookLeft'))*step/max(.6,cos(c.pitch))
+   c.pitch=clamp(c.pitch+((k==='lookUp')-(k==='lookDown'))*step,minPitch(c),1.14)
    movement=performance.now();moved=true;dirty=true;return
   }
-  if(k==='g')$('gridToggle').click()
-  else if(k==='m')mapNow()
-  else if(k==='r')currentHome()
-  else if(k==='h')help()
-  else if(k==='+'||k==='=')zoom(1)
-  else if(k==='-')zoom(-1)
+  $(k).click()
  })
- window.addEventListener('keyup',e=>{if(keys.has(keyName(e)))syncInput();keys.delete(keyName(e));if(e.key==='Shift')fineUI();liftUI()})
+ window.addEventListener('keyup',e=>{
+  const code=e.code||e.key,k=pressed.get(code)
+  if(!k)return
+  pressed.delete(code)
+  if([...pressed.values()].includes(k))return
+  syncInput();keys.delete(k);fineUI();liftUI()
+ })
  window.addEventListener('pagehide',stopMoving)
  window.addEventListener('blur',stopMoving)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving()})
@@ -869,17 +942,17 @@ function syncInput(){
  if(seconds>0&&ready&&!shooting&&!dialog.open&&!document.hidden)walk(seconds)
 }
 function walk(dt){
- let a=joy[0]+keys.has('d')-keys.has('a'),b=joy[1]+keys.has('w')-keys.has('s')
- let dx=keys.has('arrowright')-keys.has('arrowleft'),dy=keys.has('arrowup')-keys.has('arrowdown')
+ let a=joy[0]+keys.has('right')-keys.has('left'),b=joy[1]+keys.has('forward')-keys.has('back')
+ let dx=keys.has('lookRight')-keys.has('lookLeft'),dy=keys.has('lookUp')-keys.has('lookDown')
  const held=performance.now()-arrowStart
  if(held<210)dx=dy=0
- const vertical=c.flying?clamp(lift+keys.has('e')-keys.has('q'),-1,1):0
- if((!a&&!b)||keys.has('shift'))brake()
+ const vertical=c.flying?clamp(lift+keys.has('rise')-keys.has('lowerDrone'),-1,1):0
+ if((!a&&!b)||keys.has('fine'))brake()
  if(!a&&!b&&!dx&&!dy&&!vertical){blockAt=0;return}
- const speed=rate*(fine||keys.has('shift')?30:min(530,58+(held-210)*.62))*min(.25,dt)/projection(innerWidth,innerHeight,c.focal)
+ const speed=rate*(fine||keys.has('fine')?30:min(530,58+(held-210)*.62))*min(.25,dt)/projection(innerWidth,innerHeight,c.focal)
  c.yaw+=dx*speed/max(.6,cos(c.pitch));c.pitch=clamp(c.pitch+dy*speed,minPitch(c),1.14)
  if(a||b||vertical){
-  const slow=keys.has('shift'),x=c.x,z=c.z
+  const slow=keys.has('fine'),x=c.x,z=c.z
   const [side,forward]=slow?[a,b]:driveInput(a,b,gear,launchTime,dt)
   if(!slow&&(a||b))launchTime+=dt
   const dist=navigate(c,side,forward,vertical,dt,gear,slow)

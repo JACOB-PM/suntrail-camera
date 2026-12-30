@@ -22,17 +22,21 @@ global.addEventListener=(k,fn)=>hooks[k]=fn
 global.requestAnimationFrame=fn=>{frame=fn}
 global.performance={now:()=>time}
 global.innerWidth=256;global.innerHeight=144
-global.matchMedia=()=>({matches:false})
+const desktop={matches:false,addEventListener(k,fn){this.change=fn}}
+global.matchMedia=()=>desktop
+const memory=new Map()
+global.localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)}
 global.document={createElement:()=>elem('can'),addEventListener:noop,getElementById:elem,querySelector:elem,
  querySelectorAll:s=>{
   const name=s.match(/^\[data-(\w+)\]$/)?.[1]
   if(!name)return []
-  return Array.from((elem('dialog').innerHTML||'').matchAll(new RegExp('data-'+name+'="([^"]+)"','g')),([_,v])=>{
+  const scope=name==='bind'?'keyRows':name==='section'?'bindTabs':'dialog'
+  return Array.from((elem(scope).innerHTML||'').matchAll(new RegExp('data-'+name+'="([^"]+)"','g')),([_,v])=>{
    const e=elem(name+v);e.dataset[name]=v;return e
   })
  }
 }
-await import('../game.js?v=14')
+await import('../game.js?v=15')
 await new Promise(resolve=>setImmediate(resolve))
 const tick=()=>{frame(time+=70);return view().pix.slice()}
 const jump=(area,i)=>{elem('location').click();elem('area'+area).click();elem('l'+i).click();assert.equal(elem('dialog').open,false);return tick()}
@@ -107,3 +111,58 @@ assert.equal(elem('gearName').textContent,'直升机')
 key('f');assert.equal(elem('airControls').hidden,false)
 key('1');assert.equal(elem('gearName').textContent,'步行')
 console.log('All seven gear shortcuts, cycling, picker, touch braking, scene retention and flight passed')
+
+// Exercise the live editor, HUD and real key dispatch. The default simulated
+// touch device has no keycaps, then a desktop input device becomes available.
+assert.equal(elem('keyHints').hidden,true)
+assert.equal(elem('shoot').dataset.hint,'')
+desktop.matches=true;desktop.change()
+assert.equal(elem('keyHints').hidden,false)
+assert.equal(elem('shoot').dataset.hint,'空格')
+assert.equal(elem('drone').dataset.hint,'F')
+elem('keyHints').click()
+assert.equal(elem('drone').dataset.hint,'')
+key('f');assert.equal(elem('airControls').hidden,true,'hiding cues should not disable shortcuts')
+elem('settings').click();elem('showKeys').click();elem('editKeys').click()
+const choose=id=>elem('bind'+id).click()
+choose('drone');key('w')
+assert.ok(elem('bindStatus').innerHTML.includes('交换键位'))
+elem('cancelBind').click()
+assert.equal(elem('drone').dataset.hint,'F')
+choose('drone');key('x')
+assert.equal(elem('drone').dataset.hint,'X')
+choose('forward');key('s');elem('acceptBind').click()
+assert.equal(elem('forwardCap').textContent,'S')
+assert.equal(elem('backCap').textContent,'W')
+elem('section2').click();choose('gear6');key('y')
+elem('section1').click();choose('gridToggle');key('b')
+elem('keysDone').click();elem('close').click()
+key('f');assert.equal(elem('airControls').hidden,true)
+key('x');assert.equal(elem('airControls').hidden,false)
+key('7');assert.equal(elem('gearName').textContent,'步行')
+elem('speedSelect').click()
+assert.ok(elem('dialog').innerHTML.includes('<kbd>Y</kbd>'))
+key('y')
+assert.equal(elem('gearName').textContent,'客机')
+assert.equal(elem('gearControl').dataset.hint,'Y')
+assert.equal(elem('dialog').open,false)
+const before=elem('grid').hidden
+key('g');assert.equal(elem('grid').hidden,before)
+for(const event of [{ctrlKey:true},{metaKey:true},{altKey:true},{isComposing:true},{target:{tagName:'INPUT'}}]){
+ hooks.keydown({key:'b',code:'KeyB',target:{tagName:'MAIN'},preventDefault:noop,...event})
+ assert.equal(elem('grid').hidden,before)
+}
+key('b');assert.equal(elem('grid').hidden,!before)
+elem('settings').click();elem('editKeys').click();choose('drone')
+hooks.keydown({key:'Escape',code:'Escape',preventDefault:noop})
+key('j')
+assert.equal(elem('drone').dataset.hint,'X')
+elem('resetKeys').click();elem('acceptBind').click();elem('keysDone').click();elem('close').click()
+assert.equal(elem('gridToggle').dataset.hint,'G')
+assert.equal(elem('forwardCap').textContent,'W')
+assert.equal(elem('gearControl').dataset.hint,'1–7')
+key('f');assert.equal(elem('airControls').hidden,true)
+desktop.matches=false;desktop.change()
+assert.equal(elem('keyHints').hidden,true)
+assert.equal(elem('gridToggle').dataset.hint,'')
+console.log('Desktop toggle, edit, conflict, cancel, swap, speed menu, shortcut dispatch, text input and reset passed')
