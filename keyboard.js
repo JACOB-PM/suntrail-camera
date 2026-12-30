@@ -40,7 +40,7 @@ export function createKeyboard(gears){
    ['speed','下一档'],['speedSelect','打开移速列表']
   ],
   '界面':[
-   ['mapOpen','城市地图','KeyM'],['help','摄影入门指南','KeyH'],['location','选择拍摄地点'],
+   ['explore','场景互动 / 城市委托','KeyI'],['mapOpen','城市地图','KeyM'],['help','摄影入门指南','KeyH'],['location','选择拍摄地点'],
    ['album','相册'],['settings','游戏设置'],['keyHints','显示 / 隐藏按键提示']
   ]
  }
@@ -56,6 +56,7 @@ export function createKeyboard(gears){
    const next={...defaults},used=new Set()
    // An existing custom binding on the new default key takes precedence.
    if(!Object.hasOwn(saved.bindings,'mouseLook')&&Object.values(saved.bindings).includes('Backquote'))next.mouseLook=''
+   if(!Object.hasOwn(saved.bindings,'explore')&&Object.values(saved.bindings).includes('KeyI'))next.explore=''
    for(const id of Object.keys(next)){
     const val=saved.bindings[id]??next[id]
     if(val!==''&&(!supported(val)||used.has(val)))throw Error('Invalid shortcut')

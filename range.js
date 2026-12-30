@@ -39,10 +39,13 @@ export function closestStreet(x,z,maxDistance=72){
 }
 export function siteAt(x,z){
  let y=terrain(cache.dem,x,z),water=y<.25,pier=false,roof=0
- const decks=[]
+ let interior
+ const decks=[],barriers=[]
  for(let row of nearby(x,z)){
   if(row.k>=16){
    if(x<row.l||x>row.r||z<row.d||z>row.t||!inside(x,z,row.p))continue
+   if(row.barrier!=null){barriers.push(row.barrier);continue}
+   if(row.interior!=null)interior=row.interior
    if(row.skyRoof)decks.push(row.skyRoof)
    else if(row.k===16)roof=max(roof,row.roof)
    if(row.k===17)water=true
@@ -58,17 +61,17 @@ export function siteAt(x,z){
   }
  }
  if(pier){y=max(y,4.09);water=false}
- return {y:max(0,y),water,roof,decks}
+ return {y:max(0,y),water,roof,decks,interior,barriers}
 }
 const eye=1.82
 // Choose a continuous walkable layer. A bridge is a slab: pedestrians can
 // pass beneath it, cross water on it, or land on it from above.
 function fits(x,z,previous=Infinity){
  if(!inBounds(x,z))return
- const {water,roof,y,decks}=siteAt(x,z)
+ const {water,roof,y,decks,barriers}=siteAt(x,z)
  let best,delta=Infinity
  function test(floor){
-  if(roof>floor+1.36||decks.some(d=>d>floor+.65&&d<floor+eye+.93))return
+  if(barriers.some(b=>abs(b-floor)<1.36)||roof>floor+1.36||decks.some(d=>d>floor+.65&&d<floor+eye+.93))return
   if(previous===Infinity){if(best==null||floor+eye>best)best=floor+eye;return}
   const gap=abs(floor+eye-previous)
   if(gap<=1.45&&(gap<delta||gap===delta&&floor+eye>best)){best=floor+eye;delta=gap}
@@ -93,7 +96,8 @@ export function riseRegional(c,h,pitch){
 }
 export function setDown(c){
  function test(x,z){
-  let h=fits(x,z)
+  const inside=!c.flying?siteAt(x,z).interior:undefined
+  let h=fits(x,z,inside==null?Infinity:inside+eye)
   if(c.flying&&h>c.y+1){
    const {roof,y,water,decks}=siteAt(x,z)
    const floors=[...decks,...water?[]:[y]].filter(d=>d+eye<=c.y+1&&d+.01>=roof&&!decks.some(b=>b>d+.65&&b<d+eye+.93))
@@ -129,9 +133,19 @@ export function climb(c,dh){
  const {low,high}=airBand(c.x,c.z,c.y)
  if(low<=high)c.y=max(low,min(high,c.y+dh))
 }
+// Retain at most one previous manual destination. Never retain streaming
+// frames during flight, or keep a second large mesh on low-memory devices.
+let previous
+// Keep the target inside the quiet zone of nextRegion (114 m).
+const same=(f,x,z)=>f&&max(abs(f.anchor.x-x),abs(f.anchor.z-z))<=110
+function activate(frame,manual){
+ const limit=(globalThis.navigator?.deviceMemory??4)<=2?0:22e6
+ previous=manual&&cache&&cache.tris*40<=limit?cache:null
+ register(frame);adoptWorld(frame)
+}
 function cancel(){pending?.resolve(false);pending=null}
 export function clearRegion(){
- cancel();worker?.terminate();worker=cache=roofCells=null;roads=[];retry=0
+ cancel();worker?.terminate();worker=previous=cache=roofCells=null;roads=[];retry=0
 }
 const lookAhead=.78
 export function usefulRegion(c,active,next,vx,vz){
@@ -143,8 +157,14 @@ export function usefulRegion(c,active,next,vx,vz){
  return distance(x,z,next)<distance(x,z,active)
 }
 export function requestFrame(x,z,viewer=null,vx=0,vz=0){
+ if(!viewer&&(same(cache,x,z)||same(previous,x,z))){
+  cancel()
+  if(!same(cache,x,z))activate(previous,true)
+  return Promise.resolve(true)
+ }
  if(!worker){
-  worker=new Worker(new URL('./metro-worker.js?v=18'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
+  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=19'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
+  delete globalThis.suntrailWorker
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return
    const {resolve,reject,viewer,vx,vz}=pending;pending=null
@@ -153,7 +173,7 @@ export function requestFrame(x,z,viewer=null,vx=0,vz=0){
    // the incoming region. Leave the previous valid frame in place.
    const a=data.frame.anchor
    if(viewer&&!usefulRegion(viewer,cache.anchor,a,vx,vz)){resolve(false);return}
-   try{register(data.frame);adoptWorld(data.frame);resolve(true)}catch(e){reject(e)}
+   try{activate(data.frame,!viewer);resolve(true)}catch(e){reject(e)}
   }
   worker.onerror=e=>{
    // Keep the last complete region navigable while a failed refresh retries.

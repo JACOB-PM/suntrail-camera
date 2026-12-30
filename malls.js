@@ -299,6 +299,7 @@ function pingzhou(f){
  for(let side of [-1,1]){
   const u=side*42-9
   for(let j=0;j<5;j++){
+   if(side===1&&(j===2||j===3))continue // Film Lab occupies this pair of bays.
    const v=136+8*j,base=grade(f,u,v),tone=[red,jade,dark,bronze,red][j]
    solid(u,v,base-1,15,7.95,7+(j%3),tone)
    slab(u-side*7.52,v,base,.22,7.7,4,blue,51)
@@ -636,6 +637,10 @@ function rodeo(f){
  f.beam([u,v+1,b+30],[u,v+1,b+33],.13,bronze)
  for(let i=0;i<3;i++)ring(0,v+14,b+.29+i*.79,2.68-i*.85,2.68-i*.85,.6,ivory,0,3-i*.85,3-i*.85)
  ring(0,v+14,b+.91,2.93,2.93,.05,0x46adbc)
+ if(near)for(let j=0;j<12;j++){
+  const a=j*PI/6
+  f.line(t=>f.P((.5+2*t)*cos(a),v+14+(.5+2*t)*sin(a),b+2.15+3.7*t*(1-t)-1.22*t),12,.039,0x96dbe8)
+ }
 }
 function ovation(f){
  const {slab,solid,tree,near,beam}=f,v=76,b=grade(f,0,v)
@@ -715,6 +720,15 @@ function walk(f){
  slab(0,v+3,b+8.5,36,3,1.57,dark)
  ring(0,v+3,b+11.82,5.16,3,8.29,blue,51,5.16,3,26)
  for(let j=0;j<4;j++)ring(0,v+3,b+13+j*1.5,5.22,3.05,.12,0x68adff,4,5.22,3.05,26,false)
+ if(near)for(let s of [-1,1]){
+  const x=13*s,z=v+6
+  slab(x,z,b,1.5,1.5,12,dark)
+  for(let j=0;j<5;j++){
+   const outer=t=>f.P(x+(3.2+.43*j)*cos(t*2*PI),z+j*.16,b+14+(3.2+.43*j)*sin(t*2*PI))
+   f.line(outer,36,.128,j%2?0xef6fa7:0x55c8fc,4)
+  }
+  for(let j=0;j<6;j++)f.beam([x,z,b+14],[x+3.22*cos(j*PI/3),z,b+14+3.22*sin(j*PI/3)],.21,steel)
+ }
  panel(f,0,v+6.12,b+13.57,24,4.5,21)
  panel(f,0,v+5.1,b+8.26,14,2.63,67)
  for(let i=-4;i<=4;i++)slab(0,v+4,b+7.64+i*.12,35,2,.061,0xff9d48,4)

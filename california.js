@@ -1,4 +1,4 @@
-import {panel} from './malls.js?v=18'
+import {panel} from './malls.js?v=19'
 import {quad,face,tint} from './engine.js?v=14'
 import {bar,oval,pole} from './losangeles.js?v=14'
 import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=14'
@@ -87,6 +87,13 @@ function cinema({slab,P,solid,tree,beam,line,text,arcades,near}){
  for(let i of [0,.25,.5,.75,1])line(t=>eave(t*2-1,i),32,.16,gold)
  for(let j of [-1,1])beam([j*4,25,25],[j*4,25,28],.17,gold)
  if(!near)return
+ // Two lines of brass stanchions and velvet swags lead to the forecourt.
+ for(let s of [-1,1])for(let j=0;j<7;j++){
+  const x=s*4.4,v=17+j*2.75
+  beam([x,v,0],[x,v,1.36],.073,gold)
+  oval(...P(x,v,1.41),.125,.125,.125,gold,6)
+  if(j<6)line(t=>P(x,v+t*2.75,1.23-.43*sin(t*PI)),9,.055,red)
+ }
  for(let i=-9;i<=9;i++){
   const x=i*2.34
   slab(x,36.8,.14,2.33,2.6,.12,0x4b4241)
@@ -109,6 +116,11 @@ function bank({P,ring,hit,slab,beam,near,text,D}){
   }
  }
  ring(0,0,307,12,12,3,steel)
+ if(D<4500)for(let j=0;j<24;j++){
+  const top=(i,h,r)=>[r*cos(T*i/24),r*sin(T*i/24),h]
+  beam(top(j,278,16.6),top(j,297,16.6),.32,j%2?steel:0xffbd68,j%2?0:4)
+  beam(top(j,308,13.4),top(j+1,308,13.4),.35,0x88dcff,4)
+ }
  for(let i of [-1,1]){slab(0,16*i,283,19,.5,5.7,0x2e4669);text('US BANK',0,16.4*i,284,2.9,pearl,4,i<0?PI:0)}
 }
 function wilshire({P,ring,hit,solid,beam,line,D}){
@@ -308,7 +320,20 @@ function getty({P,slab,solid,ring,tree,near,beam}){
  for(let i=-9;i<=9;i++)slab(i*2.24,1,20,.74,58,1.25,pearl)
  if(near)for(let i=0;i<6;i++)tree(i*6-13,45,9)
 }
-function pier({slab,beam,text,tree}){
+function pier({slab,beam,text,tree,P,line,near}){
+ if(near)for(let s of [-1,1]){
+  for(let j=0;j<6;j++){
+   const v=j*11+6,u=7.6*s
+   beam([u,v,-3],[u,v,7.1],.13,ink)
+   slab(u,v,6.22,1.4,.55,.65,s>0?red:0x21558b)
+   slab(u,v,6.1,1.26,.53,.2,gold,4)
+   if(j<5){
+    const pt=t=>P(u,v+11*t,6-.89*sin(PI*t))
+    line(pt,10,.035,ink)
+    for(let k=1;k<=6;k++)oval(...pt(k/7),.125,.18,.125,0xffbd76,6,4)
+   }
+  }
+ }
  for(let i of [-1,1]){slab(6*i,0,-2,1,1,10,0x244b85);slab(i*6,0,7,1.5,1.5,1.3,0x63d6ff,4)}
  slab(0,0,5.4,13,.6,2.61,0x21558b)
  text('SANTA MONICA',0,.34,6.86,.96,pearl)

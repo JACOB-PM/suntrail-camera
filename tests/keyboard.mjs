@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {keyCode,createKeyboard,keyLabel} from '../keyboard.js?v=17'
-import {gears} from '../navigation.js?v=18'
+import {keyCode,createKeyboard,keyLabel} from '../keyboard.js?v=19'
+import {gears} from '../navigation.js?v=19'
 import {readFile} from 'node:fs/promises'
 const page=await readFile(new URL('../index.html',import.meta.url),'utf8')
 let saved=null
@@ -58,11 +58,14 @@ for(const key of ['~','`','～'])assert.equal(keyCode({key}),'Backquote')
 assert.equal(keyCode({code:'Backquote',key:'·'}),'Backquote')
 const legacy={...kb.defaults,forward:'KeyI',album:'Backquote'}
 delete legacy.mouseLook
+delete legacy.explore
 global.localStorage={getItem:()=>JSON.stringify({bindings:legacy})}
 const upgraded=createKeyboard(gears)
 assert.equal(upgraded.owner('Backquote'),'album')
 assert.equal(upgraded.owner('KeyI'),'forward')
 assert.equal(upgraded.label('mouseLook'),'')
+assert.equal(upgraded.label('explore'),'')
+assert.equal(kb.defaults.explore,'KeyI')
 legacy.album=''
 assert.equal(createKeyboard(gears).owner('Backquote'),'mouseLook')
 console.log('Backquote aliases and migration without overwriting a custom shortcut passed')

@@ -3,8 +3,8 @@ import {menu,paintRail} from './raildraw.js?v=14'
 let railFilter=-1
 import {getStores,storeSpot} from './storefronts.js?v=14'
 import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=14'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=18'
-import {spots} from './spots.js?v=18'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=19'
+import {spots} from './spots.js?v=19'
 import {icon} from './icons.js?v=15'
 import {template} from './fieldmap.js?v=15'
 const {max,min,abs,hypot,PI}=Math
@@ -19,6 +19,7 @@ export function clearMark(){marker=null}
 export function nearestPlace(x,z){
  let near=spots[0],d=Infinity
  for(let p of spots){
+  if(p.room)continue
   const t=hypot(x-p.x,z-p.z)
   if(t<d){d=t;near=p}
  }

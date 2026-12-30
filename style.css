@@ -541,7 +541,7 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
 .earthPicker .dest small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:540px){.earthPicker .dest{aspect-ratio:1.45}.earthPicker .dest span{left:9px;bottom:7px;font-size:14px}.earthPicker .dest em{top:5px;right:6px}.spotFilter{gap:7px}.spotFilter input{padding:9px}}
 
-.spotFilter #mallOnly{flex:0 0 auto;color:#f3f8ff;border:1px solid #ffffff40;background:#233744;border-radius:12px;font-weight:600;padding:10px 14px;line-height:20px}
+.spotFilter :is(#toBriefs,#mallOnly){flex:0 0 auto;color:#f3f8ff;border:1px solid #ffffff40;background:#233744;border-radius:12px;font-weight:600;padding:10px 14px;line-height:20px}
 .spotFilter #mallOnly[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#172534}
 .spotFilter small{white-space:nowrap}
 
@@ -641,3 +641,16 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
    viewfinder receive clicks over the HUD until the cursor is recalled. */
 #game.windowLook,#game.windowLook #field,#game.windowLook #field *{cursor:none}
 #game.windowLook :not(#field,#field *){pointer-events:none!important}
+
+/* The scene action stays out of the viewfinder and the shutter controls. */
+#explore{position:absolute;top:calc(var(--top) + 63px);left:50%;transform:translateX(-50%);border-radius:24px;padding:9px 17px;color:#ffdc87;font:650 14px/1.3 system-ui;white-space:nowrap}
+#explore:hover{background:#193546}
+.venue{width:100%;margin-top:14px}
+.briefStep{text-align:left;gap:8px}
+.briefStep strong{font-size:14px}
+.briefStep small{display:block;color:#a6bdd1;font-weight:400;margin-top:3px}
+.briefStep span{white-space:nowrap;flex-shrink:0}
+@media(max-width:760px),(max-height:480px){#explore{top:calc(var(--top) + 53px);left:auto;right:var(--edge);transform:none;font-size:12px;padding:9px 13px}}
+@media(max-height:480px){#explore{top:calc(var(--top) + 44px);right:50%;transform:translateX(50%);padding:6px 12px}}
+@media(max-width:540px){.spotFilter #toBriefs,.spotFilter #mallOnly{padding:8px}.spotFilter #spotCount{font-size:11px}}
+@media(min-width:761px) and (min-height:481px){.inLA #notice{top:calc(var(--top) + 111px)}}

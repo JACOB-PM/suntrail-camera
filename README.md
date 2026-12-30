@@ -4,13 +4,24 @@
 
 在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
 
-**深圳 64 个机位 · 洛杉矶 70 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
+**深圳 66 个机位 · 洛杉矶 71 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
 
 | [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz) | [人才公园 · 春笋](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=1) |
 | --- | --- |
 | ![平安金融中心](places/sz0.jpg) | ![春笋](places/sz1.jpg) |
 | [华强北步行街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=5) | [深圳湾大桥](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=8) |
 | ![华强北](places/sz5.jpg) | ![深圳湾大桥](places/sz8.jpg) |
+
+## 进屋拍一组照片
+
+| [福田 · 星环咖啡馆](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=64) | [坪洲 · 胶片工坊](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=65) | [LAX · 观机厅](https://jacob-pm.github.io/suntrail-camera/?spot=70) |
+| --- | --- | --- |
+| ![咖啡馆与露台](places/sz64.jpg) | ![工坊里的老相机](places/sz65.jpg) | ![日落时的观机厅](places/earth70.jpg) |
+| 从两张桌子中间走出去，低头找星环 | 从店里拍窗外的灯笼，再从正门走回街上 | 从座椅间走到栏杆旁，压低镜头拍停机坪 |
+
+第一次可以从 [福田露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) 开始。保持广角按快门，回放里会显示 **中庭内外 · 1/2**。点「继续拍摄」，再点画面上方的「进入星环咖啡馆」或按 `I`。进屋后沿中间走道前进到栏杆旁，向下拍一张。想直接到露台，就点「中庭内外」里的第二项。完成后去相册对比两张照片。
+
+从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，洛杉矶 7 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
 
 ## 第一次玩，先拍两张
 
@@ -41,6 +52,7 @@
 | 无人机起降、上升、下降 | `F`、`E`、`Q` |
 | 俯拍或复位、重置机位 | `T`、`R` |
 | 拍照、开关九宫格 | 空格、`G` |
+| 场景互动、查看委托 | `I`（进屋时自动切到步行档） |
 | 城市地图、摄影指南 | `M`、`H` |
 | 切换移速 | `1` 步行、`2` 电瓶车、`3` 汽车、`4` 城际、`5` 高铁、`6` 直升机、`7` 客机 |
 
@@ -56,7 +68,7 @@
 
 </details>
 
-## 新增的三条取景路线
+## 三条户外取景路线
 
 | [福田 · 露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) | [COCO Park · 星环俯瞰](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=62) |
 | --- | --- |
@@ -70,7 +82,7 @@
 - **坪洲**　从地铁口向商场走。先用广角把住宅和门头一起拍进去，再靠近灯笼，尝试隔着灯笼拍橱窗。
 - **洛杉矶**　从空中找到中央主题建筑，切换到国际航站楼看波浪屋面，最后去[停机坪机位](https://jacob-pm.github.io/suntrail-camera/?spot=69)用长焦拍廊桥旁的客机。
 
-这些路线可自由尝试，不计分。星环与灯笼街是游戏原创布景。航站楼、商铺和静态客机表现外观，暂未开放室内、乘机或交通模拟。
+星环、灯笼街和三个开放室内属于原创布景。其他商铺与航站楼主要供外景拍摄。静态飞机不能乘坐，暂未加入动态人流与车流。
 
 ## 去哪里拍
 
@@ -134,7 +146,7 @@ python3 -m http.server 8000
 
 Windows 也可以用 `py -m http.server 8000`。打开 [本地试玩](http://localhost:8000/)。如果只有练习场景，检查浏览器是否支持 Worker 和 DecompressionStream，再从顶部地点重新进入城市。
 
-开发者请看 [PROJECT_STATUS.md](PROJECT_STATUS.md)，其中列出了源码入口、回归测试、建模缺口和待讨论的玩法。
+开发者请看 [PROJECT_STATUS.md](PROJECT_STATUS.md)，其中列出了源码入口、回归测试、室内场景、加载优化和后续计划。
 
 ## 数据与范围
 

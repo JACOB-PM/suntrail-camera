@@ -3,7 +3,7 @@ import {vantage,cityNames} from '../route.js?v=14'
 import {createCity,cityFits,cityGround} from '../losangeles.js?v=14'
 import {create,ground,edge} from '../coast.js?v=14'
 import {clearWorld,render,view,load} from '../engine.js?v=14'
-import {navigate,land,takeOff,altitude,ceiling,gears} from '../navigation.js?v=18'
+import {navigate,land,takeOff,altitude,ceiling,gears} from '../navigation.js?v=19'
 import {airViews} from '../aerial.js?v=14'
 import {roof} from '../airspace.js?v=14'
 global.Image=class{width=16;height=4;async decode(){}}

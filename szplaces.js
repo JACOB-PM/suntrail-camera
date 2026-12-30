@@ -1,10 +1,44 @@
-import {boutique,panel} from './malls.js?v=18'
+import {boutique,panel} from './malls.js?v=19'
 import {quad,face,tint} from './engine.js?v=14'
 import {bar,oval,bush} from './losangeles.js?v=14'
 import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=14'
 const {PI,abs,cos,sin,min,max,sqrt,exp,hypot}=Math
 const brass=0xcb9960,teal=0x368986,scarlet=0xbe3625
+// Local street installations retain the through lane and frame the shops.
+function streetArt({x,P,beam,line,slab,ring,near,text}){
+ if(!near)return
+ const east=x>-8000
+ for(let j=0;j<4;j++){
+  const v=-15*j
+  for(let s of [-1,1]){
+   const u=6.8*s
+   slab(u,v,-1,.22,.22,8,ink)
+   if(east){
+    slab(u,v,5.8,2.7,.28,.19,brass)
+    for(let k of [-1,1]){
+     ring(u+k,v,4.42,.37,.37,1,scarlet,4,.37,.37,10)
+     beam([u+k,v,5.4],[u+k,v,5.8],.04,brass)
+     beam([u+k,v,4.42],[u+k,v,4.06],.065,gold,4)
+    }
+   }else{
+    slab(u,v,2.7,1.64,.28,4.11,0x153844)
+    text(['5G','IC','VR','AI'][j],u,v+.17,5.5,.67,0x81edff)
+    for(let k=-1;k<=1;k++){
+     const a=u+.32*k,b=4.6+.41*k
+     beam([a,v+.19,3],[a,v+.19,b],.044,0x50e6fa,4)
+     beam([a,v+.19,b],[a+.26,v+.19,b+.26],.047,gold,4)
+    }
+   }
+  }
+  if(east){
+   const point=t=>P(13.6*t-6.8,v,6.85-1.35*sin(PI*t))
+   line(point,18,.038,ink)
+   for(let i=1;i<16;i++)oval(...point(i/16),.125,.19,.125,0xffbb5a,6,4)
+  }
+ }
+}
 export const delta=[
+ [-10630,-8451,0,0,streetArt,700],[-7391,-8090,0,2.48,streetArt,700],
  [-28101,-14775,7,.96,minghua,3200],[-13399,-9571,7,.014,convention,5500],
  [-13673,-7901,64,PI/2,culture],[-13676,-7730,64,PI/2,culture],[-13194,-7910,9,-PI/2,museum],
  [-14008,-8388,17,.012,exchange,10500],[-10547,-8393,5,0,seg,14500],
@@ -58,6 +92,13 @@ function minghua({P,slab,hit,sign,text,line,beam,near,tree}){
    beam([u,-5,h-2],[u,5,h-2],.09,steel)
    line(t=>P(u-(u===41?94:20)*t,0,h-9*t+11*t*t-12*t),18,.056,0xffd890,4)
   }
+ }
+ if(near)for(let j=0;j<48;j++){
+  const t=j/48,h=33-9*t+11*t*t-12*t
+  const u=41-94*t
+  beam([u,0,h],[u,0,h-.5],.032,ink)
+  oval(...P(u,0,h-.63),.19,.26,.19,j%3?0xffbd68:0xff715a,6,4)
+  for(let s of [-1,1])beam([u,s*10.7,13.2],[u,s*10.7,14.34],.048,pearl)
  }
  hit(edge,20)
  for(let i of [-1,1]){
@@ -168,6 +209,10 @@ function seg({P,slab,beam,ring,hit,D,sign}){
    if(D<1600)for(let j of [-1,1])beam([x+j*z*.117,z-j*x*.117,a],[x+j*z*.117,z-j*x*.117,b],.4,steel)
   }
   ring(0,0,b-1.8,r+1,r+1,1.9,pearl,0,r+1,r+1,8)
+ }
+ if(D<1700)for(let i=0;i<8;i++){
+  const p=(j,h)=>[22*cos(PI*j/4),22*sin(PI*j/4),h]
+  for(let h of [261,266,271])beam(p(i,h),p(i+1,h),.33,0x76ddff,4)
  }
  for(let s of [-1,1])beam([s*11,0,290],[s*11,0,355],.56,steel,0,.13)
  slab(-7,31.4,45,25,.48,6.3,pearl)

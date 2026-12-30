@@ -1,4 +1,4 @@
-import {signatures} from './signatures.js?v=14'
+import {signatures} from './signatures.js?v=19'
 import {frame} from './frames.js?v=14'
 // Landmark studies in local metres. Replace only the footprint of each subject.
 // The surrounding streets, roofs and grades come from the regional database.
@@ -92,6 +92,12 @@ export function shenzhenLandmarks(H,dist,local){
     beam(V(j,21.4,323),V(j+(j%2?5:-5),13.6,361),.41)
     beam(V(j,13.6,361),V(j+(j%2?4:-4),6.9,382),.38)
    }
+   // A low, faceted podium follows the tower's taper.
+   if(D<2300)for(let i=0;i<40;i++){
+    const V=(j,r,h)=>P(r*cos(j*T/40),h,r*sin(j*T/40))
+    for(let j=0;j<3;j++)beam(V(i,53-j*3,6+j*5),V(i+1,53-j*3,6+j*5),.51,j===2?light:silver,j===2?4:0)
+    beam(V(i,54,0),V(i+1,47,16),.54)
+   }
   }else if(id==='king'){
    glass(regular(20),[[-2,29,25],[308,29,24],[375,26,24],[411,19,21],[432,11,16],[441.8,1,10]],0x598fa9,.46)
    for(let s of [-1,1])beam(P(0,307,24*s),P(0,440,11*s),1.5,steel)
@@ -144,6 +150,18 @@ export function shenzhenLandmarks(H,dist,local){
    }
    for(let i of [-1,1])for(let j of [-1,1])beam(P(23*i,0,12*j),C,2.2)
    beam(P(0,68,-8),P(0,68,8),5)
+   if(D<1600)for(let j=0;j<64;j++){
+    const a=T*j/64,b=a+T/64
+    for(let s of [-1,1]){
+     beam(rim(a,10,s*5),rim(b,10,s*5),.63,light,4)
+     beam(rim(a,63,s*2.28),rim(b,63,s*2.28),.29,j%8<4?0xffb476:0x8ddffa,4)
+    }
+    if(j%2===0){
+     const [u,h,v]=rim(a,63)
+     box(u,h-1.84,v,5.64,.42,4.11,silver)
+     for(let k of [-2,0,2])box(u+k,h-1.5,v,.13,3.12,4.1,silver)
+    }
+   }
   }else if(id==='spire'){
    for(let i of [-1,1])for(let j of [-1,1]){
     const V=(w,h)=>P(w*i,h,w*j)

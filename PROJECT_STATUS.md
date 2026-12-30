@@ -2,27 +2,30 @@
 
 [试玩与操作](README.md) · [深圳](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [洛杉矶](https://jacob-pm.github.io/suntrail-camera/) · [数据署名](sources.html)
 
-**2026-12-30 更新 · 三处城市取景地**　基于 [8c7846e](https://github.com/JACOB-PM/suntrail-camera/commit/8c7846e0831cd6508f3abacd4aae53340b74c12c) 开发。新增深圳 4 个、洛杉矶 3 个机位，现有链接编号保留。主站与 [备用站](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site) 使用相同的静态文件，备用站本轮源码提交为 `cef3da7`。仓库根目录对应备用站的 `dist/`，两处测试的相对路径不同。
+**2026-12-31 更新 · 场景互动与街区加载**　基于 [89baf64](https://github.com/JACOB-PM/suntrail-camera/commit/89baf64) 开发。主站与 [备用站](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site) 使用相同的静态文件。仓库根目录对应备用站的 `dist/`，测试文件中的相对路径不同。
 
 ## 从这里接手
 
-本轮完成三处外景的首版。后续优先做能提供不同拍摄角度的商圈、景点和地标。普通住宅、工业区仍以通用建筑和路网为主。**室内交互、摄影委托尚在讨论，动态人流与车流后置。** 请先检查最新提交和本地改动，再决定同步范围。
+**先玩一组**　从 [福田中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) 拍第一张，按 `I` 进入咖啡馆，再按一次查看任务。第二张可以步行到露台或直接选窗边。查看回放和相册，刷新确认进度。手机用画面上方同名按钮。
 
-| 地点与机位 | 本轮已实现 | 下一次复测或深化 |
+| 城市 | 新增可进入场景 | 强化区域 |
 | --- | --- | --- |
-| [福田中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) · [俯瞰](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=62) | 拆开实体商场，北门和西侧通道可步行进入。下沉 4 米的游戏地形、露台、沿廊商铺和原创双环装置 | 机位 46 仍从街边出发。观察远近切换及顶层遮挡，评估上层步行路线、栏杆碰撞与观景咖啡馆 |
-| [坪洲大仟里](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=61) · [灯笼街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=63) | 保留站口和住宅群，补建商业裙楼、店铺、灯笼和雨棚。A 口到门前的路径已测 | 街区布局和店招为创作，未逐店核实。后续补足斜向街口的生活细节 |
-| [LAX 全景](https://jacob-pm.github.io/suntrail-camera/?spot=67) · [国际出发](https://jacob-pm.github.io/suntrail-camera/?spot=68) · [停机坪](https://jacob-pm.github.io/suntrail-camera/?spot=69) | T1–T8、B 航站楼、西侧登机区、波浪屋面、出发与到达层、静态飞机及廊桥。保留机位 7 与 40 | 测试覆盖 B 楼前两层各一条通路，未逐段走查机场所有匝道。暂未开放候机厅与航班模拟 |
+| 深圳 | [64 星环咖啡馆](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=64)、[65 胶片工坊](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=65) | 购物公园与坪洲的室内外视角，华强北电路灯牌、东门灯笼、春笋裙楼、欢乐港湾座舱、明华轮灯串、深圳机场出发层 |
+| 洛杉矶 | [70 观机厅](https://jacob-pm.github.io/suntrail-camera/?spot=70) | LAX 静态机坪视角、市中心塔冠、好莱坞剧院前庭、圣莫尼卡码头灯串、比佛利喷泉、格里菲斯穹顶与城市大道灯环 |
 
-[建筑及地图参考](sources.html) · [深圳商场模型](malls.js) · [机场模型](terminals.js) · [建筑轮廓替换](landmarks.js) · [地形及道路](metromesh.js)
+室内为游戏原创。坪洲可步行穿过店门。咖啡馆和观机厅通过切换机位进出，室内与露台在同一片城市几何中，未做贯通楼梯。普通住宅和工业区保留通用建模。人流车流后置。
 
-## 下一轮玩法讨论
+## 加载与性能复测
 
-建议先试一组可跳过的摄影委托「同一座广场，两个高度」。让玩家在广场地面用星环框住一块招牌，再从二楼窗边拍到星环全貌。首个室内只需一间临窗咖啡馆和通往广场的楼梯，保留无人机作为自由探索工具。可用现有相册并排展示两张作品，奖励可以是由玩家照片生成的店内展板。
+- 首页提前启动地图线程并预载天空和店面贴图。索引就绪后并行获取街区数据，地形及道路高程齐备后再构建。街名索引不阻塞取景。
+- 手动切换时，目标横纵坐标与中心各相差不超过 110 米可直接复用。额外保留上一片手动街区，网格预算 22 MB。浏览器报告内存不超过 2 GB 时禁用上一片缓存。连续飞行和退出漫游时释放上一片缓存。
+- 不同城市仍需重新载入。未删减地图数据或降低渲染精度。分别复测首次打开、刷新、深圳 60 → 62、60 → 61 → 60、切洛杉矶和 LAX 67 → 68。以地点标题出现为统一参考，另观察首帧及能否操作。避免将网络等待与本地建模计时混用。
 
-- **给玩家留选择。** 仅检查两张照片是否拍到同一主体、拍摄高度是否不同，不强制焦距和站位。可选提示按需展示。
-- **先验证再推广。** 比较有无提示时能否找到第二个视角，评估玻璃反光和室内外曝光差是否值得增加教学。坪洲可做灯笼前景与招牌对焦，机场可做窗框与长焦压缩构图。
-- **操作不冲突。** 门洞可直接通过，只有电梯等需要选择的设施才出现交互提示。键位要可修改，移动端就近显示按钮。暂缓动态天气、职业经济、载具驾驶和多人模式。
+## 玩法和后续工作
+
+[rooms.js](rooms.js) 定义房间锚点、朝向、楼层与门外机位。[interiors.js](interiors.js) 构建家具、墙、栏杆和楼板。碰撞分楼层计算，步行进屋和无人机降落使用不同落点。新增编号只能追加，避免更改旧分享链接。
+
+[briefs.js](briefs.js) 定义 15 组双张委托。进入地点菜单点「委托」查看列表。满足曝光和机位条件后按拍摄方向、焦段、光线或窗边位置判定，不识别遮挡或照片主体。进度键为 `suntrail.pairs.v1.sz` 和 `suntrail.pairs.v1.metro`。后续可用主体投影与遮挡检测细化判定，再评估连续楼梯和动态街景。
 
 ## 源码入口
 
@@ -52,7 +55,7 @@ node --test tests/*.mjs
 
 | 改动 | 优先检查的测试文件（均在 [tests](tests/) 下） |
 | --- | --- |
-| 商场、街景、机位 | `destinations.mjs`、`malls.mjs`、`exteriors.mjs`、`shenzhen.mjs`、`metro.mjs` |
+| 商场、街景、机位 | `rooms.mjs`、`destinations.mjs`、`malls.mjs`、`exteriors.mjs`、`shenzhen.mjs`、`metro.mjs` |
 | 桥梁、移动、地图更新 | `bridges.mjs`、`navigation.mjs`、`fast.mjs` |
 | 相机、输入与界面 | `camera.mjs`、`controls.mjs`、`keyboard.mjs`、`mouselook.mjs`、`city.mjs` |
 
@@ -63,4 +66,4 @@ node --test tests/*.mjs
 3. 客机档飞越分块边界并掉头，降落后走过桥上、桥下和商场入口。记录城市、坐标、方向、移速和复现步骤。
 4. 同一机位分别拍 13 mm 和 200 mm，核对回放参数、对比和下载。新增地图或素材时更新 [数据署名](sources.html)。
 
-本轮 Node.js 24 回归共 13 组，全部通过，覆盖深圳 64 个与洛杉矶 70 个机位。新增 [destinations.mjs](tests/destinations.mjs) 检查两处中庭入口、开口降落、坪洲商场通路和 B 楼上下层。桌面浏览器预览已切换 LAX、坪洲和中庭并检查画面。针对灯笼遮字和国际出发机位落点的最后调整又做了离线渲染和全套回归。尚未在手机真机上验证帧率和触控。
+本轮 Node.js 24 共 14 组测试，覆盖深圳 66 个与洛杉矶 71 个机位。[rooms.mjs](tests/rooms.mjs) 检查室内步行、所有委托的正反向样例、同街区及往返复用、过期请求和缓存清理。桌面预览已完成福田组照并刷新验证进度。手机真机的帧率、触控与内存峰值仍需验证。

@@ -3,9 +3,9 @@ import {readFile} from 'node:fs/promises'
 globalThis.location={search:'?city=sz'}
 global.fetch=async url=>new Response(await readFile(url))
 const {railData,replaced,approach}=await import('../urban.js?v=14')
-const {build}=await import('../metromesh.js?v=18')
-const {register,siteAt}=await import('../range.js?v=18')
-const {spots}=await import('../spots.js?v=18')
+const {build}=await import('../metromesh.js?v=19')
+const {register,siteAt}=await import('../range.js?v=19')
+const {spots}=await import('../spots.js?v=19')
 const {paintRail}=await import('../raildraw.js?v=14')
 const {decode,binary,cellsAround,inside}=await import('../earth.js?v=14')
 const d=await railData()

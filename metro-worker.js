@@ -1,6 +1,7 @@
-import {build} from './metromesh.js?v=18'
+import {build,warm} from './metromesh.js?v=19'
 let pending,running=false
 self.onmessage=async({data})=>{
+ if(data.warm){warm().catch(()=>{});return}
  pending=data
  if(running)return
  running=true

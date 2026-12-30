@@ -1,4 +1,4 @@
-import {spots as cameraViews} from './spots.js?v=18'
+import {spots as cameraViews} from './spots.js?v=19'
 // Keep auto-placed roadside props out of the approach to the photographed entrance.
 const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
 function inApproach(x,z){
@@ -10,12 +10,12 @@ function inApproach(x,z){
  }
  return false
 }
-import {photoSites,replacement} from './landmarks.js?v=18'
+import {photoSites,replacement} from './landmarks.js?v=19'
 import {shoppingStreet,streetWall} from './exteriors.js?v=14'
 import {cityData,replaced,facadeInfo} from './urban.js?v=14'
 import {railProfiles,transit} from './transit.js?v=14'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=14'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=19'
 import {applyGrade,spanDetails} from './decks.js?v=14'
 import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=14'
 let grades,fronts,joins,crossing
@@ -28,8 +28,16 @@ let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
 const H=(x,z)=>terrain(ground,x,z)
 const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
+let indexReady
+export function warm(){
+ if(!init){
+  indexReady=fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()).then(index=>new Set(index.cells))
+  init=prepare().catch(e=>{init=null;throw e})
+ }
+ return init
+}
 async function prepare(){
- const [d,l,t,index,levels,stores,bay,detail]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()),jsonBin("grades"),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData()])
+ const [d,l,t,index,levels,stores,bay,detail]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),indexReady,jsonBin("grades"),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData()])
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
   return {k:0,b,p,l:min(...xs),r:max(...xs),d:min(...zs),t:max(...zs),levels:heights?.map(v=>v/100+.096)}
@@ -63,12 +71,12 @@ async function prepare(){
  }
  ground={x:-MX,z:-MZ,w:W,h:MZ/16+1,y}
  if(shenzhen){city=detail;railProfiles(city,H)}
- land=new Uint8Array(l);high=t;available=new Set(index.cells)
+ land=new Uint8Array(l);high=t;available=index
 }
-async function cell(id){
+async function cell(id,bytes){
  if(!available.has(id))return []
  if(loaded.has(id))return loaded.get(id)
- let rows=decode(await binary(id),id)
+ let rows=decode(bytes,id)
  for(const [i,heights] of Object.entries(grades[id]||{}))applyGrade(rows[i],heights,H)
  // TBIT: walking links to the upper level can overlap the arrivals
  // roadway in the map. Keep the two surfaces distinct at this curb.
@@ -458,6 +466,23 @@ function landmarks(){
    for(let i=0;i<10;i++)pole(u,y+10.6+r*sin(i*.15),v,r*cos(i*.15),r*(sin((i+1)*.15)-sin(i*.15)),0x476a6b,28,r*cos((i+1)*.15))
    pole(u,y+10.6+r,v,.23,1.7,metal,5)
   }
+  if(dist(x,z)<2100){
+   for(let s of [-1,1]){
+    for(let j=0;j<12;j++){
+     const u=x+s*(14+j*2.5)
+     box(u,y+1,z+11.18,1.7,4.9,.51,0x395667)
+     box(u,y+6.4,z+11.52,2.49,.37,.75,0xbd9565)
+    }
+    for(let j=0;j<12;j++){
+     const u=x+s*36,t=j*T/12
+     for(let i=0;i<9;i++){
+      const p=k=>[u+7.78*cos(k*.17)*sin(t),y+10.62+7.78*sin(k*.17),z-4+7.78*cos(k*.17)*cos(t)]
+      bar(p(i),p(i+1),.096,0x83a99c,4)
+     }
+    }
+   }
+   label('GRIFFITH',x,y+6.28,z+11.76,1.34,0xbf934c,PI,0)
+  }
   for(let j=-5;j<=5;j++)box(x+j*3.6,y,z+11.4,1,9,1,white)
   box(x,y+8.31,z+11.62,40,1.19,1.87,white)
  }
@@ -473,6 +498,11 @@ function landmarks(){
    }
    if(!(i%2)){
     let [u,h,v]=P(a)
+    if(dist(x,z)<1350){
+     box(u,h-.11,v,2.31,.73,2.31,0x2b4f68)
+     for(let s of [-1,1])box(u+s*.91,h-.38,v,.096,1.2,2.42,0xeac484)
+     bar(P(a,14.8),P(b,14.8),.129,i%4?0xf96957:0x74dcff,4,.129,4)
+    }
     box(u,h-1.41,v,2.32,1.41,2.32,i%4?0xe74f36:0x2c94b8)
     box(u,h+.64,v,2.65,.33,2.65,0xffc13b,4)
    }
@@ -481,12 +511,15 @@ function landmarks(){
  }
 }
 export async function build(x,z){
- init??=prepare().catch(e=>{init=null;throw e})
- await init
+ const ready=warm()
  X=round(x/128)*128;Z=round(z/128)*128
  const ids=cellsAround(X,Z,2230)
  for(const id of loaded.keys())if(!ids.includes(id))loaded.delete(id)
- const groups=await Promise.all(ids.map(cell))
+ // Fetch the local blocks as soon as their index is known. Grading still
+ // waits for terrain and road profiles, so collision and rendering agree.
+ const [,blocks]=await Promise.all([ready,indexReady.then(set=>Promise.all(ids.map(id=>
+  set.has(id)&&!loaded.has(id)?binary(id):null)))])
+ const groups=await Promise.all(ids.map((id,i)=>cell(id,blocks[i])))
  let anchor={x:X,z:Z,y:H(X,Z)}
  local=[];joins=new Map();stats={buildings:0,roads:0,shops:0,decks:0}
  clearWorld(anchor)

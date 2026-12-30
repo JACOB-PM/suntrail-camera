@@ -140,3 +140,5 @@ const szRows=[
  ["坪洲 · 灯笼街","Pingzhou · Lantern Walk",22.571832725,113.866726947,105,4,0,22,2,"大仟里 坪洲站 商业街"]
 ]
 export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55&&id<67||[10,14,30,32,33,49,52,54].includes(id),pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
+import {rooms,roomView} from './rooms.js?v=19'
+for(const room of rooms)spots.push(roomView(room))

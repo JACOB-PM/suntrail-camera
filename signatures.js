@@ -129,6 +129,21 @@ function terminal(H,D,local){
  }
  slab(0,244,7.4,473,28,1.4,white)
  for(let u=-222;u<222;u+=12)slab(u,254,-2,1.2,1.3,10,white)
+ if(D<1700){
+  for(let i=-8;i<=8;i++){
+   const u=25*i
+   beam(P(u,255,2),P(u-9,255,16),.72)
+   beam(P(u,255,2),P(u+9,255,16),.72)
+   slab(u,254,16,24.96,11,.64,silver)
+   slab(u,260,15.7,24.95,.41,.49,0x9be1ff,4)
+   slab(u,258,10.8,6,.26,3.5,dark)
+   label('T3',...P(u,258.22,11.35),2.23,white,a)
+  }
+  for(let s of [-1,1])for(let j=0;j<11;j++){
+   const u=s*(104+j*10)
+   slab(u,231,9.2,.43,17,17-j*.96,silver)
+  }
+ }
  if(D<1400)label('SHENZHEN',...P(0,236,20),12,white,a)
 }
 function tencent(H,D,local){
