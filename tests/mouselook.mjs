@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {createMouseLook,mouseDelta} from '../mouselook.js?v=16'
+import {createMouseLook,mouseDelta} from '../mouselook.js?v=17'
 function pan(dx,dy,{mm=35,rate=1,precision=false}={}){
  return mouseDelta({focal:mm,pitch:0},1440,900,dx,dy,precision,rate)
 }
@@ -13,13 +13,20 @@ assert.ok(mouseDelta({focal:13,pitch:-Math.PI/2},1280,720,1,2,false,1).every(Num
 const doc=new EventTarget(),field=new EventTarget()
 const send=(target,kind,data)=>target.dispatchEvent(Object.assign(new Event(kind,{cancelable:true}),data))
 const lock=el=>{doc.pointerLockElement=el;send(doc,'pointerlockchange')}
-let enabled=true,errors=0,focused=0,turns=[],state=[]
+let enabled=true,focused=0,turns=[],state=[]
 const look=createMouseLook(field,{
  available:()=>enabled,prepare:()=>{},changed:on=>state.push(on),
- failed:()=>errors++,turn:(...d)=>turns.push(d),focus:()=>focused++
+ turn:(...d)=>turns.push(d),focus:()=>focused++
 },doc)
 look.toggle()
-assert.equal(errors,1)
+assert.ok(look.active())
+send(doc,'mousemove',{clientX:10,clientY:30})
+send(doc,'mousemove',{clientX:45,clientY:12})
+assert.deepEqual(turns.pop(),[35,-18])
+send(field,'mouseleave')
+assert.ok(!look.active())
+assert.deepEqual(state,[true,false])
+state.length=0
 doc.exitPointerLock=()=>lock(null)
 field.requestPointerLock=()=>{}
 look.toggle()
@@ -44,11 +51,16 @@ field.requestPointerLock=()=>Promise.reject(new Error('blocked'))
 look.toggle()
 await Promise.resolve()
 send(doc,'pointerlockerror')
-assert.equal(errors,2)
+assert.ok(look.active())
+assert.ok(!look.locked())
+look.toggle()
 assert.ok(!look.active())
 field.requestPointerLock=()=>{throw Error('restricted')}
 look.toggle()
-assert.equal(errors,3)
+assert.ok(look.active())
+look.release()
+assert.ok(!look.active())
+state.length=0
 field.requestPointerLock=()=>lock(field)
 enabled=false
 look.toggle()
@@ -58,5 +70,5 @@ look.toggle()
 assert.ok(look.active())
 look.toggle()
 assert.ok(!look.active())
-assert.deepEqual(state,[true,false,true,false])
+assert.deepEqual(state,[true,false])
 console.log('Mouse orientation, scaling, precision, locking, escape, cancellation, focus, denial and recovery passed')

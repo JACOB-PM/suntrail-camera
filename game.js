@@ -1,5 +1,5 @@
-import {createMouseLook,mouseDelta} from './mouselook.js?v=16'
-import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=16'
+import {createMouseLook,mouseDelta} from './mouselook.js?v=17'
+import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=17'
 import {spots} from './spots.js?v=14'
 import {coordText,cityName,region,shenzhen} from './earth.js?v=14'
 import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=15'
@@ -89,7 +89,7 @@ function keyboardGuide(){
  if(!desktop.matches)return ''
  const group=ids=>ids.map(id=>kb.label(id)?'<span><kbd>'+kb.label(id)+'</kbd> '+kb.labels[id]+'</span>':'').join('')
  const how=mousePrompt()?'按 '+mousePrompt()+' 或点':'点'
- return '<h3>鼠标自由视角</h3><p>'+how+'「自由视角」，移动鼠标就能转向。单击左键对焦画面中心，滚轮变焦。'+(mousePrompt()?'再按一次切换键，或按 Esc':'按 Esc')+' 显示光标，之后仍可按住左键拖动取景。打开菜单时会自动显示光标。</p><h3>当前键位</h3><div class="keyGuide">'+group(kb.items.map(([id])=>id))+'<span><kbd>Esc</kbd> 关闭</span></div><p>点右上角键盘图标可开关提示。在「游戏设置」里可修改键位。</p>'
+ return '<h3>鼠标自由视角</h3><p>'+how+'「自由视角」，移动鼠标就能转向。单击左键对焦画面中心，滚轮变焦。'+(mousePrompt()?'再按一次切换键，或按 Esc':'按 Esc')+' 显示光标，之后仍可按住左键拖动取景。打开菜单时会自动显示光标。若浏览器不允许锁定鼠标，可在窗口内转向，移出窗口就会退出。</p><h3>当前键位</h3><div class="keyGuide">'+group(kb.items.map(([id])=>id))+'<span><kbd>Esc</kbd> 关闭</span></div><p>点右上角键盘图标可开关提示。在「游戏设置」里可修改键位。</p>'
 }
 const pad=n=>String(n).padStart(2,'0')
 function enter(city){
@@ -858,23 +858,23 @@ function connect(){
    closeParam();clearFieldGesture()
    $('game').focus({preventScroll:true})
   },
-  changed(on){
+  changed(on,windowed){
+   $('game').classList.toggle('windowLook',windowed)
    $('mouseLook').setAttribute('aria-pressed',on)
    $('lookLabel').textContent=on?'显示光标':'自由视角'
    $('game').classList.toggle('freeLook',on)
    clearFieldGesture()
    if(on){
     const releaseKey=hintOn()&&kb.label('mouseLook')?kb.label('mouseLook'):'Esc'
-    notice('移动鼠标转向 · 左键中心对焦 · '+releaseKey+' 显示光标')
+    notice((windowed?'窗口内转向 · 移出窗口退出':'移动鼠标转向 · 左键中心对焦')+' · '+releaseKey+' 显示光标')
    }else{clearTimeout(noticeTimer);$('notice').hidden=true}
   },
-  failed(){notice('未能锁定鼠标，请点击「自由视角」重试，或按住左键拖动取景')},
   turn(dx,dy){turnView(...mouseDelta(c,innerWidth,innerHeight,dx,dy,fine||keys.has('fine'),rate))},
   focus(){focusOn(.5,.5)}
  })
  $('mouseLook').onclick=mouseLook.toggle
  field.onpointerdown=e=>{
-  if(mouseLook.locked())return
+  if(mouseLook.locked()||mouseLook.active())return
   if(!ready||shooting||dialog.open||e.button!==0)return
   capturePointer(field,e.pointerId)
   touches.set(e.pointerId,[e.clientX,e.clientY])

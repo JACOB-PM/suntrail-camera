@@ -37,7 +37,7 @@ global.document={createElement:()=>elem('can'),addEventListener:(type,fn)=>docEv
   })
  }
 }
-await import('../game.js?v=16')
+await import('../game.js?v=17')
 await new Promise(resolve=>setImmediate(resolve))
 const tick=()=>{frame(time+=70);return view().pix.slice()}
 const jump=(area,i)=>{elem('location').click();elem('area'+area).click();elem('l'+i).click();assert.equal(elem('dialog').open,false);return tick()}
@@ -217,3 +217,21 @@ desktop.matches=false;desktop.change()
 assert.equal(document.pointerLockElement,null)
 assert.equal(elem('mouseLook').hidden,true)
 console.log('PC free look, remapping, flight, focus, drag, input, dialog, blur and touch mode passed')
+
+desktop.matches=true;desktop.change()
+field.requestPointerLock=()=>{throw Error('no pointer lock')}
+key('x')
+assert.equal(elem('lookLabel').textContent,'显示光标')
+assert.equal(document.pointerLockElement,null)
+tick()
+const boundedStart=az()
+docEvents.mousemove({clientX:12,clientY:10})
+docEvents.mousemove({clientX:16,clientY:10})
+tick()
+assert.ok(az()>boundedStart)
+key('x')
+assert.equal(elem('lookLabel').textContent,'自由视角')
+key('x')
+field.onmouseleave()
+assert.equal(elem('lookLabel').textContent,'自由视角')
+console.log('In-window fallback, motion, shortcut and cursor release passed')

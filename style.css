@@ -637,3 +637,7 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
 @media(max-width:810px),(max-height:570px){
  #driveTools #mouseLook{height:42px;min-width:96px}
 }
+/* In window mode the mouse stays within normal browser bounds. Let the
+   viewfinder receive clicks over the HUD until the cursor is recalled. */
+#game.windowLook,#game.windowLook #field,#game.windowLook #field *{cursor:none}
+#game.windowLook :not(#field,#field *){pointer-events:none!important}
