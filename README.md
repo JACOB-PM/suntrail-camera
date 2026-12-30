@@ -1,8 +1,10 @@
 # 寻光 · 3D 摄影模拟器
 
-[深圳 · 福田日落](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [洛杉矶](https://jacob-pm.github.io/suntrail-camera/) · [备用试玩链接](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site) · [地图数据与署名](https://jacob-pm.github.io/suntrail-camera/sources.html)
+[深圳 · 福田日落](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [洛杉矶 · 市中心](https://jacob-pm.github.io/suntrail-camera/) · [白帆海岸 · 摄影练习](https://jacob-pm.github.io/suntrail-camera/?scene=coast) · [备用入口](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site)
 
-用第一人称在深圳、洛杉矶和海岸练习摄影。支持电脑、手机和横竖屏，焦距从 13 mm 到 200 mm。可以在同一个位置试不同焦距和光圈，点画面对焦，拍完在本地相册里查看参数。
+在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
+
+**深圳 60 个机位 · 洛杉矶 67 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
 
 | [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz) | [人才公园 · 春笋](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=1) |
 | --- | --- |
@@ -10,13 +12,61 @@
 | [华强北步行街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=5) | [深圳湾大桥](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=8) |
 | ![华强北](places/sz5.jpg) | ![深圳湾大桥](places/sz8.jpg) |
 
+## 第一次玩，先拍两张
+
+1. 打开 [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz)，选 **P（程序自动）**。按住鼠标左键或用手指拖动画面，让平安金融中心落在画面中间。
+2. 点焦距选 **24 mm**，点塔楼对焦，按空格或点黄色快门。回到取景画面，保持原地不动。
+3. 改成 **85 mm** 再拍一次。打开「我的相册 → 对比两张照片」，看看塔楼占了多少画面，哪些街道从画面边缘消失了。
+
+想换个题材？在 [白帆海岸](https://jacob-pm.github.io/suntrail-camera/?scene=coast) 试试下面三种拍法。
+
+| 想拍什么 | 试试这样调 | 回看时观察什么 |
+| --- | --- | --- |
+| 花丛特写 | 选 A（光圈优先），靠近花朵，点花对焦，分别用 F2.8 和 F8 拍一张 | 背景清晰的范围有多大？ |
+| 飞过的海鸥 | 选 S（快门优先），用 1/1000 秒或更快的快门，等海鸥入镜 | 翅膀边缘还看得见拖影吗？ |
+| 海岸剪影 | 选日落和 M（手动曝光），固定光圈、ISO，逐步加快快门 | 哪一张既保留了天空的颜色，又能看清岸边轮廓？ |
+
+> **先下载想留的照片。** 相册最多保留最近 24 张。照片保存在当前浏览器和站点内，主站、备用站和本地地址各有独立相册。如果相册提示仅在本次游玩期间暂存，请在离开前下载原图。
+
+## 操作速查
+
+**手机和平板**　左下角摇杆移动，轻推可慢行。拖动画面转向，轻点对焦，双指缩放。点速度旁的箭头选档，点「无人机」起降。横竖屏都能玩。
+
+**电脑**　默认按住鼠标左键拖动取景，单击对焦，滚轮变焦。按 `~`（Esc 下方的键，无需 Shift）切换到自由视角，移动鼠标即可转向，此时单击对焦画面中心。再按一次或按 Esc 恢复光标。
+
+| 想做什么 | 默认键位 |
+| --- | --- |
+| 移动、慢行微调 | `W A S D`，按住 `Shift` 微调 |
+| 上下左右转向、变焦 | 方向键，`+` / `−` |
+| 无人机起降、上升、下降 | `F`、`E`、`Q` |
+| 俯拍或复位、重置机位 | `T`、`R` |
+| 拍照、开关九宫格 | 空格、`G` |
+| 城市地图、摄影指南 | `M`、`H` |
+| 切换移速 | `1` 步行、`2` 电瓶车、`3` 汽车、`4` 城际、`5` 高铁、`6` 直升机、`7` 客机 |
+
+移速档位只改变移动速度。四个高速档依次为 160、350、600、900 km/h。深圳漫游最高可飞至离地 1200 米。
+
+<details>
+<summary>修改键位、隐藏按键提示或找回鼠标光标</summary>
+
+- 点右上角键盘图标可开关按键提示。提示隐藏后，快捷键仍然有效。
+- 在「游戏设置 → 键位设置」中点选功能，再按新键。冲突时可交换或取消。按 Esc 取消录入，按退格键清除绑定，也可以恢复全部默认键位。
+- 键位保存在当前浏览器的当前站点，切换城市后仍然有效。重置相机不会重置键位。
+- 打开地图、相册、设置或切出窗口会释放光标。浏览器不支持锁定鼠标时，游戏会改用窗口内转向，移出游戏区域即可恢复光标。
+
+</details>
+
+## 去哪里拍
+
+点顶部地点切换城市、光线或练习场景。打开大地图可搜街道、店名或坐标，选中后点「地面」或「航拍」。想让朋友从同一机位出发，选好预设后复制地址栏链接。手动走动和调参后的画面请用照片分享。
+
 | [小东京拉面街](https://jacob-pm.github.io/suntrail-camera/?spot=30) | [六街大桥桥面](https://jacob-pm.github.io/suntrail-camera/?spot=31) |
 | --- | --- |
 | ![小东京](places/earth30.jpg) | ![六街大桥](places/earth31.jpg) |
 | [好莱坞唱片店](https://jacob-pm.github.io/suntrail-camera/?spot=32) | [市中心咖啡店](https://jacob-pm.github.io/suntrail-camera/?spot=33) |
 | ![唱片店](places/earth32.jpg) | ![咖啡店](places/earth33.jpg) |
 
-## 商圈街拍
+### 商圈街拍
 
 点顶部地点，再点「商圈」即可筛选。支持中英文检索，也能搜“购物公园”“后海”“桂湾”等别名。
 
@@ -26,11 +76,11 @@
 | [南山 · 来福士](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=51) | [洛杉矶 · 农夫市场](https://jacob-pm.github.io/suntrail-camera/?spot=55) |
 | ![落日中的波浪雨棚](places/sz51.jpg) | ![农夫市场钟楼](places/earth55.jpg) |
 
-还可以在 [卓悦中心](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=58) 或 [罗迪欧大道](https://jacob-pm.github.io/suntrail-camera/?spot=66) 练习近景对焦。外立面以公开照片和地图轮廓为参考，店铺位置、橱窗与广告画经过简化。游戏仅开放室外。
+还可以在 [卓悦中心](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=58) 或 [罗迪欧大道](https://jacob-pm.github.io/suntrail-camera/?spot=66) 练习近景对焦。外立面以公开照片和地图轮廓为参考，店铺位置、橱窗与广告画经过简化。当前可探索范围以室外为主。
 
-## 双城建筑摄影
+### 双城建筑摄影
 
-洛杉矶有 67 个预设机位，深圳有 60 个。点顶部地点，输入地标的中文或英文名。在机位列表中选择一个地点，复制地址栏链接即可分享该预设的取景位置、方向、光线和焦距。竖屏会自动适当拉宽视角。
+点顶部地点，输入地标的中文或英文名。在机位列表中选择一个地点，复制地址栏链接即可分享该预设的取景位置、方向、光线和焦距。竖屏会自动适当拉宽视角。
 
 | [英格尔伍德 · SoFi 体育场](https://jacob-pm.github.io/suntrail-camera/?spot=34) | [SoFi 湖畔](https://jacob-pm.github.io/suntrail-camera/?spot=35) |
 | --- | --- |
@@ -44,7 +94,7 @@
 
 预览图为游戏的离线渲染。支持 WebGL 2 的设备还可看到金属、幕墙和部分水面的反光。地标基于公开实拍、建筑设计资料和开放地图轮廓独立建模，未做全城摄影测量。普通街区仍以程序生成，建筑外观、尺度和细节可能与现实有差异。
 
-## 深圳街景与轨道交通
+### 深圳街景与轨道交通
 
 [华强北 · 振兴路口](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=25) · [腾讯滨海大厦](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=26) · [深圳北站广场](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=27) · [东门老街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=28) · [机场 T3](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=29)
 
@@ -56,31 +106,20 @@
 
 打开深圳大地图，从「轨道交通」里筛选线路，或者搜索“坪山中心站”区分地铁和云巴。虚线代表地下段。放大可见站名、出入口标记，选中站点可直接切到附近取景。车站与列车为静态外景。华强北与深圳北站东广场部分街景参考了百度地图全景，其他地点结合建筑设计资料、公开实拍与程序化立面生成。
 
-## 第一次玩
+## 本地运行与开发
 
-1. 点顶部地点切换深圳、洛杉矶、机位、光线或摄影练习。打开大地图可搜街名、店名和坐标，选中后点「地面」或「航拍」。
-2. 手机用左下角摇杆移动，拖动取景，双指缩放。轻推摇杆可慢移。点速度旁的箭头选档，点「无人机」切换飞行。
-3. 电脑默认用 WASD 移动，按住 Shift 微调，按 F 起降，E 上升、Q 下降，M 打开地图，空格拍照。
-4. 默认数字键 1 到 7 分别对应步行、电瓶车、汽车、城际、高铁、直升机和客机。四档高速分别为 160、350、600、900 km/h。选档只改变移速。深圳漫游最高可飞至离地 1200 米。
+克隆或下载完整仓库，在根目录启动静态服务器。直接双击 HTML 可能导致模块和地图工作线程加载失败。
 
-照片保存在当前浏览器的本地存储中。两个网址使用不同的本地相册，换设备或清除浏览器数据之前请先导出喜欢的照片。
+```sh
+git clone https://github.com/JACOB-PM/suntrail-camera.git
+cd suntrail-camera
+python3 -m http.server 8000
+```
 
-## 电脑键位
+Windows 也可以用 `py -m http.server 8000`。打开 [本地试玩](http://localhost:8000/)。如果只有练习场景，检查浏览器是否支持 Worker 和 DecompressionStream，再从顶部地点重新进入城市。
 
-在电脑上按 `~`（Esc 下方的键，无需 Shift），或点移速旁的「自由视角」。移动鼠标就能连续转向，左键对焦画面中心，滚轮变焦，按空格拍照。再按一次 `~` 或按 Esc 显示光标，回到按住左键拖动、点击画面对焦的操作。打开地图、设置、相册或切出窗口时也会释放光标。
-
-可在「键位设置 → 移动与飞行」中改掉这个快捷键。若此前已经把 `~` 分配给其他功能，会保留原键位。若浏览器不允许锁定鼠标，会自动切到窗口内转向，移出游戏区域即恢复光标。
-
-右上角的键盘图标可开关按钮旁的按键提示，隐藏后快捷键仍然可用。进入「游戏设置 → 键位设置」，选择移动与飞行、取景与拍摄、移速或界面，点选要改的功能，再按新键。遇到冲突时可以交换或取消。按 Esc 取消本次录入，按退格键清除绑定，也可一次恢复全部默认键位。
-
-修改自动保存在当前浏览器、当前网站内，切换城市后仍然有效。相机参数和键位分别重置。
-
-## 本地运行
-
-仓库根目录就是完整的静态网站，地图按需分块加载。下载或克隆整个项目后，在项目根目录运行 `python3 -m http.server 8000`，用现代浏览器打开 `http://localhost:8000/`。直接双击 HTML 可能无法加载模块和地图工作线程。
-
-回归测试使用 Node.js 24，执行 `node --test tests/*.mjs`。其中 `bridges.mjs` 检查桥面和桥下通行，`fast.mjs` 检查高速移动时的地图更新。`shenzhen.mjs` 会校验深圳的 345 个地图分块、46 个机位和客机档的延迟加载。`exteriors.mjs` 检查轨道分类、地下站消隐和四类实景机位。
+开发者请看 [PROJECT_STATUS.md](PROJECT_STATUS.md)，其中列出了源码入口、回归测试、建模缺口和待讨论的玩法。
 
 ## 数据与范围
 
-深圳与洛杉矶漫游按实际水平距离建模。路网、建筑轮廓和店名基于 © OpenStreetMap contributors，衍生地图数据库适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程来自 Mapzen Terrain Tiles 等开放数据。完整说明见 [sources.html](sources.html)。桥高与店铺位置为近似匹配，装修按业态模拟，不能用于导航或判断门店是否仍在营业。
+深圳与洛杉矶漫游按实际水平距离建模。路网、建筑轮廓和店名基于 © OpenStreetMap contributors，衍生地图数据库适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程来自 Mapzen Terrain Tiles 等开放数据。详见 [在线地图数据与署名](https://jacob-pm.github.io/suntrail-camera/sources.html) 和 [仓库内的说明](sources.html)。桥高与店铺位置为近似匹配，装修按业态模拟，不能用于导航或判断门店是否仍在营业。
