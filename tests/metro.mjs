@@ -1,10 +1,10 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {spots} from '../spots.js?v=11'
-import {build} from '../metromesh.js?v=11'
-import {register,closestStreet,siteAt,streetIndex} from '../range.js?v=11'
-import {projectLL,coordinates,MX,MZ,jsonBin,inBounds} from '../earth.js?v=11'
-import {takeOff,navigate,altitude,land,gears} from '../navigation.js?v=11'
+import {spots} from '../spots.js?v=12'
+import {build} from '../metromesh.js?v=12'
+import {register,closestStreet,siteAt,streetIndex} from '../range.js?v=12'
+import {projectLL,coordinates,MX,MZ,jsonBin,inBounds} from '../earth.js?v=12'
+import {takeOff,navigate,altitude,land,gears} from '../navigation.js?v=12'
 global.fetch=async url=>new Response(await readFile(url))
 const names=await streetIndex(),search=await jsonBin('search')
 assert.ok(search.length>31000&&search.every(([i,x,z])=>names[i]&&Math.abs(x)<MX&&Math.abs(z)<MZ))
@@ -25,9 +25,18 @@ for(let p of spots){
   if(p.pinned){
    assert.ok(Math.hypot(c.x-p.x,c.z-p.z)<.1,p.name)
    if(p.id===31)assert.ok(altitude(c)>7)
-   else assert.ok(frame.stats.shops>0)
+   else if([30,32,33].includes(p.id))assert.ok(frame.stats.shops>0)
   }
   assert.ok(navigate(c,0,1,0,.16,0,false)>.3,p.name)
+ }
+ if(p.id>=34){
+  takeOff(c,p.h,p.pitch)
+  assert.ok(Math.abs(altitude(c)-p.h)<3,p.name+' blocked '+altitude(c))
+ }
+ if(p.id===34||p.id===35){
+  assert.ok(siteAt(3821,-8812).water)
+  assert.ok(siteAt(3789,-8496).roof>40)
+  assert.equal(siteAt(3813,-8681).roof,0,'open lakeside promenade')
  }
  if(p.id===8){
   assert.ok(siteAt(11015,4760).water)

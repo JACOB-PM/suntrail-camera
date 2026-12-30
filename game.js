@@ -1,19 +1,19 @@
-import {spots} from './spots.js?v=11'
-import {coordText,cityName,region,shenzhen} from './earth.js?v=11'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=11'
-import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=11'
-import {mountMap,template} from './fieldmap.js?v=11'
-import {districtAt} from './layout.js?v=11'
-import {airViews} from './aerial.js?v=11'
-import {icon} from './icons.js?v=11'
-import {picker} from './atlas.js?v=11'
-import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=11'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=11'
-import {createCity} from './losangeles.js?v=11'
-import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=11'
-import {ground,tower,create} from './coast.js?v=11'
-import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=11'
-import {initPreview,draw,fly,exposure,capture,visible,focusAt} from './lens.js?v=11'
+import {spots} from './spots.js?v=12'
+import {coordText,cityName,region,shenzhen} from './earth.js?v=12'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=12'
+import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=12'
+import {mountMap,template} from './fieldmap.js?v=12'
+import {districtAt} from './layout.js?v=12'
+import {airViews} from './aerial.js?v=12'
+import {icon} from './icons.js?v=12'
+import {picker} from './atlas.js?v=12'
+import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=12'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=12'
+import {createCity} from './losangeles.js?v=12'
+import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=12'
+import {ground,tower,create} from './coast.js?v=12'
+import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=12'
+import {initPreview,draw,fly,exposure,capture,visible,focusAt} from './lens.js?v=12'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const {sin,cos,PI,min,max,round,abs,atan2,hypot,log2}=Math
 const dialog=$('dialog'),param=$('param')
@@ -317,9 +317,28 @@ function retakePoint(t){
 function regionPicker(){
  const tabs='<div class="sceneTabs"><button data-city="metro" aria-pressed="'+!shenzhen+'">洛杉矶</button><button data-city="sz" aria-pressed="'+shenzhen+'">深圳</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
  const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
- const list=(shenzhen?[...spots.slice(21),...spots.slice(0,21)]:[...spots.slice(30),...spots.slice(0,30)]).map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=11" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
- modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button><p class="atlasNote">店名来自开放地图，橱窗与装修为模拟。'+(shenzhen?'在地图中切换轨道交通，搜索站名。虚线为地下段，列车为静态取景模型。':'点小东京看灯笼，或去六街大桥拍拱门。')+'</p><div class="destinations">'+list+'</div>'+credit)
+ const first=shenzhen?30:34,previous=shenzhen?21:30
+ const ordered=[...spots.slice(first),...spots.slice(previous,first),...spots.slice(0,previous)]
+ const list=ordered.map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=12" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
+ const filter='<div class="spotFilter"><input id="findSpot" type="search" enterkeyhint="search" aria-label="搜索取景机位" placeholder="搜机位，如 '+(shenzhen?'明华轮、赛格、万象天地':'SoFi、好莱坞、The Broad')+'"><small id="spotCount" aria-live="polite">'+spots.length+' 个机位</small></div>'
+ modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button>'+filter+'<div class="destinations">'+list+'</div><p id="emptySpots" hidden>没有匹配的机位，可以在大地图搜街名和坐标。</p><p class="atlasNote">机位图为游戏实拍。建筑外观与店面装修为模拟。'+(shenzhen?'地图中虚线为地下轨道，列车为静态模型。':'')+'</p>'+credit)
  dialog.className='atlas earthPicker'
+ const input=$('findSpot'),cards=all('[data-real]')
+ const clean=s=>s.toLowerCase().replace(/[\s·.-]+/g,'')
+ input.oninput=()=>{
+  const q=clean(input.value)
+  let n=0
+  cards.forEach(b=>{
+   const p=spots[+b.dataset.real]
+   b.hidden=!clean(p.name+p.en).includes(q)
+   if(!b.hidden)n++
+  })
+  $('spotCount').textContent=n+' 个机位'
+  $('emptySpots').hidden=!!n
+ }
+ input.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();dialog.querySelector('[data-real]:not([hidden])')?.click()}
+ }
  all('[data-city]').forEach(b=>b.onclick=()=>b.dataset.city===region?closeAll():switchCity(b.dataset.city))
  $('practice').onclick=()=>locationMenu(true)
  $('bayPractice').onclick=()=>locationMenu(false)
@@ -343,6 +362,12 @@ async function travel(p,air=!!p.h,initial=false){
   notice('街区加载失败，请稍后重试');return
  }
  homeSpot=p;homeAir=air
+ if(p.id!=null&&!initial){
+  // Copying the current link reopens the same preset even after a city switch.
+  const url=new URL(location.href)
+  url.searchParams.delete('restore');url.searchParams.set('spot',p.id)
+  try{history.replaceState(history.state,'',url)}catch{}
+ }
  const oldYaw=c.yaw
  let {x,z}=p,yaw=p.yaw??oldYaw
  if(!air&&!p.pinned&&(p.id!=null||p.road)){
@@ -460,7 +485,7 @@ function missionMenu(){
 const speedHelp='<p>'+gears.map(({label,kmh},i)=>(i+1)+' 键 '+label+' '+kmh+' km/h').join('，')+'。高速档逐渐加速，松手即停。地面和飞行都能换档，直升机和客机档只改变速度。按住 Shift 可慢速移动。</p>'
 function help(){
  if(c.metro){
-  modal(cityName+' · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换深圳和洛杉矶、选择光线或回到摄影练习。当前城市有 '+spots.length+' 个漫游机位。点左上角小地图或按 M，可搜索店名、地标、街道及坐标。试试搜索「'+(shenzhen?'赛格电子市场':'Amoeba Music')+'」，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆或用 WASD 移动，按 1–7 或点移速旁的下拉按钮选档。F 起飞或降落，E 上升、Q 下降，T 俯拍。无人机最高离地 '+regionalCeiling+' 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。按空格或黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
+  modal(cityName+' · 漫游指南','<div class="tip">1∶1 指的是水平距离。地图采用开放路网、建筑轮廓与地形，街景和立面是模拟的。黄线显示到标记的直线方向，不提供道路导航。</div><h3>找机位</h3><p>点顶部地点可切换深圳和洛杉矶、选择光线或回到摄影练习。当前城市有 '+spots.length+' 个漫游机位。点左上角小地图或按 M，可搜索店名、地标、街道及坐标。试试搜索「'+(shenzhen?'海上世界':'SoFi')+'」，点地面可直接看门面。带招牌的店面按开放地图数据匹配，装饰为模拟。</p><h3>移动和航拍</h3><p>拖动摇杆或用 WASD 移动，按 1–7 或点移速旁的下拉按钮选档。F 起飞或降落，E 上升、Q 下降，T 俯拍。无人机最高离地 '+regionalCeiling+' 米。降落时会寻找附近空地。</p>'+speedHelp+'<h3>摄影</h3><p>拖动画面取景，点主体对焦。双指或滚轮变焦，焦距覆盖 13–200 mm。建议先用程序自动模式，尝试同一机位不同焦距。按空格或黄色快门拍摄。在相册打开漫游照片，点「回到机位」可恢复位置、取景和曝光参数，再试试不同的光线。</p>'+credit+'<div class="row"><button class="primary" id="realGuide">选择机位</button></div>')
   $('realGuide').onclick=regionPicker;return
  }
  modal('摄影入门指南','<div class="tip">点顶部地点可以切换洛杉矶和白帆海岸，还可以选择光线。洛杉矶是缩比例创作，街道和距离仅供游戏取景。点左上角地图或按 M，可搜索机位、拖动地图和双指缩放。蓝点标出当前位置，点空地可自选地面或航拍机位，建筑和水面的地面落点会移到附近空地。点黄色快门，照片里不会出现按钮和辅助线。拍完可以看点评，也能重新取景。</div><h3>取景与走动</h3><p>拖动画面转动镜头，轻点主体对焦。按住左下角「移动」摇杆并推向想去的方向，轻点方向标记可以微调位置。电脑也可用 WASD 移动。点摇杆上方的移速键循环换档，点旁边的下拉按钮或按 1–7 直接选档。</p>'+speedHelp+'<p>点右侧焦距数字可在 13–200 mm 之间按 1 mm 调节，也可以用双指、滚轮或右侧加减键变焦。</p><h3>无人机航拍</h3><p>点「无人机」或按 F 起飞。摇杆控制平移，按住上、下箭头或 E / Q 升降，松开悬停。移速键仍可用。高度以地面或海面为基准，最高 120 米。点「俯拍」或按 T 垂直向下看，再按一次恢复角度。</p><p>点「降落」或再按 F 落到附近空地。切机位、重置机位会回到地面，移速档位保留。试着从日落大道升到 30 米，俯拍马路上的几何图形。</p><p>短距离拖动可细调构图，长距离拖动可快速转身。打开「微调」或按住 Shift 可进一步降低灵敏度，方向键可逐步调整。</p><p>默认围绕画面中心变焦。先点主体对焦再变焦，镜头会自动转向，尽量保留对焦点的构图位置。只要它还在画面里，走近或后退时对焦距离就会跟着更新。点右下角可回到推荐机位。</p><h3>从自动到手动</h3><p>用 P 档开始。调光圈会进入 A 档，调快门会进入 S 档，另一项由相机搭配。点模式可以切到 M 档，同时控制三项参数。</p><h3>光圈、快门和感光度</h3><p>小 F 值能让背景更虚。快门从 1/60 调到 1/1000 秒，动作更清楚，进光也更少。提高 ISO 会让照片变亮，同时增加噪点。</p><h3>试试三分法</h3><p>打开九宫格，把主要拍摄对象对准一条竖线，让左侧的海面有空间。点任务卡可查看每一关的提示。</p><p>空格拍摄 · M 地图 · G 网格 · R 重置机位 · H 帮助 · Esc 关闭</p><div class="row"><button class="primary" id="go">开始取景</button></div>');$('go').onclick=closeAll

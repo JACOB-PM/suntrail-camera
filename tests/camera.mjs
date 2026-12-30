@@ -1,7 +1,7 @@
 // Run with node tests/camera.mjs from the checkout.
 import assert from 'node:assert/strict'
-import {projection,panDelta,angleOfView,lenses,previewSize,homeAngles,zoomOnPoint} from '../camera.js?v=11'
-import {lensScale,radius} from '../optics.js?v=11'
+import {projection,panDelta,angleOfView,lenses,previewSize,homeAngles,zoomOnPoint} from '../camera.js?v=12'
+import {lensScale,radius} from '../optics.js?v=12'
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,[a,b].join(' != '))
 assert.equal(lenses[0],13)
 assert.equal(lenses.at(-1),200)

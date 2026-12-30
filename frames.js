@@ -1,5 +1,5 @@
-import {quad,tint} from './engine.js?v=11'
-import {inscription} from './storefronts.js?v=11'
+import {quad,tint} from './engine.js?v=12'
+import {inscription} from './storefronts.js?v=12'
 // Local u follows the road / rail. Positive v is on the right of forward travel.
 export function frame(x,y,z,a,grade=0){
  const c=Math.cos(a),s=Math.sin(a)

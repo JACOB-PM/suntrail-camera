@@ -1,5 +1,5 @@
-import {project,view,pick} from './engine.js?v=11'
-import {radius,lensScale} from './optics.js?v=11'
+import {project,view,pick} from './engine.js?v=12'
+import {radius,lensScale} from './optics.js?v=12'
 
 // A landing approach parallel to the shoreline. Units are game metres.
 export let jet=null

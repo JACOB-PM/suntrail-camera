@@ -1,6 +1,6 @@
 // Drive the shipped event handlers, dialogs, map and CPU renderer without a browser.
 import assert from 'node:assert/strict'
-import {view} from '../engine.js?v=11'
+import {view} from '../engine.js?v=12'
 const noop=()=>{}, canvas = new Proxy({
  getImageData:()=>({data:new Uint8Array(256).fill(192)}),
  createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)}),
@@ -32,7 +32,7 @@ global.document={createElement:()=>elem('can'),addEventListener:noop,getElementB
   })
  }
 }
-await import('../game.js?v=11')
+await import('../game.js?v=12')
 await new Promise(resolve=>setImmediate(resolve))
 const tick=()=>{frame(time+=70);return view().pix.slice()}
 const jump=(area,i)=>{elem('location').click();elem('area'+area).click();elem('l'+i).click();assert.equal(elem('dialog').open,false);return tick()}

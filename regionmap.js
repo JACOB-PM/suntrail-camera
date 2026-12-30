@@ -1,12 +1,12 @@
-import {railData,replaced,modeNames,approach} from './urban.js?v=11'
-import {menu,paintRail} from './raildraw.js?v=11'
+import {railData,replaced,modeNames,approach} from './urban.js?v=12'
+import {menu,paintRail} from './raildraw.js?v=12'
 let railFilter=-1
-import {getStores,storeSpot} from './storefronts.js?v=11'
-import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=11'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=11'
-import {spots} from './spots.js?v=11'
-import {icon} from './icons.js?v=11'
-import {template} from './fieldmap.js?v=11'
+import {getStores,storeSpot} from './storefronts.js?v=12'
+import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=12'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=12'
+import {spots} from './spots.js?v=12'
+import {icon} from './icons.js?v=12'
+import {template} from './fieldmap.js?v=12'
 const {max,min,abs,hypot,PI}=Math
 const $=id=>document.getElementById(id)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))

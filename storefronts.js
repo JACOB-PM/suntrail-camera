@@ -1,13 +1,13 @@
-import {quad,face,tint} from './engine.js?v=11'
-import {label,bar,pole} from './losangeles.js?v=11'
-import {jsonBin,shenzhen} from './earth.js?v=11'
+import {quad,face,tint} from './engine.js?v=12'
+import {label,bar,pole} from './losangeles.js?v=12'
+import {jsonBin,shenzhen} from './earth.js?v=12'
 const {abs,max,min,hypot,atan2,sin,cos,PI}=Math
 const kinds=['咖啡甜品','餐饮','书店影音','服饰','杂货鲜花','生活服务','酒吧影院','商铺','日式餐饮']
 const paint=[0x225f5a,0xa33927,0x254463,0x332d37,0x376039,0x226873,0x722538,0x383e4f,0x212d3d]
 const honey=0xffca70,chalk=0xfff1cc,red=0xeb4b32,black=0x21242c,wood=0x8d5033
 let task,glyphs
 export async function signData(){
- if(shenzhen)glyphs=await jsonBin('signs11')
+ if(shenzhen)glyphs=await jsonBin('signs12')
 }
 export function getStores(){
  if(!task)task=jsonBin('fronts').catch(e=>{task=null;throw e})

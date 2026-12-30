@@ -1,6 +1,6 @@
-import {frame} from './frames.js?v=11'
-import {quad,face,tint} from './engine.js?v=11'
-import {bar,pole,box,palm,bush,label} from './losangeles.js?v=11'
+import {frame} from './frames.js?v=12'
+import {quad,face,tint} from './engine.js?v=12'
+import {bar,pole,box,palm,bush,label} from './losangeles.js?v=12'
 const {PI,sin,cos,abs,min,max,hypot}=Math
 const white=0xebebe5,silver=0xc0cbd0,cyan=0x58849a,dark=0x274156,gold=0xc18659,red=0xc62a22
 const beam=(a,b,r,c=white)=>bar(a,b,r,c,5)

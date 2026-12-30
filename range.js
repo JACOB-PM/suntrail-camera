@@ -1,6 +1,6 @@
-import {deckAt} from './decks.js?v=11'
-import {adoptWorld} from './engine.js?v=11'
-import {shenzhen,MX,MZ,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=11'
+import {deckAt} from './decks.js?v=12'
+import {adoptWorld} from './engine.js?v=12'
+import {shenzhen,MX,MZ,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=12'
 const {min,max,abs,floor,ceil,cos,sin,PI}=Math
 let worker,sequence=0,pending,cache,roofCells,roads=[],lookup
 export let streetNames=[]
@@ -144,7 +144,7 @@ export function usefulRegion(c,active,next,vx,vz){
 }
 export function requestFrame(x,z,viewer=null,vx=0,vz=0){
  if(!worker){
-  worker=new Worker(new URL('./metro-worker.js?v=11'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
+  worker=new Worker(new URL('./metro-worker.js?v=12'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return
    const {resolve,reject,viewer,vx,vz}=pending;pending=null

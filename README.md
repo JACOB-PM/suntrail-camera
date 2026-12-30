@@ -16,6 +16,22 @@
 | [好莱坞唱片店](https://jacob-pm.github.io/suntrail-camera/?spot=32) | [市中心咖啡店](https://jacob-pm.github.io/suntrail-camera/?spot=33) |
 | ![唱片店](places/earth32.jpg) | ![咖啡店](places/earth33.jpg) |
 
+## 双城建筑摄影
+
+洛杉矶有 55 个预设机位，深圳有 46 个。点顶部地点，输入地标的中文或英文名。在机位列表中选择一个地点，复制地址栏链接即可分享该预设的取景位置、方向、光线和焦距。竖屏会自动适当拉宽视角。
+
+| [英格尔伍德 · SoFi 体育场](https://jacob-pm.github.io/suntrail-camera/?spot=34) | [SoFi 湖畔](https://jacob-pm.github.io/suntrail-camera/?spot=35) |
+| --- | --- |
+| ![屋盖](places/earth34.jpg) | ![湖边](places/earth35.jpg) |
+| [迪士尼音乐厅](https://jacob-pm.github.io/suntrail-camera/?spot=36) | [好莱坞中国剧院](https://jacob-pm.github.io/suntrail-camera/?spot=38) |
+| ![音乐厅](places/earth36.jpg) | ![中国剧院](places/earth38.jpg) |
+| [蛇口明华轮](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=30) | [福田两馆](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=36) |
+| ![明华轮](places/sz30.jpg) | ![两馆](places/sz36.jpg) |
+| [深业上城](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=38) | [万象天地](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=41) |
+| ![彩色小镇](places/sz38.jpg) | ![大象](places/sz41.jpg) |
+
+预览图为游戏的离线渲染。支持 WebGL 2 的设备还可看到金属、幕墙和部分水面的反光。地标基于公开实拍、建筑设计资料和开放地图轮廓独立建模，未做全城摄影测量。普通街区仍以程序生成，建筑外观、尺度和细节可能与现实有差异。
+
 ## 深圳街景与轨道交通
 
 [华强北 · 振兴路口](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=25) · [腾讯滨海大厦](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=26) · [深圳北站广场](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=27) · [东门老街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=28) · [机场 T3](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=29)
@@ -41,7 +57,7 @@
 
 仓库根目录就是完整的静态网站，地图按需分块加载。下载或克隆整个项目后，在项目根目录运行 `python3 -m http.server 8000`，用现代浏览器打开 `http://localhost:8000/`。直接双击 HTML 可能无法加载模块和地图工作线程。
 
-回归测试使用 Node.js 24，执行 `node --test tests/*.mjs`。其中 `bridges.mjs` 检查桥面和桥下通行，`fast.mjs` 检查高速移动时的地图更新。`shenzhen.mjs` 会校验深圳的 345 个地图分块、30 个机位和客机档的延迟加载。`exteriors.mjs` 检查轨道分类、地下站消隐和四类实景机位。
+回归测试使用 Node.js 24，执行 `node --test tests/*.mjs`。其中 `bridges.mjs` 检查桥面和桥下通行，`fast.mjs` 检查高速移动时的地图更新。`shenzhen.mjs` 会校验深圳的 345 个地图分块、46 个机位和客机档的延迟加载。`exteriors.mjs` 检查轨道分类、地下站消隐和四类实景机位。
 
 ## 数据与范围
 

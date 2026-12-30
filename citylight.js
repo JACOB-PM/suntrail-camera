@@ -1,4 +1,4 @@
-import {shade} from './sunlight.js?v=11'
+import {shade} from './sunlight.js?v=12'
 // Shared material IDs for CPU rasterisation and the WebGL surface program:
 // 1 asphalt/sand, 4 luminous glass, 5 curtain wall, 6 masonry, 7 mirrored glass.
 const {min,max,abs,floor,sqrt}=Math, sat=x=>max(0,min(1,x))
@@ -32,7 +32,11 @@ export function cityColor({W,H,F,ox,oy,pix,depth,sw,cw,sp,cp},cam,noise,mirror){
    }else{
     const D=1/depth[i],px=cam.x+D*dx,py=sy+D*dy,pz=cam.z+D*dz
     let water=abs(py)<.009,blend=0,red=r,green=g,blue=b
-    if(kind>=30&&m===9){
+    if(kind===50||kind===51){
+     const sx=(px+.42*pz)*.52,sy=(py+.13*pz)*.78
+     const k=.965+.07*noise[(floor(sx)&511)+((floor(sy)&511)<<9)]-(sx-floor(sx)<.03||sy-floor(sy)<.023?.19*sat((115-D)/88):0)
+     r*=k;g*=k;b*=k
+    }else if(kind>=30&&m===9){
      const j=pz*2.7,a=px*1.55+.5*(floor(j)&1)
      let k=.94+.1*noise[(floor(a)&511)+((floor(j)&511)<<9)]
      if(min(a-floor(a),j-floor(j))<.028)k-=.24*sat((56-D)/46)

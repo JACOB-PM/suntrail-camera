@@ -15,6 +15,7 @@ uniform float focal;
 uniform vec3 eye;
 uniform vec4 rotation;
 uniform sampler2D noiseMap;
+uniform sampler2D skyMap;
 uniform int lightMode;
 uniform float gain;
 uniform float grain;
@@ -27,6 +28,7 @@ vec3 ray(){
 }
 uniform int city;
 uniform bool mirrored;
+uniform float planeY;
 uniform sampler2D shadeMap;
 uniform vec2 lightOrigin;
 uniform bool regional;
@@ -40,6 +42,14 @@ float shadowAt(vec3 p){
  return mix(mix(occlusion.x,occlusion.y,f.x),mix(occlusion.z,occlusion.w,f.x),f.y);
 }
 vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
+ // Camera-relative position keeps triangle normals stable at the far map edges.
+ vec3 dp=pos-eye;
+ vec3 n0=cross(dFdx(dp),dFdy(dp));
+ vec3 normal=n0*inversesqrt(max(dot(n0,n0),1.e-18));
+ vec3 incident=normalize(dir);
+ vec3 reflected=reflect(incident,normal);
+ bool alloy=abs(kind-50.)<.25;
+ bool skin=abs(kind-51.)<.25;
  bool modern=kind>=30.;
  float horizontal=modern?(kind>=40.?pos.x:pos.z):kind>=20.?pos.x:kind>=10.?pos.z:pos.x+pos.z;
  kind=mod(kind,10.);
@@ -60,7 +70,28 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
   }
  }else{
   vec3 base=rgb;
-  if(modern && kind>8.5){
+  bool glazing=modern&&(abs(kind-5.)<.5||abs(kind-7.)<.5);
+  vec3 env=vec3(0.);
+  float fresnel=pow(clamp(1.-abs(dot(incident,normal)),0.,1.),4.);
+  if(glazing||skin||alloy){
+   vec2 skyUV=vec2(.5+atan(reflected.x,reflected.z+.000001)/6.283185307,1.-asin(clamp(reflected.y,0.,1.))*.63661977);
+   env=textureLod(skyMap,skyUV,0.).rgb*255.;
+   float skyline=.035+.21*noiseAt(vec2(floor(85.*skyUV.x),11.));
+   env=mix(vec3(45.,64.,76.)+32.*noiseAt(floor(skyUV*vec2(220.,10.))),env,smoothstep(skyline-.07,skyline+.04,reflected.y));
+   vec3 sun=normalize(lightMode==1?vec3(-1.17,.75,1.64):vec3(-.55,1.,.31));
+   float gleam=pow(max(dot(reflected,sun),0.),alloy?18.:91.);
+   env+=vec3(184.,151.,101.)*gleam;
+   if(lightMode==1)env=mix(env,vec3(255.,149.,86.),.38*max(0.,1.-abs(reflected.y)*1.28));
+  }
+  if(alloy||skin){
+   vec2 panel=vec2((pos.x+pos.z*.42)*.52,(pos.y+pos.z*.13)*.78);
+   if(abs(normal.y)>.84)panel=pos.xz*vec2(.31,.66);
+   vec2 distToEdge=abs(fract(panel+.5)-.5);
+   float seam=1.-smoothstep(.006,.03,min(distToEdge.x,distToEdge.y));
+   float variance=noiseAt(floor(panel))-.5;
+   rgb=mix(rgb*(.93+.083*variance),env,(alloy?.28:.49)+.29*fresnel);
+   rgb*=1.-.21*seam*(1.-smoothstep(35.,165.,length(dp)));
+  }else if(modern && kind>8.5){
    vec2 cell=pos.xz*vec2(1.55,2.7);
    cell.x+=mod(floor(cell.y),2.)*.5;
    vec2 edge=fract(cell);
@@ -84,7 +115,7 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
     }
    }else{
     float skyline=sin(horizontal*.066+pos.y*.011)*.045+noiseAt(vec2(floor(horizontal*.053),0.))*.23;
-    vec3 reflection=mix(vec3(14,39,53),vec3(151,201,229),refl);
+    vec3 reflection=mix(mix(vec3(14,39,53),vec3(151,201,229),refl),env,.38+.34*fresnel);
     if(lightMode==1)reflection+=vec3(104,50,12)*pow(max(0.,1.-abs(dir.z-.21)*1.24),3.);
     if(refl<skyline+.16)reflection*=.64;
     rgb=rgb*(.44+.19*n)+reflection*.55;
@@ -118,6 +149,11 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
    rgb*=.82+.09*noiseAt(pos.xz*.9)+.11*noiseAt(pos.xz*6.)+.15*noiseAt(pos.xz*42.);
   }
   if(!lit){
+   if(regional&&!water&&kind<7.5){
+    vec3 sun=normalize(lightMode==1?vec3(-1.17,.75,1.64):vec3(-.55,1.,.31));
+    float direct=max(0.,dot(normal,sun));
+    rgb*=.86+.23*direct+.04*max(0.,normal.y);
+   }
    float shadow=shadowAt(pos)*(lightMode==2?.28:lightMode==1?.94:.85);
    rgb*=vec3(1.035,1.02,.99)-shadow*vec3(.4,.34,.21);
   }
@@ -176,7 +212,6 @@ vec3 grade(vec3 rgb,vec3 dir,bool sky,bool water){
 }
 `
 export const landscape=head+common+`
-uniform sampler2D skyMap;
 void main(){
  vec3 dir=ray();
  if(mirrored)dir.y=abs(dir.y);
@@ -207,13 +242,14 @@ uniform float focal;
 uniform vec3 eye;
 uniform vec4 rotation;
 uniform bool mirrored;
+uniform float planeY;
 layout(location=0) in vec3 pos;
 layout(location=1) in vec4 color;
 out vec3 world;
 flat out vec4 material;
 void main(){
  vec3 pt=pos-eye;
- if(mirrored)pt.y=4.116-pos.y-eye.y;
+ if(mirrored)pt.y=2.*planeY-pos.y-eye.y;
  float az=pt.x*rotation.x+pt.z*rotation.y;
  float z=az*rotation.w+pt.y*rotation.z;
  vec2 xy=vec2(pt.x*rotation.y-pt.z*rotation.x,pt.y*rotation.w-az*rotation.z);
@@ -229,8 +265,8 @@ flat in vec4 material;
 void main(){
  vec3 rgb=material.rgb;
  if(city>0){
-  if(mirrored&&world.y<2.10)discard;
-  vec3 col=urban(rgb,ray(),false,false,material.a,world);
+  if(mirrored&&world.y<planeY+.035)discard;
+  vec3 col=urban(rgb,ray(),false,abs(material.a-8.)<.5,material.a,world);
   if(waterMix>.5&&abs(material.a-8.)<.5){
    vec2 uv=gl_FragCoord.xy/size;
    float k=noiseAt(world.xz*vec2(2.5,22.67))-.5;

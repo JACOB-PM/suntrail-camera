@@ -1,14 +1,15 @@
-import {shoppingStreet,streetWall} from './exteriors.js?v=11'
-import {cityData,replaced,facadeInfo} from './urban.js?v=11'
-import {railProfiles,transit} from './transit.js?v=11'
+import {photoSites,replacement} from './landmarks.js?v=12'
+import {shoppingStreet,streetWall} from './exteriors.js?v=12'
+import {cityData,replaced,facadeInfo} from './urban.js?v=12'
+import {railProfiles,transit} from './transit.js?v=12'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=11'
-import {applyGrade,spanDetails} from './decks.js?v=11'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=11'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=12'
+import {applyGrade,spanDetails} from './decks.js?v=12'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=12'
 let grades,fronts,joins,crossing
-import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=11'
-import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=11'
-import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=11'
+import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=12'
+import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=12'
+import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=12'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
@@ -25,6 +26,10 @@ async function prepare(){
  let y=new Int16Array(d),W=MX/16+1
  for(let i=0;i<y.length;i++)if(i%W)y[i]+=y[i-1]
  if(!shenzhen){
+ // Keep the lake basin planar. Roads and paths follow the same DEM.
+ for(let z=-8896;z<=-8704;z+=32)for(let x=3680;x<=3968;x+=32){
+  if(hypot((x-3821)/134,(z+8812)/118)<1.17)y[(z+MZ)/32*W+(x+MX)/32]=144
+ }
  // Reduce interpolation across steep banks and across the ballpark bowl.
  for(let z=4416;z<5088;z+=32)for(let x=10880;x<11232;x+=32){
   if(x<10933||x>11180||z<4460||z>5056)continue
@@ -35,6 +40,10 @@ async function prepare(){
   let d=hypot(x-12924,z-4848)
   if(d<137)y[(z+MZ)/32*2049+(x+MX)/32]=round(4*(156+max(0,d-91)*.32))
  }
+ }
+ if(shenzhen){
+  for(let z=-14848;z<=-14688;z+=32)for(let x=-28192;x<=-28032;x+=32)
+   if(hypot((x+28101)/91,(z+14775)/99)<1.06)y[(z+MZ)/32*W+(x+MX)/32]=16
  }
  ground={x:-MX,z:-MZ,w:W,h:MZ/16+1,y}
  if(shenzhen){city=detail;railProfiles(city,H)}
@@ -105,13 +114,15 @@ function fill(p,col,k=0){
 }
 const observatory=projectLL(34.11842,-118.3004)
 function building(row,D,remote=false){
+ const edit=replacement(row.x,row.z)
+ if(edit<0)return
  const {x,z,p,m,b,l,r,d,t}=row
  if(p.length<6||(shenzhen?replaced(p)||signatureSite(x,z):hypot(x-observatory.x,z-observatory.z)<43))return
  const w=r-l,u=t-d,small=w*u<74||shenzhen&&min(w,u)<5.7
  seedAt((x*8|0)*13397+(z*8|0))
  const floors=shenzhen&&!small&&![3,6,8,9].includes(b)?(b===5?16:b===7?11:b===4?5:w*u<180?3:5)+floor(rand()*(b===7||b===5?12:4)):b===6?1:b===7?3+floor(rand()*3):b===5?5+floor(rand()*6):b===8?3:b===2?2:b===4?2:b===3?3:small?1:rand()<.62?1:2
  const info=shenzhen&&facadeInfo(p),cat=info?.cat||({1:3,2:1,3:4,4:5,5:2,7:3})[b]||0
- const h=max(2.4,m*.1||floors*3.28+.75)
+ const h=max(2.4,edit||m*.1||floors*3.28+.75)
  if(shenzhen&&remote&&D>3550&&p.length>10){
   const a=H(x,z)
   box(x,a-1,z,w*.85,h+1,u*.85,choose(glass),25)
@@ -262,6 +273,7 @@ function road(row,D){
   for(let s of [-1,1])for(let i=7+rand()*6;i<L-3;i+=12+rand()*10){
    const [u,y,v]=point(i,(half+1.43)*s)
    // Keep the curb in front of a featured composition clear of random trees.
+   if(!shenzhen&&hypot((u-3821)/134,(v+8812)/126)<1.12)continue
    if(!shenzhen&&(hypot(u-12914.5,v-2216)<10||hypot(u-5059,v-7927)<8||hypot(u-12200,v-2316)<8))continue
    if(k!==0&&rand()<.84){
     if(rand()<.18){
@@ -293,6 +305,7 @@ function road(row,D){
 }
 function field(row,D){
  const {k,p,x,z,l,d,t,r}=row
+ if(!shenzhen&&k===19&&hypot((x-3821)/138,(z+8812)/121)<1.08)return
  if(k===20&&D>460||p.length>600||r-l>650||t-d>650)return
  if(!shenzhen&&!row.lake&&k===19&&l<11010&&r>11020&&d<4800&&t>4800)return
  if(k===17||k===21||row.lake)local.push(row)
@@ -468,6 +481,7 @@ export async function build(x,z){
  }
  if(shenzhen){shoppingStreet(H,dist);transit(city,H,dist,local,X,Z,stats);shenzhenLandmarks(H,dist,local);waterfront(H,dist,local)}
  else landmarks()
+ photoSites(H,dist,local)
  const tris=finish(),mesh=[]
  visitScene(b=>mesh.push(b))
  const w=45,dem={x:X-704,z:Z-704,w,h:w,y:new Int16Array(w*w)}

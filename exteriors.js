@@ -1,6 +1,6 @@
-import {quad,tint} from './engine.js?v=11'
-import {frame} from './frames.js?v=11'
-import {label,bar,box,pole,bush,oval} from './losangeles.js?v=11'
+import {quad,tint} from './engine.js?v=12'
+import {frame} from './frames.js?v=12'
+import {label,bar,box,pole,bush,oval} from './losangeles.js?v=12'
 const {abs,min,max,atan2,hypot,PI,sin,cos}=Math
 const pearl=0xe6e4da,bronze=0xb17950,ink=0x253345,slate=0x536775,glow=0xffda86
 // Office, mall, apartment, industrial and institutional fronts differ both in

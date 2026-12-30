@@ -1,9 +1,9 @@
-import {cityNames,locations,vantage} from './route.js?v=11'
-import {airViews} from './aerial.js?v=11'
-import {additions} from './stops.js?v=11'
-import {avenues,streets,lake,canal,loopRoad,ridgeRoad,freeway,districtAt} from './layout.js?v=11'
-import {blocks} from './plots.js?v=11'
-import {icon} from './icons.js?v=11'
+import {cityNames,locations,vantage} from './route.js?v=12'
+import {airViews} from './aerial.js?v=12'
+import {additions} from './stops.js?v=12'
+import {avenues,streets,lake,canal,loopRoad,ridgeRoad,freeway,districtAt} from './layout.js?v=12'
+import {blocks} from './plots.js?v=12'
+import {icon} from './icons.js?v=12'
 export const namesEN=['Sunset Blvd','Hollywood Sign','Griffith Observatory','Skyline','Downtown','6th Street','Santa Monica Pier','Venice Beach','Beverly Hills','Classic Car','Chinatown','LAX',...additions.map(d=>d.en)]
 const pois=locations.map(([x,z,,,mm,light],i)=>({i,x,z,mm,light,name:cityNames[i],en:namesEN[i]}))
 for(const [j,v] of airViews(true).entries())pois.push({...v,i:locations.length+j,air:j,en:'Drone '+namesEN[v.station]})
@@ -199,7 +199,7 @@ export function mountMap(c,place,completed,go){
   const custom=p.i==null
   const descriptor=custom?'自由选点 · '+(c.city?round(hypot(p.x-c.x,p.z-c.z))+' m':'洛杉矶'):['晴天','日落','蓝调'][p.light]+' · '+(p.height?p.height+' m 高空':vantage(p.i,innerWidth,innerHeight).focal+' mm')
   card.className='poiCard'
-  card.innerHTML=(custom?'':'<img src="./places/la'+p.i+'.jpg?v=11" alt="">')+
+  card.innerHTML=(custom?'':'<img src="./places/la'+p.i+'.jpg?v=12" alt="">')+
    '<div><strong>'+p.name+'</strong><small>'+descriptor+'</small></div>'+
    (custom?'<button id="groundGo">地面</button><button id="mapGo">航拍</button>':'<button id="mapGo">去拍摄</button>')+
    '<button id="clearPin" aria-label="取消选点">'+icon('close')+'</button>'
@@ -252,9 +252,9 @@ export function mountMap(c,place,completed,go){
  el('fitMap').onclick=overview
  el('recenter').hidden=!c.city
  el('recenter').onclick=()=>{overview();x=c.x;z=c.z;zoom=max(zoom,3.7);draw()}
- el('layer').onclick=()=>{satellite=!satellite;if(satellite&&!img.src)img.src='./overhead.jpg?v=11';draw()}
+ el('layer').onclick=()=>{satellite=!satellite;if(satellite&&!img.src)img.src='./overhead.jpg?v=12';draw()}
  img.onload=draw
- if(satellite)img.src='./overhead.jpg?v=11'
+ if(satellite)img.src='./overhead.jpg?v=12'
  search.onfocus=search.oninput=()=>{
   const q=search.value.trim().toLowerCase()
   const list=pois.filter(p=>(p.name+' '+p.en).toLowerCase().includes(q))

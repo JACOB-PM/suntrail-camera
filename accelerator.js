@@ -1,8 +1,8 @@
-import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=11'
+import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=12'
 // GPU path for continuous full-resolution rotation. The software renderer is
 // kept available for browsers without WebGL2 or after a graphics context loss.
-import * as shaders from './shaders.js?v=11'
-import {lensScale} from './optics.js?v=11'
+import * as shaders from './shaders.js?v=12'
+import {lensScale} from './optics.js?v=12'
 export function makeRenderer(canvas,world,sky,sw,sh,noise){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true})
  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(sw,sh))return null
@@ -20,7 +20,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
   gl.linkProgram(p)
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
   const loc={}
-  for(const name of ['eye','size','rotation','focal','noiseMap','shadeMap','lightOrigin','regional','mirrored','reflectionMap','waterMix','skyMap','lightMode','city','gain','grain','source','depths','lens','axis','samplesAt[0]'])loc[name]=gl.getUniformLocation(p,name)
+  for(const name of ['eye','size','rotation','focal','noiseMap','shadeMap','lightOrigin','regional','mirrored','planeY','reflectionMap','waterMix','skyMap','lightMode','city','gain','grain','source','depths','lens','axis','samplesAt[0]'])loc[name]=gl.getUniformLocation(p,name)
   return {p,...loc}
  }
  const bg=program(shaders.fullScreen,shaders.landscape)
@@ -119,7 +119,11 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
    w=canvas.width=W;h=canvas.height=H
    scene=target(w,h,true);scratch=target(w,h)
   }
-  const useReflect=c.city&&!c.metro&&(Math.hypot(c.x-65,c.z+46)<42||Math.hypot(c.x+25,c.z-81)<39||(c.x>46&&Math.abs(c.z-81)<23))
+  // Mirror only the local planar water bodies. Keep this second pass out
+  // of street views and flight over the rest of either city.
+  const planeY=c.metro?(Math.hypot(c.x-3821,c.z+8812)<357?36.45:
+   Math.hypot(c.x+28101,c.z+14775)<202?4.35:Math.hypot(c.x-11015,c.z-4760)<255?115.68:0):2.058
+  const useReflect=c.city&&(c.metro?planeY>0&&c.y>planeY&&c.y-planeY<185:(Math.hypot(c.x-65,c.z+46)<42||Math.hypot(c.x+25,c.z-81)<39||(c.x>46&&Math.abs(c.z-81)<23)))
   const factor=.42
   if(useReflect&&!reflected)reflected=target(Math.ceil(w*factor),Math.ceil(h*factor),true)
   const fx=w/(2*F),fy=h/(2*F),rx=Math.hypot(1,fx),ry=Math.hypot(1,fy)
@@ -133,6 +137,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
    gl.useProgram(p.p)
    gl.uniform2f(p.size,tw,th);gl.uniform1f(p.focal,F*tw/w)
    gl.uniform1i(p.mirrored,pass);gl.uniform1i(p.regional,c.metro?1:0);gl.uniform2f(p.lightOrigin,shiftX,shiftZ)
+   gl.uniform1f(p.planeY,planeY)
    gl.uniform1f(p.waterMix,useReflect&&!pass?1:0)
    bind(p.reflectionMap,4,useReflect&&!pass?reflected.tex:noiseTex)
    gl.uniform3f(p.eye,c.x,c.y,c.z);gl.uniform4f(p.rotation,sw,cw,sp,cp)
@@ -145,12 +150,13 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,resolution,resolution,0,gl.RED,gl.FLOAT,heights)
     shadowRevision=revision
    }
-   if(p===bg){bind(p.skyMap,1,skyTex);quad(dest.fb)}
+   bind(p.skyMap,1,skyTex)
+   if(p===bg)quad(dest.fb)
    else{
     gl.bindVertexArray(vao)
     let start=0,n=0
     for(let t of tiles){
-     const x=t.x-c.x,y=(pass?4.116-t.y:t.y)-c.y,z=t.z-c.z,r=t.r
+     const x=t.x-c.x,y=(pass?2*planeY-t.y:t.y)-c.y,z=t.z-c.z,r=t.r
      const a=x*sw+z*cw,d=a*cp+y*sp
      if(d< -r||Math.abs(x*cw-z*sw)>d*fx+rx*r||Math.abs(y*cp-a*sp)>d*fy+ry*r)continue
      if(n&&start+n!==t.start){gl.drawArrays(gl.TRIANGLES,start,n);n=0}
