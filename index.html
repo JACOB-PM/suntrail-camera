@@ -6,13 +6,14 @@
 <meta name="theme-color" content="#142430">
 <title>寻光 · 3D 摄影模拟器</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <main id="game" tabindex="-1">
  <div id="field"><canvas id="scene"></canvas><canvas id="birds"></canvas></div>
  <div class="gradient"></div>
  <div id="grid" hidden><i></i><i></i><i></i><i></i></div>
+ <div id="aimDot" aria-hidden="true"></div>
  <div id="reticle"><i></i><i></i><i></i><i></i><b></b><span id="focusText"></span></div>
  <header>
   <div class="brand"><img src="logo.svg" alt=""><strong>寻光</strong><em></em><span>摄影模拟器</span><button id="mapOpen" class="glass" title="城市地图" aria-label="城市地图"><i data-i="map"></i><b>地图</b></button></div>
@@ -48,6 +49,7 @@
     <button id="speedSelect" aria-label="选择移动速度" aria-haspopup="dialog" title="选择移动速度"><i data-i="down"></i></button>
    </div>
    <button id="drone" class="glass" title="起飞或降落" aria-pressed="false"><i data-i="drone"></i><span id="flightLabel">无人机</span></button>
+   <button id="mouseLook" class="glass" aria-pressed="false" hidden><i data-i="mouse"></i><span id="lookLabel">自由视角</span></button>
   </div>
   <div id="joystick" role="group" aria-label="移动摇杆" title="按住拖动，前后左右移动">
   <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 15l6-5 6 5 M44 85l6 5 6-5 M15 44l-5 6 5 6 M85 44l5 6-5 6"/></svg>
@@ -89,5 +91,5 @@
  <div id="start"><img src="logo.svg" alt="">正在准备相机…</div>
 </main>
 <dialog id="dialog"></dialog>
-<script type="module" src="game.js?v=15"></script>
+<script type="module" src="game.js?v=16"></script>
 </body></html>

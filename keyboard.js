@@ -2,7 +2,7 @@
 // original left/right or top-row aliases, including when rebound.
 const storageKey='suntrail.keyboard.v1'
 const names={Space:'空格',Shift:'Shift',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',
- Equal:'+',Minus:'−',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backquote:'`',
+ Equal:'+',Minus:'−',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backquote:'~',
  BracketLeft:'[',BracketRight:']',Backslash:'\\',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDn'}
 const supported=code=>typeof code==='string'&&(/^(Key[A-Z]|Digit[0-9])$/.test(code)||Object.hasOwn(names,code))
 export const keyLabel=code=>names[code]||code?.replace(/^(Key|Digit)/,'')||''
@@ -16,6 +16,7 @@ export function keyCode(e){
  if(supported(code))return code
  if(/^[a-z]$/i.test(e.key))return 'Key'+e.key.toUpperCase()
  if(/^[0-9]$/.test(e.key))return 'Digit'+e.key
+ if(['`','~','～'].includes(e.key))return 'Backquote'
  if(e.key===' ')return 'Space'
  if(e.key==='=')return 'Equal'
  if(supported(e.key))return e.key
@@ -27,7 +28,7 @@ export function createKeyboard(gears){
   '移动与飞行':[
    ['forward','前进','KeyW'],['back','后退','KeyS'],['left','向左移动','KeyA'],['right','向右移动','KeyD'],
    ['drone','起飞 / 降落','KeyF'],['nadir','俯拍 / 复位','KeyT'],['rise','上升','KeyE'],['lowerDrone','下降','KeyQ'],
-   ['fine','按住微调 / 慢行','Shift']
+   ['fine','按住微调 / 慢行','Shift'],['mouseLook','自由视角 / 显示光标','Backquote']
   ],
   '取景与拍摄':[
    ['lookUp','向上看','ArrowUp'],['lookDown','向下看','ArrowDown'],['lookLeft','向左看','ArrowLeft'],['lookRight','向右看','ArrowRight'],
@@ -53,8 +54,10 @@ export function createKeyboard(gears){
   if(typeof saved?.hints==='boolean')hints=saved.hints
   if(saved?.bindings){
    const next={...defaults},used=new Set()
+   // An existing custom binding on the new default key takes precedence.
+   if(!Object.hasOwn(saved.bindings,'mouseLook')&&Object.values(saved.bindings).includes('Backquote'))next.mouseLook=''
    for(const id of Object.keys(next)){
-    const val=saved.bindings[id]??defaults[id]
+    const val=saved.bindings[id]??next[id]
     if(val!==''&&(!supported(val)||used.has(val)))throw Error('Invalid shortcut')
     used.add(val);next[id]=val
    }

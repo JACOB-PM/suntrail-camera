@@ -1,4 +1,5 @@
-import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=15'
+import {createMouseLook,mouseDelta} from './mouselook.js?v=16'
+import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=16'
 import {spots} from './spots.js?v=14'
 import {coordText,cityName,region,shenzhen} from './earth.js?v=14'
 import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=15'
@@ -42,7 +43,11 @@ let stations=cityNames,lessons=cityLessons,cityDone=[],coastDone=[],firstCity=tr
 const kb=createKeyboard(gears)
 const desktop=matchMedia('(any-pointer: fine) and (min-width: 700px)')
 const editor=keyEditor(kb,$,all,modal,updateKeys,settings)
-let clearKeyboard=()=>keys.clear()
+let clearKeyboard=()=>keys.clear(),mouseLook
+function mousePrompt(){
+ const key=kb.label('mouseLook')
+ return key?key+(kb.bindings.mouseLook==='Backquote'?'（Esc 下方）':''):''
+}
 const hintOn=()=>desktop.matches&&kb.hints
 function updateGearHint(){
  const label=kb.standardGears()?'1–7':kb.label('gear'+gear)
@@ -52,6 +57,8 @@ function updateGearHint(){
 function updateKeys(){
  const on=hintOn()
  $('game').classList.toggle('keyMode',on)
+ $('mouseLook').hidden=!desktop.matches
+ if(!desktop.matches)mouseLook?.release()
  $('keyHints').hidden=!desktop.matches
  $('keyHints').setAttribute('aria-pressed',kb.hints)
  for(const [id,name] of kb.items){
@@ -67,7 +74,7 @@ function updateKeys(){
   el.dataset.hint=on?label:''
   el.title=(id==='keyHints'?(on?'隐藏按键提示':'显示按键提示'):name)+(on&&label?' ('+label+')':'')
   const code=kb.bindings[id]
-  if(code)el.setAttribute('aria-keyshortcuts',code==='Equal'?'=':code==='Minus'?'-':code.replace(/^(Key|Digit)/,''))
+  if(code)el.setAttribute('aria-keyshortcuts',code==='Backquote'?'`':code==='Equal'?'=':code==='Minus'?'-':code.replace(/^(Key|Digit)/,''))
   else el.removeAttribute?.('aria-keyshortcuts')
  }
  updateGearHint()
@@ -81,7 +88,8 @@ function toggleHints(){
 function keyboardGuide(){
  if(!desktop.matches)return ''
  const group=ids=>ids.map(id=>kb.label(id)?'<span><kbd>'+kb.label(id)+'</kbd> '+kb.labels[id]+'</span>':'').join('')
- return '<h3>当前键位</h3><div class="keyGuide">'+group(kb.items.map(([id])=>id))+'<span><kbd>Esc</kbd> 关闭</span></div><p>点右上角键盘图标可开关提示。在「游戏设置」里可修改键位。</p>'
+ const how=mousePrompt()?'按 '+mousePrompt()+' 或点':'点'
+ return '<h3>鼠标自由视角</h3><p>'+how+'「自由视角」，移动鼠标就能转向。单击左键对焦画面中心，滚轮变焦。'+(mousePrompt()?'再按一次切换键，或按 Esc':'按 Esc')+' 显示光标，之后仍可按住左键拖动取景。打开菜单时会自动显示光标。</p><h3>当前键位</h3><div class="keyGuide">'+group(kb.items.map(([id])=>id))+'<span><kbd>Esc</kbd> 关闭</span></div><p>点右上角键盘图标可开关提示。在「游戏设置」里可修改键位。</p>'
 }
 const pad=n=>String(n).padStart(2,'0')
 function enter(city){
@@ -246,6 +254,7 @@ function closeParam(){
 }
 let unmap
 function closeAll(){
+ mouseLook?.release()
  editor.cancel()
  unmap?.();unmap=null
  stopMoving();closeParam()
@@ -254,6 +263,7 @@ function closeAll(){
 }
 dialog.addEventListener('cancel',e=>{e.preventDefault();closeAll()})
 function modal(title,html,wide=false){
+ mouseLook?.release()
  editor.cancel()
  unmap?.();unmap=null
  closeParam();stopMoving()
@@ -283,6 +293,7 @@ function setKey(k,v){
  }
 }
 function control(k){
+ mouseLook?.release()
  if(active===k)return closeParam()
  closeParam();active=k;param.hidden=false
  let button=k==='focal'?$('focal'):document.querySelector('[data-key='+k+']')
@@ -619,6 +630,7 @@ function clickSound(){
 }
 function shoot(){
  if(!ready||shooting||dialog.open)return
+ mouseLook?.release()
  closeParam();shooting=true;stopMoving();clickSound()
  $('flash').animate([{opacity:0},{opacity:.9,offset:.17},{opacity:0}],{duration:320})
  requestAnimationFrame(()=>{
@@ -706,10 +718,13 @@ function stopMoving(){
  // A modal (notably the scene picker) can swallow the previous pointerup.
  // Clear ownership as well as the visual position, then release any captures.
  clearKeyboard();fineUI();clearStick();clearLift()
+ clearFieldGesture()
+ blockAt=0;inputTime=performance.now()
+}
+function clearFieldGesture(){
  const ids=[...touches.keys()]
  touches.clear();startDrag=null;pinch=null
  for(const id of ids)releaseCapture('field',id)
- blockAt=0;inputTime=performance.now()
 }
 function liftUI(){
  $('rise').classList.toggle('pressed',lift>0||keys.has('rise'))
@@ -833,7 +848,33 @@ function connect(){
   btn.onpointerup=btn.onlostpointercapture=btn.onpointercancel=releaseLift
   btn.onclick=e=>{if(!e.detail&&c.flying&&liftPointer==null){lift=dir;walk(.1);clearLift()}}
  }
+ function turnView(yaw,pitch){
+  c.yaw+=yaw;c.pitch=clamp(c.pitch+pitch,minPitch(c),1.14)
+  movement=performance.now();moved=true;dirty=true
+ }
+ mouseLook=createMouseLook(field,{
+  available:()=>desktop.matches&&ready&&!shooting&&!dialog.open&&!document.hidden,
+  prepare(){
+   closeParam();clearFieldGesture()
+   $('game').focus({preventScroll:true})
+  },
+  changed(on){
+   $('mouseLook').setAttribute('aria-pressed',on)
+   $('lookLabel').textContent=on?'显示光标':'自由视角'
+   $('game').classList.toggle('freeLook',on)
+   clearFieldGesture()
+   if(on){
+    const releaseKey=hintOn()&&kb.label('mouseLook')?kb.label('mouseLook'):'Esc'
+    notice('移动鼠标转向 · 左键中心对焦 · '+releaseKey+' 显示光标')
+   }else{clearTimeout(noticeTimer);$('notice').hidden=true}
+  },
+  failed(){notice('未能锁定鼠标，请点击「自由视角」重试，或按住左键拖动取景')},
+  turn(dx,dy){turnView(...mouseDelta(c,innerWidth,innerHeight,dx,dy,fine||keys.has('fine'),rate))},
+  focus(){focusOn(.5,.5)}
+ })
+ $('mouseLook').onclick=mouseLook.toggle
  field.onpointerdown=e=>{
+  if(mouseLook.locked())return
   if(!ready||shooting||dialog.open||e.button!==0)return
   capturePointer(field,e.pointerId)
   touches.set(e.pointerId,[e.clientX,e.clientY])
@@ -855,8 +896,7 @@ function connect(){
   if(!g.drag&&hypot(x,y)<g.threshold)return
   const [yaw,pitch]=panDelta(c,innerWidth,innerHeight,g.sx,g.sy,x-g.sx,y-g.sy,fine||keys.has('fine'),rate)
   g.sx=x;g.sy=y
-  c.yaw+=yaw;c.pitch=clamp(c.pitch+pitch,minPitch(c),1.14)
-  movement=performance.now();g.drag=true;moved=true;dirty=true
+  turnView(yaw,pitch);g.drag=true
  }
  function finishField(e){
   if(!touches.has(e.pointerId))return
@@ -927,9 +967,10 @@ function connect(){
   if([...pressed.values()].includes(k))return
   syncInput();keys.delete(k);fineUI();liftUI()
  })
- window.addEventListener('pagehide',stopMoving)
- window.addEventListener('blur',stopMoving)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMoving()})
+ function suspend(){mouseLook.release();stopMoving()}
+ window.addEventListener('pagehide',suspend)
+ window.addEventListener('blur',suspend)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
  window.addEventListener('resize',resize)
  $('game').addEventListener('pointerdown',e=>{if(active&&!param.contains(e.target)&&!e.target.closest('[data-key],#zoom,#field'))closeParam()})
 }

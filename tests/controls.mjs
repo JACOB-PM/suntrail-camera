@@ -26,7 +26,8 @@ const desktop={matches:false,addEventListener(k,fn){this.change=fn}}
 global.matchMedia=()=>desktop
 const memory=new Map()
 global.localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)}
-global.document={createElement:()=>elem('can'),addEventListener:noop,getElementById:elem,querySelector:elem,
+const docEvents={}
+global.document={createElement:()=>elem('can'),addEventListener:(type,fn)=>docEvents[type]=fn,getElementById:elem,querySelector:elem,
  querySelectorAll:s=>{
   const name=s.match(/^\[data-(\w+)\]$/)?.[1]
   if(!name)return []
@@ -36,7 +37,7 @@ global.document={createElement:()=>elem('can'),addEventListener:noop,getElementB
   })
  }
 }
-await import('../game.js?v=15')
+await import('../game.js?v=16')
 await new Promise(resolve=>setImmediate(resolve))
 const tick=()=>{frame(time+=70);return view().pix.slice()}
 const jump=(area,i)=>{elem('location').click();elem('area'+area).click();elem('l'+i).click();assert.equal(elem('dialog').open,false);return tick()}
@@ -166,3 +167,53 @@ desktop.matches=false;desktop.change()
 assert.equal(elem('keyHints').hidden,true)
 assert.equal(elem('gridToggle').dataset.hint,'')
 console.log('Desktop toggle, edit, conflict, cancel, swap, speed menu, shortcut dispatch, text input and reset passed')
+
+const field=elem('field')
+const lock=target=>{document.pointerLockElement=target;docEvents.pointerlockchange()}
+document.exitPointerLock=()=>lock(null)
+field.requestPointerLock=()=>lock(field)
+const toggleMouse=(repeat=false,target={tagName:'MAIN'})=>hooks.keydown({key:'`',code:'Backquote',target,repeat,preventDefault:noop})
+assert.equal(elem('mouseLook').hidden,true)
+toggleMouse()
+assert.ok(!document.pointerLockElement)
+desktop.matches=true;desktop.change()
+assert.equal(elem('mouseLook').dataset.hint,'~')
+toggleMouse(false,{tagName:'INPUT'})
+assert.ok(!document.pointerLockElement)
+toggleMouse();toggleMouse(true)
+assert.equal(document.pointerLockElement,field)
+assert.equal(elem('lookLabel').textContent,'显示光标')
+tick()
+const az=()=>Math.atan2(view().sw,view().cw),yaw0=az()
+docEvents.mousemove({movementX:7,movementY:0})
+tick()
+assert.ok(az()>yaw0,'mouse should turn right without holding the button')
+const yaw1=az()
+field.onmousedown({button:0,preventDefault:noop})
+assert.ok(elem('focusText').textContent)
+toggleMouse()
+assert.equal(document.pointerLockElement,null)
+docEvents.mousemove({movementX:-11,movementY:0})
+tick()
+assert.ok(Math.abs(az()-yaw1)<1e-7)
+field.onpointerdown(down(16))
+field.onpointermove({...down(16),clientX:80})
+field.onpointerup({...down(16),clientX:80,type:'pointerup'})
+tick()
+assert.ok(az()<yaw1,'drag still works after leaving pointer lock')
+toggleMouse();key('f')
+assert.equal(document.pointerLockElement,field,'switching to flight must keep mouse look')
+elem('settings').click()
+assert.equal(document.pointerLockElement,null)
+toggleMouse();assert.equal(document.pointerLockElement,null)
+elem('editKeys').click();choose('mouseLook');key('x')
+elem('keysDone').click();elem('close').click()
+assert.equal(elem('mouseLook').dataset.hint,'X')
+toggleMouse();assert.equal(document.pointerLockElement,null)
+key('x');assert.equal(document.pointerLockElement,field)
+hooks.blur();assert.equal(document.pointerLockElement,null)
+elem('mouseLook').click();assert.equal(document.pointerLockElement,field)
+desktop.matches=false;desktop.change()
+assert.equal(document.pointerLockElement,null)
+assert.equal(elem('mouseLook').hidden,true)
+console.log('PC free look, remapping, flight, focus, drag, input, dialog, blur and touch mode passed')

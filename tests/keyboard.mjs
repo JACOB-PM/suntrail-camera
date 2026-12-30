@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {keyCode,createKeyboard,keyLabel} from '../keyboard.js?v=15'
+import {keyCode,createKeyboard,keyLabel} from '../keyboard.js?v=16'
 import {gears} from '../navigation.js?v=14'
 import {readFile} from 'node:fs/promises'
 const page=await readFile(new URL('../index.html',import.meta.url),'utf8')
@@ -52,3 +52,17 @@ const offline=createKeyboard(gears)
 assert.equal(offline.assign('drone','KeyX').saved,false)
 assert.equal(offline.owner('KeyX'),'drone')
 console.log(assigned.length,'default bindings, reload, disabled storage, bad data and aliases passed')
+
+assert.equal(kb.defaults.mouseLook,'Backquote')
+for(const key of ['~','`','～'])assert.equal(keyCode({key}),'Backquote')
+assert.equal(keyCode({code:'Backquote',key:'·'}),'Backquote')
+const legacy={...kb.defaults,forward:'KeyI',album:'Backquote'}
+delete legacy.mouseLook
+global.localStorage={getItem:()=>JSON.stringify({bindings:legacy})}
+const upgraded=createKeyboard(gears)
+assert.equal(upgraded.owner('Backquote'),'album')
+assert.equal(upgraded.owner('KeyI'),'forward')
+assert.equal(upgraded.label('mouseLook'),'')
+legacy.album=''
+assert.equal(createKeyboard(gears).owner('Backquote'),'mouseLook')
+console.log('Backquote aliases and migration without overwriting a custom shortcut passed')

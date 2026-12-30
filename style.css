@@ -627,3 +627,13 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
  #bindStatus{min-height:42px}
  .bindFoot{padding-top:10px}
 }
+/* The aim point stays centred even when a previously focused subject moves. */
+#aimDot{display:none;pointer-events:none;position:absolute;inset:0;margin:auto;width:5px;height:5px;border-radius:50%;background:white;box-shadow:0 0 0 1px #15202c88,0 1px 4px #061322aa}
+.freeLook #aimDot{display:block}
+#driveTools #mouseLook{height:45px;min-width:108px;background-color:#102132c7}
+#driveTools #mouseLook[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:transparent}
+#driveTools #mouseLook i{font-size:19px}
+.keyMode #mouseLook[data-hint]::after{right:-4px;bottom:-5px;font-size:15px}
+@media(max-width:810px),(max-height:570px){
+ #driveTools #mouseLook{height:42px;min-width:96px}
+}
