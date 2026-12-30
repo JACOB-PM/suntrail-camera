@@ -144,7 +144,7 @@ export function usefulRegion(c,active,next,vx,vz){
 }
 export function requestFrame(x,z,viewer=null,vx=0,vz=0){
  if(!worker){
-  worker=new Worker(new URL('./metro-worker.js?v=14'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
+  worker=new Worker(new URL('./metro-worker.js?v=18'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return
    const {resolve,reject,viewer,vx,vz}=pending;pending=null

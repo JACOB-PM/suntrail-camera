@@ -1,4 +1,4 @@
-import {panel} from './malls.js?v=14'
+import {panel} from './malls.js?v=18'
 import {quad,face,tint} from './engine.js?v=14'
 import {bar,oval,pole} from './losangeles.js?v=14'
 import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=14'

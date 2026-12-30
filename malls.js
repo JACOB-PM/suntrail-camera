@@ -164,26 +164,174 @@ function banner(f,u,v,b,w,h,id){
  f.slab(u,v,b-.27,w+.56,.94,h+.54,dark)
  panel(f,u,v+.51,b,w,h,id)
 }
+// Local +v faces the north street. The central path and the western
+// opening have neither a building footprint nor a continuous roof.
 function coco(f){
- const {slab,ring,near,beam}=f,[v,b]=street(f,166,158,18,[24,25,26,27,31],0xd0bfaa,26)
- ring(0,v-3,b-2,29,15,19,0x4591a4,51)
- for(let i=0;i<4;i++)ring(0,v-3,b+4*i+2,29.4,15.4,.27,steel,0,29.4,15.4,44,false)
+ const {slab,solid,near,close,beam,ring,roof,local,P,line,tree}=f
+ const cream=0xf4e6cd,teal=0x32606b,leaf=0x497758
+ const floor=grade(f,0,0),streetY=grade(f,0,80)
+ const block=(u,v,w,d,h)=>solid(u,v,-2,w,d,h+2,teal,51)
+ block(0,-65,150,32,22)
  for(let s of [-1,1]){
-  slab(s*47,v,b+7,46,2,12.3,ivory)
-  banner(f,s*43,v+1.5,b+7.8,28,10.8,s<0?97:94)
-  if(near)for(let i=0;i<10;i++)slab(s*(59+i*1.84),v+.86,b+6.8,.36,.94,11,bronze)
-  for(let i=0;i<3;i++)beam([s*16,v+13,b],[s*(11+i*7),v+14-i*2,b+16.7],.3,white)
+  block(44*s,64,62,30,21)
+  block(58*s,31,34,36,20)
+  block(58*s,-32,34,34,20)
  }
- if(near)for(let i=-14;i<=14;i++)slab(sin(i*.1)*29.2,v-3+15.1*cos(i*.1),b,.18,.2,17,steel)
- lobby(f,0,v+12,b,18,11)
- ring(0,v,b+16.25,28,14,1.67,dark,0,34,21)
- ring(0,v,b+17.9,34,21,.24,gold,4)
- ring(0,v,b+18.15,34,21,1.16,0x383b37)
- // Project the sign box beyond the deepest point of the curved roof.
- const edge=21
- slab(0,v+edge+.38,b+15.46,26.28,1.04,5.12,0x34423a)
- for(const x of [-10,10])slab(x,v+edge-1,b+17.84,.62,2.97,.6,dark)
- panel(f,0,v+edge+.96,b+15.58,26,4.88,0)
+ block(-58,-1,34,28,20)
+ // A raised gallery crosses above each entry. Landings use a deck, not a wall.
+ function deck(u,v,w,d,h){
+  slab(u,v,h-.62,w,d,.62,cream)
+  roof(local,u,v,h,w,d)
+ }
+ deck(0,64,26,30,13)
+ deck(58,-1,34,28,12)
+ slab(0,63,13,26,25,8,blue,51)
+ roof(local,0,63,21,26,25)
+ // Cylindrical corner at the southeast edge.
+ f.hit(ring(-61,-54,-3,23,22,24,blue,51),21)
+ for(let j=0;j<=3;j++)ring(-61,-54,4+j*5.6,23.6,22.6,.54,cream,0,23.6,22.6,44,false)
+ for(let s of [-1,1]){
+  for(let j=0;j<3;j++){
+   const h=9+j*6
+   slab(44*s,79,h,62,1.4,.55,cream)
+   slab(75*s,34,h,1.4,60,.5,cream)
+  }
+  if(near)for(let j=0;j<4;j++)boutique(f,s*(20+j*15),79,streetY,14.95,[24,25,26,31][j])
+ }
+ // Open canopy with a glazed upper drum and a clear 20 m entrance below.
+ ring(0,75,13,26,14,9,blue,51)
+ for(let h of [13,17,21])ring(0,75,h,26.55,14.55,.32,cream,0,26.55,14.55,44,false)
+ ring(0,75,21.8,30,18,.65,dark)
+ ring(0,75,22.45,30,18,.25,gold,4)
+ slab(0,93,18,26.8,1,5.4,dark)
+ panel(f,0,93.55,18.2,26,4.88,0)
+ for(let s of [-1,1]){
+  slab(s*14,82,streetY-1,1,1,11,bronze)
+  banner(f,s*39,80.2,11,20,9.45,s===1?94:97)
+ }
+ // Recessed courtyard. Each tier has its own edge, glass and planting.
+ for(let tier=0;tier<3;tier++){
+  const h=6.6+tier*6.45
+  deck(0,-46,84,6.3,h)
+  for(let s of [-1,1]){
+   deck(s*38,0,6.3,92,h)
+   deck(s*27,46,28,6.3,h)
+   if(near){
+    for(let y of [h+.98,h-.36]){
+     slab(38*s,0,y,.14,92,.13,bronze)
+     slab(35*s,0,y,.14,92,.13,y<h?0xffda89:steel,y<h?4:0)
+     slab(27*s,43,y,28,.13,.12,steel)
+    }
+    for(let v=-44;v<=44;v+=4)slab(35*s,v,h,.11,.11,1,steel)
+    for(let v=-36;v<=36;v+=18){
+     slab(35.6*s,v,h,1.35,8,.55,bronze)
+     slab(35.6*s,v,h+.54,1.29,7.7,.57,leaf)
+     if(close)for(let k=-3;k<=3;k+=2)bush(...P(35.6*s,v+k,h+1),.85,leaf)
+    }
+   }
+  }
+  slab(0,-42.92,h+.99,84,.12,.12,steel)
+  slab(0,-42.92,h-.32,84,.12,.16,0xffca76,4)
+  if(near)for(let i=-40;i<=40;i+=4)slab(i,-42.92,h,.1,.11,1,steel)
+ }
+ if(!near)return
+ for(let k=-3;k<=3;k++){
+  boutique(f,k*11,-49,3.8,10.93,31+k)
+  if(k%2===0)panel(f,k*11,-48.85,14,8,4.6,92+k)
+ }
+ for(let s of [-1,1]){
+  for(let i=-4;i<=4;i++){
+   if(s>0&&Math.abs(i)<2)continue
+   slab(s*40.85,i*10,1,.38,.41,19,bronze)
+   if(i<4)panel(f,s*40.74,i*10+5,7.9,8,3.8,88+(i+4)%8,-s*PI/2)
+  }
+  for(let i of [-27,-11,12,28]){
+   tree(28*s,i,8.2)
+   cafe(f,21*s,i,2.65,i<0?0xd56b43:0x37a395)
+  }
+ }
+ // Sunset aperture: an original pair of offset brass hoops, open through the middle.
+ for(let r of [5.6,6.35]){
+  line(t=>P(-5+r*cos(2*PI*t),-15+(r-6)*2,6.45+r*sin(2*PI*t)),48,.23,r>6?bronze:0xffbf50,r>6?0:4)
+ }
+ ring(-5,-15,floor,7,3,.42,ivory)
+ // Inlaid rings sit entirely on the flat, lowered part of the DEM.
+ for(let r of [9,14,14.45])line(t=>P(r*cos(2*PI*t),r*sin(2*PI*t),floor+.06),60,.062,gold)
+}
+// The commercial podium runs between the two existing rows of residential towers.
+// Leave the station mouth and the diagonal pedestrian approach clear.
+function pingzhou(f){
+ const {solid,slab,near,close,ring,sign,text,beam,tree}=f
+ const pearl=0xf1e7dd,jade=0x177976,red=0xcd5241
+ solid(-9,-10,-5,161,224,30,pearl)
+ slab(-9,-10,24.9,162,225,.68,ivory)
+ for(let side of [-1,1]){
+  slab(-9+side*80,-10,7,2,224,11,blue,51)
+  for(let i=0;i<3;i++)slab(-9+side*81,-10,7+5.5*i,2.1,224,.67,pearl)
+ }
+ // Folded facade and wrapping fins over a recessed entrance.
+ slab(-9,102,0,160,1.8,24,0x234762,51)
+ for(let k=-20;k<20;k++){
+  const x=-7+k*4,off=2.3+2*cos(k*.24),low=9+2.7*cos(k*.23)
+  slab(x,102+off,low,4.03,off*2,25.4-low,pearl)
+  slab(x,102.1+off*2,low,4.06,.35,.49,0xffca85,4)
+  if(near)for(let s of [-1,0,1])slab(x+s*1.25,102.15+off*2,low+.5,.23,.55,24.9-low,bronze)
+ }
+ slab(-10,111,13.4,48,2,10.6,jade)
+ if(near){
+  sign('宝安大仟里',-10,112.13,19.64,5.56,white)
+  text('BAOAN  DAQIANLI',-10,112.18,14.75,1.36,0xffd7a1)
+ }
+ const b=grade(f,-10,105)
+ lobby(f,-10,103,b,28,11)
+ slab(-10,109,b+5.3,38,11,.78,bronze)
+ for(let side of [-1,1]){
+  if(near)for(let i=0;i<4;i++){
+   let u=-10+side*(25+15.1*i)
+   boutique(f,u,103.5,grade(f,u,104),15,[32,36,34,41,49,39,53,38][i+(side>0?4:0)])
+   if(i%2===0)cafe(f,u,117,2.05,i===0?jade:red)
+   tree(u,124,9)
+  }
+  banner(f,-10+side*57,112,9,17,15,side>0?89:97)
+ }
+ // Small shops on the approach, with staggered signs, striped canopies and lanterns.
+ if(!near)return
+ for(let side of [-1,1]){
+  const u=side*42-9
+  for(let j=0;j<5;j++){
+   const v=136+8*j,base=grade(f,u,v),tone=[red,jade,dark,bronze,red][j]
+   solid(u,v,base-1,15,7.95,7+(j%3),tone)
+   slab(u-side*7.52,v,base,.22,7.7,4,blue,51)
+   panel(f,u-side*7.72,v,base+4.24,7.55,1.48,[53,43,55,33,31,32,28,49,27,54][j+(side>0?5:0)],side*PI/2)
+   for(let i=-3;i<=3;i++)slab(u-side*8.75,v+i*1.12,base+3.82,2.74,1.13,.22,i%2?tone:ivory)
+   if(close){
+    for(let i=-3;i<=3;i++)slab(u-side*7.77,v+i,base,.23,.074,3.81,steel)
+    slab(u-side*7.76,v,base+.8,.24,7.6,.12,gold,4)
+    for(let i of [-1,1]){
+     slab(u-side*7.78,v+i*1.5,base+1.6,.18,2.6,1.61,0xb37e57,4)
+     slab(u-side*7.84,v+i*1.5,base+2.37,.22,2.66,.086,wood)
+    }
+   }
+   if(close)for(let i of [-1,1]){
+    ring(u-side*9.67,v+i*3,base+2.9,.29,.29,.78,0xff9438,4,.26,.26,8)
+    beam([u-side*7.85,v+i*3,base],[u-side*7.85,v+i*3,base+3.8],.069,steel)
+   }
+  }
+  for(let i=0;i<3;i++)streetLamp(f,-10+side*18,128+i*22)
+ }
+ // Suspended lanterns form leading lines back to the entrance.
+ for(let j of [137,152,167]){
+  const h=grade(f,-9,j)+(j===167?12.6:9)
+  const pt=t=>[-9+65*(t-.5),j,h-2.2*sin(t*PI)]
+  f.line(t=>f.P(...pt(t)),22,.06,steel)
+  for(let i=1;i<16;i++){
+   const [u,v,y]=pt(i/16)
+   beam([u,v,y],[u,v,y-.39],.055,dark)
+   ring(u,v,y-1.42,.44,.44,1.04,i%2?0xff7234:0xffcb79,4,.44,.44,10)
+   for(let dh of [-1.42,-.4])ring(u,v,y+dh,.36,.36,.096,bronze,0,.36,.36,8)
+  }
+ }
+ for(let k=-2;k<=2;k++)pots(f,9+1.8*k,120+6*k,3)
 }
 function wongtee(f){
  const {slab,beam,P,near}=f,[v,b]=street(f,157,150,11.2,[28,29,30,31],0xb2684f)
@@ -352,7 +500,7 @@ function moi(f){
  slab(0,v+3.3,b+6,38,7,.55,bronze)
 }
 export const szMalls=[
- [-14003,-9261,5,PI,coco],[-13406,-9253,5,PI,wongtee],[-13411,-9013,5,0,link],
+ [-14016,-9264,6,PI,coco],[-32625,-5175,5,-.643501109,pingzhou],[-13406,-9253,5,PI,wongtee],[-13411,-9013,5,0,link],
  [-12896,-9005,5,PI/2,avenue],[-12726,-8999,5,-PI/2,avenue],
  [-25881,-11047,5,PI-.1,coastal],[-27183,-11627,5,-PI/2,raffles],
  [-7181,-8620,5,PI+.2,king],[-22103,-8784,5,-.37,holiday],

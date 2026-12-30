@@ -4,7 +4,7 @@
 
 在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
 
-**深圳 60 个机位 · 洛杉矶 67 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
+**深圳 64 个机位 · 洛杉矶 70 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
 
 | [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz) | [人才公园 · 春笋](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=1) |
 | --- | --- |
@@ -55,6 +55,22 @@
 - 打开地图、相册、设置或切出窗口会释放光标。浏览器不支持锁定鼠标时，游戏会改用窗口内转向，移出游戏区域即可恢复光标。
 
 </details>
+
+## 新增的三条取景路线
+
+| [福田 · 露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) | [COCO Park · 星环俯瞰](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=62) |
+| --- | --- |
+| ![广场地面的双环装置](places/sz60.jpg) | ![从空中俯视露天中庭](places/sz62.jpg) |
+| [坪洲 · 宝安大仟里](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=61) | [坪洲 · 灯笼街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=63) |
+| ![蓝调时刻的大仟里](places/sz61.jpg) | ![街边灯笼与橱窗](places/sz63.jpg) |
+| [LAX · 航站楼群](https://jacob-pm.github.io/suntrail-camera/?spot=67) | [LAX · 国际出发](https://jacob-pm.github.io/suntrail-camera/?spot=68) |
+| ![机场航站楼群](places/earth67.jpg) | ![国际航站楼波浪屋面](places/earth68.jpg) |
+
+- **福田**　从[北侧入口](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=46)对准门洞走进下沉广场。先在地面用星环框住对面的招牌，再起飞俯拍，观察圆环和建筑边线的关系。
+- **坪洲**　从地铁口向商场走。先用广角把住宅和门头一起拍进去，再靠近灯笼，尝试隔着灯笼拍橱窗。
+- **洛杉矶**　从空中找到中央主题建筑，切换到国际航站楼看波浪屋面，最后去[停机坪机位](https://jacob-pm.github.io/suntrail-camera/?spot=69)用长焦拍廊桥旁的客机。
+
+这些路线可自由尝试，不计分。星环与灯笼街是游戏原创布景。航站楼、商铺和静态客机表现外观，暂未开放室内、乘机或交通模拟。
 
 ## 去哪里拍
 

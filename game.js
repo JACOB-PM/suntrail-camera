@@ -1,16 +1,16 @@
 import {createMouseLook,mouseDelta} from './mouselook.js?v=17'
 import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=17'
-import {spots} from './spots.js?v=14'
+import {spots} from './spots.js?v=18'
 import {coordText,cityName,region,shenzhen} from './earth.js?v=14'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=15'
-import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=14'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=18'
+import {waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=18'
 import {mountMap,template} from './fieldmap.js?v=15'
 import {districtAt} from './layout.js?v=14'
 import {airViews} from './aerial.js?v=14'
 import {icon} from './icons.js?v=15'
 import {picker} from './atlas.js?v=15'
 import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=14'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=14'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=18'
 import {createCity} from './losangeles.js?v=14'
 import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=14'
 import {ground,tower,create} from './coast.js?v=14'
@@ -375,11 +375,11 @@ function retakePoint(t){
 function regionPicker(){
  const tabs='<div class="sceneTabs"><button data-city="metro" aria-pressed="'+!shenzhen+'">洛杉矶</button><button data-city="sz" aria-pressed="'+shenzhen+'">深圳</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
  const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
- const first=shenzhen?46:55,previous=shenzhen?30:34
+ const first=shenzhen?60:67,previous=shenzhen?46:55
  const ordered=[...spots.slice(first),...spots.slice(previous,first),...spots.slice(0,previous)]
- const list=ordered.map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=14" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
- const filter='<div class="spotFilter"><button type="button" id="mallOnly" aria-pressed="false">商圈</button><input id="findSpot" type="search" enterkeyhint="search" aria-label="搜索取景机位" placeholder="搜机位，如 '+(shenzhen?'海岸城、COCO':'SoFi、格罗夫')+'"><small id="spotCount" aria-live="polite">'+spots.length+' 个机位</small></div>'
- modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button>'+filter+'<div class="destinations">'+list+'</div><p id="emptySpots" hidden>没有匹配的机位，可以在大地图搜街名和坐标。</p><p class="atlasNote">机位图为游戏内取景。商场外景参考公开照片搭建，铺位和橱窗为模拟，暂不开放室内。'+(shenzhen?'地图中虚线为地下轨道，列车为静态模型。':'')+'</p>'+credit)
+ const list=ordered.map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(shenzhen?'sz':'earth')+p.id+'.jpg?v=18" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.h?p.h+' m':'地面')+'</em></button>').join('')
+ const filter='<div class="spotFilter"><button type="button" id="mallOnly" aria-pressed="false">商圈</button><input id="findSpot" type="search" enterkeyhint="search" aria-label="搜索取景机位" placeholder="搜机位，如 '+(shenzhen?'坪洲、COCO':'LAX、格罗夫')+'"><small id="spotCount" aria-live="polite">'+spots.length+' 个机位</small></div>'
+ modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button>'+filter+'<div class="destinations">'+list+'</div><p id="emptySpots" hidden>没有匹配的机位，可以在大地图搜街名和坐标。</p><p class="atlasNote">机位图为游戏内取景。可步行穿过 COCO Park 露天中庭。商铺、装置和航站楼为模拟外景，暂不开放室内。'+(shenzhen?'地图中虚线为地下轨道，列车为静态模型。':'')+'</p>'+credit)
  dialog.className='atlas earthPicker'
  const input=$('findSpot'),cards=all('[data-real]'),mall=$('mallOnly')
  let onlyMalls=false

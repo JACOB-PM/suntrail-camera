@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {keyCode,createKeyboard,keyLabel} from '../keyboard.js?v=17'
-import {gears} from '../navigation.js?v=14'
+import {gears} from '../navigation.js?v=18'
 import {readFile} from 'node:fs/promises'
 const page=await readFile(new URL('../index.html',import.meta.url),'utf8')
 let saved=null

@@ -68,7 +68,10 @@ const rows=[
  ["环球影城 · 城市大道","Universal CityWalk",34.13642817,-118.35219845,-38.61,20,0,14,2,"Hollywood"],
  ["圣莫尼卡 · 露天商场","Santa Monica Place",34.01346047,-118.4929366,-116.88,9,0,18,0,"第三街"],
  ["农夫市场 · 露天餐桌","Farmers Market · Café",34.0716398,-118.36022905,-38.16,4,0,23,0,"Fairfax"],
- ["罗迪欧大道 · 精品橱窗","Rodeo Drive · Boutiques",34.06718614,-118.40067987,30.96,5,0,24,1,"比佛利"]
+ ["罗迪欧大道 · 精品橱窗","Rodeo Drive · Boutiques",34.06718614,-118.40067987,30.96,5,0,24,1,"比佛利"],
+ ["洛杉矶机场 · 航站楼群","LAX · Terminal Loop",33.943415551,-118.396917985,-95,-33,540,20,0,"LAX airport T1 T2 T3 T4 T5 T6 T7 T8"],
+ ["洛杉矶机场 · 国际出发","LAX · Tom Bradley",33.944360178,-118.407843591,-108,8,0,16,1,"TBIT Terminal B 国际航站楼"],
+ ["洛杉矶机场 · 停机坪","LAX · Apron",33.947778189,-118.402068063,-126,-25,79,34,0,"廊桥 登机口 飞机"]
 ]
 const szRows=[
  ['福田 · 平安金融中心','Futian skyline',22.54411,114.05619,218,1,310,27,1],
@@ -130,6 +133,10 @@ const szRows=[
  ["龙华 · 壹方天地 C 区","Uniworld · Longhua",22.64828692,114.02580969,-164.46,12,0,15,0,""],
  ["华强北 · 茂业天地","MOI · Huaqiangbei",22.54822991,114.0815978,-74.62,18,0,14,1,""],
  ["卓悦中心 · 沿街橱窗","One Avenue · Windows",22.53875087,114.06020546,-60.11,7,0,18,0,"福田"],
- ["来福士 · 波浪檐下","Raffles City · Canopy",22.51499317,113.92005316,133.36,9,0,18,1,"南山"]
+ ["来福士 · 波浪檐下","Raffles City · Canopy",22.51499317,113.92005316,133.36,9,0,18,1,"南山"],
+ ["福田 · 露天中庭","COCO Park · Courtyard",22.536456797,114.048671493,159,8,0,23,1,"购物公园 星河 COCO Park 下沉广场"],
+ ["坪洲 · 宝安大仟里","Pingzhou · Bao’an Mall",22.571715042,113.866581361,39,7,0,21,2,"坪洲站 A口 西乡 海城路 大仟里 Daqianli"],
+ ["福田 · 星环俯瞰","COCO Park · Open Sky",22.536628225,114.048496345,146,-52,82,23,0,"COCO Park 中庭 购物公园"],
+ ["坪洲 · 灯笼街","Pingzhou · Lantern Walk",22.571832725,113.866726947,105,4,0,22,2,"大仟里 坪洲站 商业街"]
 ]
-export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55||[10,14,30,32,33,49,52,54].includes(id),pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
+export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55&&id<67||[10,14,30,32,33,49,52,54].includes(id),pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))

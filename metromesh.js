@@ -1,4 +1,4 @@
-import {spots as cameraViews} from './spots.js?v=14'
+import {spots as cameraViews} from './spots.js?v=18'
 // Keep auto-placed roadside props out of the approach to the photographed entrance.
 const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
 function inApproach(x,z){
@@ -10,7 +10,7 @@ function inApproach(x,z){
  }
  return false
 }
-import {photoSites,replacement} from './landmarks.js?v=14'
+import {photoSites,replacement} from './landmarks.js?v=18'
 import {shoppingStreet,streetWall} from './exteriors.js?v=14'
 import {cityData,replaced,facadeInfo} from './urban.js?v=14'
 import {railProfiles,transit} from './transit.js?v=14'
@@ -54,6 +54,10 @@ async function prepare(){
  }
  }
  if(shenzhen){
+  // Lower the plaza 4 m inside a level rim. Both draw and collision
+  // interpolate these same 32 m terrain triangles, including both ramps.
+  for(let z=-9344;z<=-9184;z+=32)for(let x=-14080;x<=-13952;x+=32)
+   y[(z+MZ)/32*W+(x+MX)/32]=abs(x+14016)<=32&&abs(z+9264)<=16?20:36
   for(let z=-14848;z<=-14688;z+=32)for(let x=-28192;x<=-28032;x+=32)
    if(hypot((x+28101)/91,(z+14775)/99)<1.06)y[(z+MZ)/32*W+(x+MX)/32]=16
  }
@@ -66,6 +70,18 @@ async function cell(id){
  if(loaded.has(id))return loaded.get(id)
  let rows=decode(await binary(id),id)
  for(const [i,heights] of Object.entries(grades[id]||{}))applyGrade(rows[i],heights,H)
+ // TBIT: walking links to the upper level can overlap the arrivals
+ // roadway in the map. Keep the two surfaces distinct at this curb.
+ if(!shenzhen)for(const row of rows){
+  if(!row.levels||row.l> -2560||row.r< -2650||row.t< -9660||row.d> -9420)continue
+  for(let i=0;i<row.levels.length;i++){
+   const x=row.p[i*2],z=row.p[i*2+1]
+   const edge=min(x+2650,-2560-x,z+9660,-9420-z)
+   if(edge<=0)continue
+   const target=(row.b&32)?H(-2678,-9529)+7.35:H(x,z)+.096
+   row.levels[i]+=(target-row.levels[i])*min(1,edge/23)
+  }
+ }
  loaded.set(id,rows)
  return rows
 }
@@ -236,6 +252,12 @@ function vehicle(x,y,z,ux,uz,color){
 }
 function road(row,D){
  const {p,k,b,m}=row
+ // Airside footway stubs in the map represent jet bridges. The custom
+ // concourses supply their own, aligned to the parked aircraft.
+ if(!shenzhen&&k===7&&b===96&&row.x> -3380&&row.x< -1520&&row.z> -10080&&row.z< -8960){
+  const z=row.z-.118*(row.x+2200)
+  if(z> -9320||z< -9708||row.x< -2750)return
+ }
  if(!row.levels&&(k===7&&D>610||k===6&&D>710||k===9&&D>1250))return
  if(D<610)local.push(row)
  const w=widthOf(k,b),half=w/2,layer=offset(k,b)
