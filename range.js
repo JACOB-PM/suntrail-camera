@@ -163,7 +163,7 @@ export function requestFrame(x,z,viewer=null,vx=0,vz=0){
   return Promise.resolve(true)
  }
  if(!worker){
-  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=19'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
+  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=20'+(shenzhen?'&city=sz':''),import.meta.url),{type:'module'})
   delete globalThis.suntrailWorker
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return
@@ -183,7 +183,18 @@ export function requestFrame(x,z,viewer=null,vx=0,vz=0){
  }
  cancel()
  return new Promise((resolve,reject)=>{
-  const id=++sequence;pending={resolve,reject,id,viewer,vx,vz};worker.postMessage({x,z,id})
+  const id=++sequence
+  const timer=setTimeout(()=>{
+   if(pending?.id!==id)return
+   pending=null
+   worker?.terminate();worker=null
+   reject(Error('街区加载超时'))
+  },35000)
+  pending={id,viewer,vx,vz,
+   resolve(value){clearTimeout(timer);resolve(value)},
+   reject(error){clearTimeout(timer);reject(error)}
+  }
+  try{worker.postMessage({x,z,id})}catch(e){pending.reject(e);pending=null}
  })
 }
 let retry=0

@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#142430">
 <title>寻光 · 3D 摄影模拟器</title>
-<link rel="modulepreload" href="game.js?v=19">
+<link rel="modulepreload" href="game.js?v=20">
 <link rel="modulepreload" href="engine.js?v=14">
 <link rel="modulepreload" href="earth.js?v=14">
+<link rel="modulepreload" href="shaders.js?v=14">
+<link rel="modulepreload" href="lens.js?v=14">
+<link rel="modulepreload" href="regionmap.js?v=20">
+<link rel="modulepreload" href="losangeles.js?v=14">
+<link rel="modulepreload" href="accelerator.js?v=14">
+<link rel="modulepreload" href="storefronts.js?v=14">
 <link rel="preload" as="image" href="sky.jpg">
 <link rel="preload" as="image" href="retail.webp?v=14">
 <script>
@@ -15,7 +21,7 @@
 try {
  const q=new URLSearchParams(location.search)
  if(!['la','coast'].includes(q.get('scene'))&&window.Worker&&window.DecompressionStream){
-  const w=new Worker('./metro-worker.js?v=19'+(q.get('city')==='sz'?'&city=sz':''),{type:'module'})
+  const w=new Worker('./metro-worker.js?v=20'+(q.get('city')==='sz'?'&city=sz':''),{type:'module'})
   window.suntrailWorker=w
   w.onerror=()=>{w.terminate();delete window.suntrailWorker}
   w.postMessage({warm:true})
@@ -23,7 +29,7 @@ try {
 } catch {}
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <main id="game" tabindex="-1">
@@ -106,8 +112,27 @@ try {
  <div id="param" class="glass" hidden></div>
  <div id="notice" role="status" hidden></div>
  <div id="flash"></div>
- <div id="start"><img src="logo.svg" alt="">正在准备相机…</div>
+ <div id="start">
+  <img src="logo.svg" alt="">
+  <strong id="loadTitle">寻光 · 摄影模拟器</strong>
+  <span id="loadStage" role="status">正在准备相机…</span>
+  <div id="slowStart">
+   <span>等待时间较长，可以继续等候或重新加载。</span>
+   <div><a class="primary" id="reloadGame" href="">重新加载</a><a class="secondary" href="?scene=coast">先玩海岸练习</a></div>
+  </div>
+ </div>
 </main>
 <dialog id="dialog"></dialog>
-<script type="module" src="game.js?v=19"></script>
+<script>
+document.getElementById('reloadGame').addEventListener('click',event=>{
+ event.preventDefault()
+ location.reload()
+})
+window.addEventListener('error',event=>{
+ if(event.target?.id!=='gameEntry')return
+ document.getElementById('loadStage').textContent='相机组件下载失败，请重新加载。'
+ document.getElementById('slowStart').classList.add('showNow')
+},true)
+</script>
+<script type="module" id="gameEntry" src="game.js?v=20"></script>
 </body></html>

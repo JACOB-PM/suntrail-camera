@@ -2,7 +2,7 @@
 
 [试玩与操作](README.md) · [深圳](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [洛杉矶](https://jacob-pm.github.io/suntrail-camera/) · [数据署名](sources.html)
 
-**2026-12-31 更新 · 场景互动与街区加载**　基于 [89baf64](https://github.com/JACOB-PM/suntrail-camera/commit/89baf64) 开发。主站与 [备用站](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site) 使用相同的静态文件。仓库根目录对应备用站的 `dist/`，测试文件中的相对路径不同。
+**2026-12-31 更新 · 场景互动与街区加载**　场景与玩法见 [8edf9d7](https://github.com/JACOB-PM/suntrail-camera/commit/8edf9d7)，后续更新补充了首屏并行下载和加载超时处理。主站与 [备用站](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site) 使用相同的静态文件。仓库根目录对应备用站的 `dist/`，测试文件中的相对路径不同。
 
 ## 从这里接手
 
@@ -17,8 +17,9 @@
 
 ## 加载与性能复测
 
-- 首页提前启动地图线程并预载天空和店面贴图。索引就绪后并行获取街区数据，地形及道路高程齐备后再构建。街名索引不阻塞取景。
+- 首页提前启动地图线程并预载天空和店面贴图。地图线程在载入建模模块的同时启动地形、地表、塔楼和道路高程请求。索引就绪后并行获取街区数据，地形及道路高程齐备后再构建。街名索引不阻塞取景。
 - 手动切换时，目标横纵坐标与中心各相差不超过 110 米可直接复用。额外保留上一片手动街区，网格预算 22 MB。浏览器报告内存不超过 2 GB 时禁用上一片缓存。连续飞行和退出漫游时释放上一片缓存。
+- 若首次启动等待超过 12 秒，页面提供重载和海岸练习入口。35 秒内未收到街区结果会终止当前线程，首次加载时回退到练习场景。移动中加载失败会保留原街区并重试。
 - 不同城市仍需重新载入。未删减地图数据或降低渲染精度。分别复测首次打开、刷新、深圳 60 → 62、60 → 61 → 60、切洛杉矶和 LAX 67 → 68。以地点标题出现为统一参考，另观察首帧及能否操作。避免将网络等待与本地建模计时混用。
 
 ## 玩法和后续工作
@@ -56,7 +57,7 @@ node --test tests/*.mjs
 | 改动 | 优先检查的测试文件（均在 [tests](tests/) 下） |
 | --- | --- |
 | 商场、街景、机位 | `rooms.mjs`、`destinations.mjs`、`malls.mjs`、`exteriors.mjs`、`shenzhen.mjs`、`metro.mjs` |
-| 桥梁、移动、地图更新 | `bridges.mjs`、`navigation.mjs`、`fast.mjs` |
+| 桥梁、移动、地图更新 | `startup.mjs`、`bridges.mjs`、`navigation.mjs`、`fast.mjs` |
 | 相机、输入与界面 | `camera.mjs`、`controls.mjs`、`keyboard.mjs`、`mouselook.mjs`、`city.mjs` |
 
 历史反馈包括切换场景后无法移动、桥段断开和空气墙。以下是复测项目，当前版本是否仍能复现需实机确认。
@@ -66,4 +67,4 @@ node --test tests/*.mjs
 3. 客机档飞越分块边界并掉头，降落后走过桥上、桥下和商场入口。记录城市、坐标、方向、移速和复现步骤。
 4. 同一机位分别拍 13 mm 和 200 mm，核对回放参数、对比和下载。新增地图或素材时更新 [数据署名](sources.html)。
 
-本轮 Node.js 24 共 14 组测试，覆盖深圳 66 个与洛杉矶 71 个机位。[rooms.mjs](tests/rooms.mjs) 检查室内步行、所有委托的正反向样例、同街区及往返复用、过期请求和缓存清理。桌面预览已完成福田组照并刷新验证进度。手机真机的帧率、触控与内存峰值仍需验证。
+本轮 Node.js 24 共 15 组测试，覆盖深圳 66 个与洛杉矶 71 个机位。[rooms.mjs](tests/rooms.mjs) 检查室内步行、所有委托的正反向样例、同街区及往返复用、过期请求和缓存清理。[startup.mjs](tests/startup.mjs) 在两城加载真实数据，验证主要数据文件只请求一次，并模拟地图超时与恢复。桌面预览已完成福田组照并刷新验证进度。手机真机的帧率、触控与内存峰值仍需验证。

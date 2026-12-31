@@ -654,3 +654,11 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
 @media(max-height:480px){#explore{top:calc(var(--top) + 44px);right:50%;transform:translateX(50%);padding:6px 12px}}
 @media(max-width:540px){.spotFilter #toBriefs,.spotFilter #mallOnly{padding:8px}.spotFilter #spotCount{font-size:11px}}
 @media(min-width:761px) and (min-height:481px){.inLA #notice{top:calc(var(--top) + 111px)}}
+
+/* This escape route also works if the game module itself cannot load. */
+#slowStart{position:absolute;top:calc(50% + 92px);text-align:center;visibility:hidden;animation:showRecovery 0s 12s forwards}
+#slowStart.showNow{animation:none;visibility:visible}
+@keyframes showRecovery{to{visibility:visible}}
+#slowStart div{display:flex;justify-content:center;gap:12px;margin-top:12px}
+#slowStart a{font-size:14px;min-height:39px;padding:0 15px}
+@media(max-height:410px){#start{gap:8px;padding-bottom:65px;box-sizing:border-box}#slowStart{top:calc(50% + 37px)}}

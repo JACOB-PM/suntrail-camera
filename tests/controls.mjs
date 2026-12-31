@@ -37,7 +37,7 @@ global.document={createElement:()=>elem('can'),addEventListener:(type,fn)=>docEv
   })
  }
 }
-await import('../game.js?v=19')
+await import('../game.js?v=20')
 await new Promise(resolve=>setImmediate(resolve))
 const tick=()=>{frame(time+=70);return view().pix.slice()}
 const jump=(area,i)=>{elem('location').click();elem('area'+area).click();elem('l'+i).click();assert.equal(elem('dialog').open,false);return tick()}

@@ -12,8 +12,8 @@ global.fetch=async url=>new Response(await readFile(url))
 const {spots}=await import('../spots.js?v=19')
 const {rooms,roomView}=await import('../rooms.js?v=19')
 const {briefs,checkShot,nearbyBrief}=await import('../briefs.js?v=19')
-const {build}=await import('../metromesh.js?v=19')
-const {register,siteAt,setDown,regionalStep,requestFrame,clearRegion,neighbourhood}=await import('../range.js?v=19')
+const {build}=await import('../metromesh.js?v=20')
+const {register,siteAt,setDown,regionalStep,requestFrame,clearRegion,neighbourhood}=await import('../range.js?v=20')
 for(const b of briefs)for(const step of b.steps){
  const p=step.spot
  const c=p.room?roomView(b.room,true):{...p,light:step.light??p.light,flying:!!p.h,focal:step.tele?55:24}

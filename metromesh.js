@@ -29,15 +29,15 @@ const H=(x,z)=>terrain(ground,x,z)
 const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
 let indexReady
-export function warm(){
+export function warm(early){
  if(!init){
   indexReady=fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()).then(index=>new Set(index.cells))
-  init=prepare().catch(e=>{init=null;throw e})
+  init=prepare(early).catch(e=>{init=null;throw e})
  }
  return init
 }
-async function prepare(){
- const [d,l,t,index,levels,stores,bay,detail]=await Promise.all([binary('dem'),binary('land'),jsonBin('towers'),indexReady,jsonBin("grades"),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData()])
+async function prepare(early){
+ const [d,l,t,index,levels,stores,bay,detail]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData()])
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
   return {k:0,b,p,l:min(...xs),r:max(...xs),d:min(...zs),t:max(...zs),levels:heights?.map(v=>v/100+.096)}

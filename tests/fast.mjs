@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {build} from '../metromesh.js?v=19'
-import {register,nextRegion,usefulRegion,siteAt} from '../range.js?v=19'
-import {gears,driveInput,navigate,takeOff,altitude} from '../navigation.js?v=19'
+import {build} from '../metromesh.js?v=20'
+import {register,nextRegion,usefulRegion,siteAt} from '../range.js?v=20'
+import {gears,driveInput,navigate,takeOff,altitude} from '../navigation.js?v=20'
 import {spots} from '../spots.js?v=19'
 global.fetch=async url=>new Response(await readFile(url))
 assert.deepEqual(gears.map(g=>g.kmh),[9,32,80,160,350,600,900])

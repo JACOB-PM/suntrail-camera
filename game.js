@@ -4,15 +4,15 @@ import {createMouseLook,mouseDelta} from './mouselook.js?v=17'
 import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=19'
 import {spots} from './spots.js?v=19'
 import {coordText,cityName,region,shenzhen} from './earth.js?v=14'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=19'
-import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=19'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=20'
+import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=20'
 import {mountMap,template} from './fieldmap.js?v=15'
 import {districtAt} from './layout.js?v=14'
 import {airViews} from './aerial.js?v=14'
 import {icon} from './icons.js?v=15'
 import {picker} from './atlas.js?v=15'
 import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=14'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=19'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=20'
 import {createCity} from './losangeles.js?v=14'
 import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=14'
 import {ground,tower,create} from './coast.js?v=14'
@@ -474,7 +474,8 @@ async function travel(p,air=!!p.h,initial=false){
  const wasReady=ready
  ready=false;closeAll()
  $('start').hidden=false
- $('start').innerHTML='<img src="logo.svg" alt=""><strong>'+cityName+' · 城市漫游</strong><span>正在载入附近的街道与建筑…</span>'
+ $('loadTitle').textContent=cityName+' · 城市漫游'
+ $('loadStage').textContent='正在载入附近的街道与建筑…'
  let ok=false
  try{
   streetIndex().then(()=>{if(ready&&c.metro)currentStreet()}).catch(()=>{})
@@ -1120,7 +1121,9 @@ async function init(){
     clearRegion();c.metro=false;c.city=undefined;showRegion(false);fallback=true
    }
   }
+  $('loadStage').textContent='正在准备天空与街景贴图…'
   await textures
+  $('loadStage').textContent='正在绘制取景画面…'
   if(!c.metro){
    enter(requested==='la'?true:requested==='coast'?false:firstCity)
    c.light=c.city?1:0;locate(0)

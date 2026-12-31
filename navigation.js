@@ -1,4 +1,4 @@
-import {regionalStep,baseAt,climb,riseRegional,setDown} from './range.js?v=19'
+import {regionalStep,baseAt,climb,riseRegional,setDown} from './range.js?v=20'
 import {cityGround,cityFits,moveCity} from './losangeles.js?v=14'
 import {edge,ground} from './coast.js?v=14'
 import {clamp} from './engine.js?v=14'
