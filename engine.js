@@ -2,10 +2,10 @@ import {atlasW,atlasH,tile} from './panels.js?v=14'
 let retail=new Uint32Array([0xff53504a])
 import {resetLight,makeLight} from './sunlight.js?v=14'
 import {rebuildAirspace} from './airspace.js?v=14'
-import {cityColor} from './citylight.js?v=22'
+import {cityColor} from './citylight.js?v=23'
 // Perspective software renderer. X right, Y up, Z forward. Inverse depth also drives focus.
 import {projection} from './camera.js?v=14'
-import {makeRenderer} from './accelerator.js?v=22'
+import {makeRenderer} from './accelerator.js?v=23'
 const {sin,cos,tan,atan2,sqrt,abs,max,min,round,floor,PI}=Math
 export const clamp=(v,l=0,h=1)=>min(h,max(l,v))
 export const mix=(a,b,t)=>a+(b-a)*t
@@ -93,9 +93,9 @@ function skyLerp(a,b,k) {
  const g=(((a&0xff00)*d+(b&0xff00)*k)>>>8)&0xff00
  return 0xff000000|rb|g
 }
-function background(){
+function background(drift=0){
  // Project a spherical environment, using short spans for sub-pixel angular interpolation.
- let den=skyw/(PI*2),denY=(skyh-1)/(PI/2),ang=atan2(sw,cw)
+ let den=skyw/(PI*2),denY=(skyh-1)/(PI/2),ang=atan2(sw,cw)+drift*2*PI
  for(let y=0;y<H;y++){
   let u=(oy-y)/F,dy=sp+cp*u,dz=cp-sp*u,idx=y*W
   if(dy>=0){
@@ -107,7 +107,7 @@ function background(){
     for(let j=0;j<12&&x+j<W;j++){
      if(depth[idx+x+j]>0){tx+=dx;ty+=dyy;continue}
      let xi=floor(tx),yi=ty|0,dxi=(tx-xi)*256|0,dyi=(ty-yi)*256|0
-     if(xi<0)xi+=skyw;if(xi>=skyw)xi-=skyw
+     if(xi<0)xi+=skyw;while(xi>=skyw)xi-=skyw
      const nx=xi+1===skyw?0:xi+1,u=yi*skyw,v=yi===skyh-1?u:u+skyw
      pix[idx+x+j]=skyLerp(skyLerp(sky[u+xi],sky[u+nx],dxi),skyLerp(sky[v+xi],sky[v+nx],dxi),dyi)
      tx+=dx;ty+=dyy
@@ -273,7 +273,8 @@ function reflectedView(cam){
   ;({W,H,F,ox,oy,pix,depth,sp}=saved)
  }
 }
-export function render(w,h,cam,ev,actors=null,stationary=true){
+export function releaseBackdrop(){backdrop=null}
+export function render(w,h,cam,ev,actors=null,stationary=true,integrating=false){
  city=!!cam.city;if(city)makeLight(batches,cam.light,regional);W=w;H=h;F=projection(W,H,cam.focal)
  ox=W*.5;oy=H*.5;X=cam.x;Y=cam.y;Z=cam.z;sw=sin(cam.yaw);cw=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
  if(gpu){
@@ -285,20 +286,20 @@ export function render(w,h,cam,ev,actors=null,stationary=true){
  }else depth.fill(0)
  // Reuse the lit static colour and depth on a stationary software view.
  // Depth testing then identifies just the pixels covered by moving objects.
- // Never retain a full-resolution photo or a second region here.
- if(actors&&stationary&&cam.metro&&W*H<=1200000){
-  const key=[W,H,F,X,Y,Z,cam.yaw,cam.pitch,cam.light,cam.oceanSun].join()
+ // A photo borrows this cache only for the duration of the exposure.
+ if((actors||integrating)&&stationary&&cam.metro&&(integrating||W*H<=1200000)){
+  const key=[W,H,F,X,Y,Z,cam.yaw,cam.pitch,cam.light,cam.oceanSun,cam.env?.key].join()
   if(backdrop?.key!==key){
-   mesh();background();cityColor(view(),cam,noise,null)
+   mesh();background(cam.env?.drift);cityColor(view(),cam,noise,null)
    if(backdrop?.pix.length===pix.length){
     backdrop.key=key;backdrop.pix.set(pix);backdrop.depth.set(depth)
    }else backdrop={key,pix:pix.slice(),depth:depth.slice()}
   }else{pix.set(backdrop.pix);depth.set(backdrop.depth)}
-  mesh(false,actors)
+  if(actors)mesh(false,actors)
   cityColor(view(),cam,noise,null,backdrop.depth)
  }else{
-  if(!actors)backdrop=null
-  mesh();if(actors)mesh(false,actors);background()
+  if(!actors||!stationary)backdrop=null
+  mesh();if(actors)mesh(false,actors);background(cam.metro?cam.env?.drift:0)
   if(city)cityColor(view(),cam,noise,cam.metro?null:reflectedView(cam))
   else surface()
  }

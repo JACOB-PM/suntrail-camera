@@ -1,7 +1,7 @@
 import {airViews} from './aerial.js?v=14'
-import {cityNames,coastNames,locations} from './route.js?v=22'
-import {icon} from './icons.js?v=15'
-import {namesEN as zone} from './fieldmap.js?v=22'
+import {cityNames,coastNames,locations} from './route.js?v=23'
+import {icon} from './icons.js?v=23'
+import {namesEN as zone} from './fieldmap.js?v=23'
 export function picker({city,c,place,completed,times}){
  const names=city?cityNames:coastNames
  const same=!c.metro&&c.city===city

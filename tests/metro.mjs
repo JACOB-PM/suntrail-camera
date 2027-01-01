@@ -1,10 +1,10 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {spots} from '../spots.js?v=21'
-import {build} from '../metromesh.js?v=22'
-import {register,closestStreet,siteAt,streetIndex} from '../range.js?v=22'
+import {build} from '../metromesh.js?v=23'
+import {register,closestStreet,siteAt,streetIndex} from '../range.js?v=23'
 import {projectLL,coordinates,MX,MZ,jsonBin,inBounds} from '../earth.js?v=21'
-import {takeOff,navigate,altitude,land,gears} from '../navigation.js?v=22'
+import {takeOff,navigate,altitude,land,gears} from '../navigation.js?v=23'
 global.fetch=async url=>new Response(await readFile(url))
 const names=await streetIndex(),search=await jsonBin('search')
 assert.ok(search.length>31000&&search.every(([i,x,z])=>names[i]&&Math.abs(x)<MX&&Math.abs(z)<MZ))

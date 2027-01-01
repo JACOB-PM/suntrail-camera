@@ -1,6 +1,6 @@
-import {studio,pearl,steel,ink,gold} from './architecture.js?v=22'
+import {studio,pearl,steel,ink,gold} from './architecture.js?v=23'
 import {rooms} from './rooms.js?v=21'
-import {bush} from './losangeles.js?v=22'
+import {bush} from './losangeles.js?v=23'
 const {PI,sin,cos}=Math
 export function interiors(H,dist,local){
  for(const r of rooms){

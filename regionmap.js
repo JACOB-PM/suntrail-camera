@@ -1,12 +1,12 @@
 import {railData,replaced,modeNames,approach} from './urban.js?v=21'
 import {menu,paintRail} from './raildraw.js?v=21'
 let railFilter=-1
-import {getStores,storeSpot} from './storefronts.js?v=22'
+import {getStores,storeSpot} from './storefronts.js?v=23'
 import {region,cityName,shenzhen,hongkong,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=21'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=22'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=23'
 import {spots} from './spots.js?v=21'
-import {icon} from './icons.js?v=15'
-import {template} from './fieldmap.js?v=22'
+import {icon} from './icons.js?v=23'
+import {template} from './fieldmap.js?v=23'
 const {max,min,abs,hypot,PI}=Math
 const $=id=>document.getElementById(id)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))

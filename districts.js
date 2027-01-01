@@ -1,6 +1,6 @@
 // Region-specific details and infill. Decorative pieces share the city's
 // normal light, focus, collision, map and aerial-clearance passes.
-import {quad,face,rand,tint,blend} from './engine.js?v=22'
+import {quad,face,rand,tint,blend} from './engine.js?v=23'
 import {avenues,streets,lake,canal,loopRoad,ridgeRoad,freeway,bridgeHeight,footprints} from './layout.js?v=14'
 const {cos,sin,PI,abs,max,min,sqrt,hypot,floor}=Math,T=PI*2
 const both=[-1,1],R=(a,b)=>a+(b-a)*rand(),pick=a=>a[floor(rand()*a.length)]

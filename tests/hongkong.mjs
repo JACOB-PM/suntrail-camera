@@ -3,10 +3,10 @@ import {readFile} from 'node:fs/promises'
 globalThis.location={search:'?city=hk'}
 global.fetch=async url=>new Response(await readFile(url))
 const {spots}=await import('../spots.js?v=21')
-const {build}=await import('../metromesh.js?v=22')
-const {register,siteAt,streetIndex,regionalCeiling}=await import('../range.js?v=22')
+const {build}=await import('../metromesh.js?v=23')
+const {register,siteAt,streetIndex,regionalCeiling}=await import('../range.js?v=23')
 const {projectLL,coordinates,MX,MZ,jsonBin,inBounds,binary,decode}=await import('../earth.js?v=21')
-const {takeOff,navigate,altitude,land,gears}=await import('../navigation.js?v=22')
+const {takeOff,navigate,altitude,land,gears}=await import('../navigation.js?v=23')
 assert.equal(gears[6].kmh,900)
 assert.equal(regionalCeiling,1200)
 assert.equal(MX,32768);assert.equal(MZ,24576)

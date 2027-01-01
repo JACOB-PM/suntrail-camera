@@ -12,11 +12,11 @@ global.location={search:'?city='+city}
 global.fetch=async url=>new Response(await readFile(url))
 global.Image=class{width=32;height=16;async decode(){}}
 global.document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:new Uint8Array(32*16*4).fill(190)})})})}
-const {load,render,view,adoptWorld}=await import('../engine.js?v=22')
-const {register,setDown,clearRegion}=await import('../range.js?v=22')
-const {build}=await import('../metromesh.js?v=22')
+const {load,render,view,adoptWorld}=await import('../engine.js?v=23')
+const {register,setDown,clearRegion}=await import('../range.js?v=23')
+const {build}=await import('../metromesh.js?v=23')
 const {spots}=await import('../spots.js?v=21')
-const {population,movingMesh,releaseMotion}=await import('../citymotion.js?v=22')
+const {population,movingMesh,releaseMotion}=await import('../citymotion.js?v=23')
 await load()
 const routes={hk:[4,5,23,0,11],sz:[60,61,63,0,11],metro:[55,66,68,0,67]}
 for(const i of routes[city]){

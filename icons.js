@@ -1,4 +1,8 @@
 const shapes={
+ cloud:'<path d="M6 18a4.5 4.5 0 0 1-.5-9A6.8 6.8 0 0 1 19 10a4 4 0 0 1-1 8Z"/>',
+ drizzle:'<path d="M5.5 14a4 4 0 0 1 .4-8A6.5 6.5 0 0 1 18 7a3.5 3.5 0 1 1 .4 7M8 13l-2 5m7-4-3 8m7-5-1.5 4"/>',
+ thunder:'<path d="M5.5 15a4 4 0 0 1 .4-8A6.5 6.5 0 0 1 18 8a3.5 3.5 0 1 1 .4 7M13 10l-4 6h6l-5 6"/>',
+ mist:'<path d="M2 6h15m-10 4h15M2 14h18M5 18h11"/>',
  keyboard:'<rect x="1.8" y="5" width="20.4" height="14" rx="3"/><path d="M5.7 9h.1m3 0h.1m3.1 0h.1m3 0h.1m3 0h.1M5.7 12.3h.1m3 0h.1m3.1 0h.1m3 0h.1m3 0h.1M8.3 15.5h7.4"/>',
  map:'<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/>',
  search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',

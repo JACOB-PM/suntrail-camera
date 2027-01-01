@@ -1,6 +1,6 @@
 import {shenzhen,offset,widthOf} from './earth.js?v=21'
-import {quad,face} from './engine.js?v=22'
-import {bar,pole} from './losangeles.js?v=22'
+import {quad,face} from './engine.js?v=23'
+import {bar,pole} from './losangeles.js?v=23'
 const {min,max,abs,hypot,ceil,round}=Math
 // Sample height only once. The mesh builder and the collision query both
 // interpolate between these exact samples, even when the camera changes tile.

@@ -2,7 +2,7 @@ import {atlasW,atlasH} from './panels.js?v=14'
 import {resolution,heights,revision,shiftX,shiftZ} from './sunlight.js?v=14'
 // GPU path for continuous full-resolution rotation. The software renderer is
 // kept available for browsers without WebGL2 or after a graphics context loss.
-import * as shaders from './shaders.js?v=14'
+import * as shaders from './shaders.js?v=23'
 import {lensScale} from './optics.js?v=14'
 export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
  const gl=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true})
@@ -21,7 +21,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
   gl.linkProgram(p)
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
   const loc={}
-  for(const name of ['eye','size','rotation','focal','noiseMap','shadeMap','lightOrigin','regional','mirrored','planeY','reflectionMap','waterMix','skyMap','retailMap','lightMode','city','gain','grain','source','depths','lens','axis','samplesAt[0]'])loc[name]=gl.getUniformLocation(p,name)
+  for(const name of ['eye','size','rotation','focal','noiseMap','shadeMap','lightOrigin','regional','mirrored','planeY','reflectionMap','waterMix','skyMap','retailMap','lightMode','solar','sunWeights','weather','road','city','gain','grain','source','depths','lens','axis','samplesAt[0]'])loc[name]=gl.getUniformLocation(p,name)
   return {p,...loc}
  }
  const bg=program(shaders.fullScreen,shaders.landscape)
@@ -145,7 +145,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
  function draw(c,view,ev,actors){
   if(gl.isContextLost())throw Error('WebGL context lost')
   if(actors)uploadMotion(actors)
-  const {W,H,F,sw,cw,sp,cp}=view
+  const {W,H,F,sw,cw,sp,cp}=view,E=c.metro&&c.env
   if(w!==W||h!==H){
    release(scene);release(scratch);release(soft);release(reflected);reflected=soft=null
    w=canvas.width=W;h=canvas.height=H
@@ -170,6 +170,9 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
    gl.uniform2f(p.size,tw,th);gl.uniform1f(p.focal,F*tw/w)
    gl.uniform1i(p.mirrored,pass);gl.uniform1i(p.regional,c.metro?1:0);gl.uniform2f(p.lightOrigin,shiftX,shiftZ)
    gl.uniform1f(p.planeY,planeY)
+   gl.uniform4f(p.sunWeights,E?E.day:-1,E?.gold||0,E?.blue||0,E?.night||0)
+   gl.uniform4f(p.weather,E?.cloud||0,E?.fog||0,E?.flash||0,E?.rain||0)
+   gl.uniform4f(p.solar,E?.sunX||0,E?.sunY||0,E?.lamp||0,E?.drift||0)
    gl.uniform1f(p.waterMix,useReflect&&!pass?1:0)
    bind(p.reflectionMap,4,useReflect&&!pass?reflected.tex:noiseTex)
    gl.uniform3f(p.eye,c.x,c.y,c.z);gl.uniform4f(p.rotation,sw,cw,sp,cp)
@@ -212,6 +215,7 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
   gl.uniform3f(blur.lens,scale,1/c.focus,Math.max(w,h)*.046)
   bind(blur.depths,1,scene.depth)
   function filter(tex,dest,x,y){
+   gl.uniform3f(blur.road,tex===scene.tex&&E?E.wet:0,.5-sp*F/(h*Math.max(.01,cp)),E?.lamp||0)
    bind(blur.source,0,tex);gl.uniform2f(blur.axis,x,y);quad(dest)
   }
   // Pre-filter wide circles before the large-spaced gather to suppress

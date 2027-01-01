@@ -1,9 +1,9 @@
 // Activity is computed in metres from the current street tile. The same clock
 // drives both the viewfinder and the full-resolution photograph.
 import {hongkong,shenzhen,widthOf,offset,projectLL,terrain} from './earth.js?v=21'
-import {neighbourhood,siteAt} from './range.js?v=22'
+import {neighbourhood,siteAt} from './range.js?v=23'
 import {spots} from './spots.js?v=21'
-import {actorMesh} from './actors.js?v=22'
+import {actorMesh} from './actors.js?v=23'
 const {cos,sin,abs,min,max,hypot,floor,PI}=Math
 const hash=(x,z)=>((Math.imul(Math.round(x*16),73856093)^Math.imul(Math.round(z*16),19349663))>>>0)%1000003
 const mod=(n,d)=>((n%d)+d)%d
@@ -221,7 +221,7 @@ export function population(c,time,limit=112){
    if(abs(grade)>.18)continue
    if(!walk&&actors.some(a=>!['person','bird'].includes(a.kind)&&abs(a.y-y)<2.8&&hypot(a.x-x,a.z-z)<(a.kind==='bus'||kind==='bus'?7.9:4.9)))continue
    if(walk)walkers++;else cars++
-   actors.push({id,kind,x,y,z,ux,uz,grade,scale:walk?.896+(id%9)*.023:1,distance:hypot(d,c.y-y),phase:time*speed*4.56+id,hk:hongkong,night:c.light!==0})
+   actors.push({id,kind,x,y,z,ux,uz,grade,scale:walk?.896+(id%9)*.023:1,distance:hypot(d,c.y-y),phase:time*speed*4.56+id,hk:hongkong,night:c.env?c.env.lamp>.18||c.env.rain>.2:c.light!==0})
   }
  }
  return actors
@@ -233,3 +233,27 @@ export function movingMesh(c,time,limit){
  return mesh.finish(c)
 }
 export function releaseMotion(){cached=network=null}
+
+// Use the same actor ids at every exposure sample. Do not connect the ends
+// of a looping route, or unrelated vehicles that merely share a colour.
+export function exposureSequence(c,time,limit,paused=false){
+ if(paused||!c.metro||!(c.t>0&&c.t<=30))return null
+ const duration=1/c.t,n=min(16,2+Math.ceil(duration*18))
+ const frames=Array.from({length:n},(_,i)=>population(c,time+duration*i/(n-1),limit))
+ if(!frames.some(f=>f.length))return null
+ const trails=[]
+ if(c.t<=15)for(let i=1;i<n;i++){
+  const prev=new Map(frames[i-1].map(a=>[a.id,a]))
+  for(const a of frames[i]){
+   if(!a.night||!['bus','taxi','car'].includes(a.kind))continue
+   const b=prev.get(a.id)
+   if(b&&b.kind===a.kind&&hypot(a.x-b.x,a.z-b.z,a.y-b.y)<30*duration/(n-1))trails.push([a,b])
+  }
+ }
+ return {length:n,trails:trails.length,frame(i){
+  mesh.reset()
+  for(const actor of frames[i])mesh.add(actor)
+  for(const [a,b] of trails)mesh.trail(a,b,c.env?.wet??0)
+  return mesh.finish(c)
+ }}
+}

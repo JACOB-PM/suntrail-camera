@@ -1,23 +1,24 @@
+import {advance,conditions,caption,reference,period,hhmm,hours,skies,presets,validSky} from './climate.js?v=23'
 import {briefs,nearbyBrief,stepHint,checkShot} from './briefs.js?v=21'
 import {rooms,roomView} from './rooms.js?v=21'
 import {createMouseLook,mouseDelta} from './mouselook.js?v=17'
 import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=19'
 import {spots} from './spots.js?v=21'
 import {coordText,cityName,region,shenzhen,hongkong} from './earth.js?v=21'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=22'
-import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=22'
-import {mountMap,template} from './fieldmap.js?v=22'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=23'
+import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=23'
+import {mountMap,template} from './fieldmap.js?v=23'
 import {districtAt} from './layout.js?v=14'
 import {airViews} from './aerial.js?v=14'
-import {icon} from './icons.js?v=15'
-import {picker} from './atlas.js?v=22'
-import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=22'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=22'
-import {createCity} from './losangeles.js?v=22'
-import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=22'
-import {ground,tower,create} from './coast.js?v=22'
+import {icon} from './icons.js?v=23'
+import {picker} from './atlas.js?v=23'
+import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=23'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=23'
+import {createCity} from './losangeles.js?v=23'
+import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=23'
+import {ground,tower,create} from './coast.js?v=23'
 import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=14'
-import {initPreview,draw,gpuPreview,fly,exposure,capture,visible,focusAt} from './lens.js?v=22'
+import {initPreview,draw,gpuPreview,weatherLayer,longExposure,fly,exposure,capture,visible,focusAt} from './lens.js?v=23'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const {sin,cos,PI,min,max,round,abs,atan2,hypot,log2}=Math
 const dialog=$('dialog'),param=$('param')
@@ -40,7 +41,9 @@ let spot='',gear=0,previousTilt=-.39,blockAt=0
 let pointer=null,liftPointer=null,lift=0,inputTime=0,stickTime=0,liftTime=0
 let fine=false,rate=1,arrowStart=0
 let task=0,done=[],grid=false,sound=true,high=true,active='',clock=0,ready=false,shooting=false,dirty=false,busy=false,movement=0,focus=null,db,photos=[],place=0
-let dynamic=!matchMedia('(prefers-reduced-motion: reduce)').matches,paused=false
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let dynamic=!reduced,paused=false,sky=validSky(),skyTime=0,climateAt=-1
+let skyChanged=false
 let motion,loadingMotion,cityTime=0,lastCityFrame=0,wasPopulated=false
 let noticeTimer,animation=0,last=0,frameAt=0,moved=0,keys=new Set(),joy=[0,0],startDrag=null,touches=new Map(),pinch=null
 let stations=cityNames,lessons=cityLessons,cityDone=[],coastDone=[],firstCity=true
@@ -97,7 +100,7 @@ function keyboardGuide(){
 }
 const pad=n=>String(n).padStart(2,'0')
 function enter(city){
- if(c.metro){clearRegion();c.metro=false;c.city=undefined;showRegion(false)}
+ if(c.metro){clearRegion();c.metro=false;c.city=undefined;delete c.env;delete c.sheltered;showRegion(false)}
  if(c.city!==city){
   clearWorld()
   city?createCity():create()
@@ -111,7 +114,7 @@ function enter(city){
 const fmt=(k,v)=>k==='a'?'F'+v:k==='t'?v===1?'1″':'1/'+v:k==='ev'?(v>0?'+':'')+v.toFixed(1):k==='focal'?v+' mm':k==='iso'?'ISO '+v:v
 const nearest=(a,n)=>a.reduce((x,y)=>abs(log2(y/n))<abs(log2(x/n))?y:x)
 function meter(){
- let ref=[15680,1881.6,250.88][c.light]
+ let ref=reference(c)
  let power=ref/2**c.ev*c.iso/100
  if(c.mode==='P'){
   c.a=5.6;c.t=nearest(lists.t,power/(c.a*c.a));c.a=nearest(lists.a,sqrtPos(power/c.t))
@@ -124,8 +127,8 @@ function meter(){
 }
 function sqrtPos(n){return Math.sqrt(max(.0001,n))}
 function notice(s){clearTimeout(noticeTimer);$('notice').textContent=s;$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,2350)}
-function save(){try{localStorage.setItem('suntrail.v1',JSON.stringify({done:coastDone,cityDone,city:c.city,sound,high,rate,dynamic}))}catch{}}
-try{let opts=JSON.parse(localStorage.getItem('suntrail.v1'));if(opts){coastDone=opts.done||[];cityDone=opts.cityDone||[];firstCity=opts.city??true;sound=opts.sound??true;high=opts.high??true;if(typeof opts.dynamic==="boolean")dynamic=opts.dynamic;rate=clamp(Number(opts.rate)||1,.25,1.5)}}catch{}
+function save(){try{localStorage.setItem('suntrail.v1',JSON.stringify({done:coastDone,cityDone,city:c.city,sound,high,rate,dynamic,sky}))}catch{}}
+try{let opts=JSON.parse(localStorage.getItem('suntrail.v1'));if(opts){sky=validSky(opts.sky);coastDone=opts.done||[];cityDone=opts.cityDone||[];firstCity=opts.city??true;sound=opts.sound??true;high=opts.high??true;if(typeof opts.dynamic==="boolean")dynamic=opts.dynamic;rate=clamp(Number(opts.rate)||1,.25,1.5)}}catch{}
 function openDB(){
  if(!window.indexedDB)return
  let req=indexedDB.open('suntrail-pictures',1)
@@ -155,8 +158,8 @@ function update(){
  $('region').dataset.map=(hongkong?'香港':shenzhen?'深圳':'LA')+' 1∶1'
  $('region').textContent=c.metro?cityName:c.city?'洛杉矶':'海岸'
  $('area').textContent=c.metro?cityName:c.city?'洛杉矶':'白帆海岸'
- $('time').textContent=times[c.light]
- $('weather').innerHTML=icon(['sun','sunset','moon'][c.light])
+ $('time').textContent=caption(c)
+ $('weather').innerHTML=icon((c.metro&&[null,'cloud','mist','drizzle','thunder','cloud'][skies.indexOf(c.env?.label)])||['sun','sunset','moon'][c.light])
  $('mode').querySelector('b').textContent=c.mode;$('mode').querySelector('span').textContent=modes[c.mode]
  for(let k of ['a','t','iso','focal']){
   let b=k==='focal'?$('focal'):document.querySelector('[data-key='+k+']')
@@ -338,18 +341,70 @@ function zoom(dir){
  if(next!=null)setKey('focal',next)
 }
 let homeSpot=spots[0],homeAir=true
+function syncSky(){
+ const next=conditions(sky,skyTime,reduced)
+ skyChanged=c.env?.key!==next.key
+ c.env=next;c.light=next.light
+}
+function fixedLight(light){
+ sky=validSky({minute:presets[light]});skyTime=0;climateAt=-1
+ syncSky();paused=false;motionUI();save();dirty=true;update();closeAll()
+}
+function atmosphere(){
+ const s={...sky}
+ const choices=(pairs,attr)=>pairs.map(([v,name])=>'<button data-'+attr+'="'+v+'">'+name+'</button>').join('')
+ modal('时间与天气','<div class="climate">'+
+  '<div class="clockFace"><output id="solarTime"></output><span id="solarPhase"></span></div>'+
+  '<input id="solar" aria-label="当地时间" type="range" min="0" max="1439" step="1" value="'+floorMinute(s.minute)+'">'+
+  '<div class="climateGroup hours">'+choices(hours,'hour')+'</div>'+
+  '<h3>昼夜循环</h3><div class="climateGroup">'+choices([[0,'固定'],[4,'4 分钟'],[12,'12 分钟'],[30,'30 分钟']],'speedday')+'</div>'+
+  '<small>选择游戏里一天的实际时长。菜单打开时，时间暂停。</small>'+
+  '<h3>天气</h3><div class="climateGroup climates">'+choices(skies.map((name,i)=>[i,name]),'climate')+'</div>'+
+  '<small>自动变化会依次经历云雨、放晴和薄雾。雷雨有短暂的天空亮光。</small>'+
+  '<div class="climateActions"><button id="localSky">跟随机位</button><button class="primary" id="applySky">应用时间与天气</button></div>'+
+  '<button id="rainTake" class="line">雨夜慢门<span>22:00 · 1 秒 · ISO 100</span></button>'+
+  '<small>'+(dynamic?'对准车道，在车灯经过时按快门。暂停后可拍清晰的对照照片。':'动态模式已关。在游戏设置里开启后，可以拍车灯轨迹。')+'</small></div>')
+ function floorMinute(t){return Math.floor(t)}
+ function refresh(){
+  $('solar').value=floorMinute(s.minute)
+  $('solarTime').textContent=hhmm(s.minute)
+  $('solarPhase').textContent=period(s.minute)+' · '+skies[s.weather]
+  $('solar').setAttribute('aria-valuetext',hhmm(s.minute))
+  for(const [key,n] of [['hour',floorMinute(s.minute)],['speedday',s.rate],['climate',s.weather]]){
+   all('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset[key]===n)))
+  }
+ }
+ $('solar').oninput=e=>{s.minute=+e.target.value;refresh()}
+ for(const [key,name] of [['hour','minute'],['speedday','rate'],['climate','weather']]){
+  all('[data-'+key+']').forEach(b=>b.onclick=()=>{s[name]=+b.dataset[key];refresh()})
+ }
+ function apply(opt){
+  sky=opt;skyTime=0;climateAt=-1;paused=false
+  syncSky();motionUI();update();save();closeAll();dirty=true
+  notice(caption(c)+(sky.rate?' · '+sky.rate+' 分钟一天':''))
+ }
+ $('applySky').onclick=()=>apply({...s,fixed:true})
+ $('localSky').onclick=()=>apply(validSky({minute:presets[homeSpot.light]??720}))
+ $('rainTake').onclick=()=>{
+  Object.assign(c,{t:1,iso:100,mode:'S',ev:0})
+  apply({minute:1320,weather:3,rate:0,fixed:true})
+ }
+ refresh()
+}
+function hasWeatherMotion(){
+ return !!(sky.rate||sky.weather===6||!reduced&&sky.weather&&sky.weather!==5)
+}
 function motionUI(){
  const on=c.metro&&dynamic
- $('cityMotion').hidden=!c.metro
- $('motionSwitch').setAttribute('aria-checked',String(dynamic))
- $('pauseCity').hidden=!on
+ $('cityMotion').hidden=!c.metro||!dynamic&&!hasWeatherMotion()
+ $('pauseCity').hidden=$('cityMotion').hidden
  $('pauseCity').setAttribute('aria-pressed',String(paused))
  $('pauseCity').setAttribute('aria-label',$('pauseCity').title=paused?'继续城市动态':'暂停城市动态')
  if(!on){
-  motion?.releaseMotion();paused=false;wasPopulated=false
+  motion?.releaseMotion();wasPopulated=false
  }else if(!motion&&!loadingMotion){
   // Do not hold the first static view, the practice scenes or the worker on this import.
-  loadingMotion=import('./citymotion.js?v=22').then(m=>{motion=m;dirty=true}).catch(()=>{
+  loadingMotion=import('./citymotion.js?v=23').then(m=>{motion=m;dirty=true}).catch(()=>{
    loadingMotion=null;dynamic=false;motionUI();notice('动态场景加载失败，点击开关可重试')
   })
  }
@@ -362,8 +417,13 @@ function compose(quality,fast=false,animationOnly=false){
  const active=c.metro&&dynamic&&motion
  const actors=active?motion.movingMesh(c,cityTime,high?110:57):null
  // Bound the software preview cost. Saved photos always use full resolution.
- const economy=active&&!gpuPreview()&&!paused&&quality!==2
- if(!animationOnly||actors||wasPopulated)draw(c,economy?-1:quality,fast,actors)
+ const economy=c.metro&&(active||hasWeatherMotion())&&!gpuPreview()&&!paused&&quality!==2
+ if(!animationOnly||actors||wasPopulated||skyChanged)draw(c,economy?-1:quality,fast,actors)
+ if(c.metro){
+  if(c.env?.rain)c.sheltered=!!indoor()
+  weatherLayer(c,skyTime,quality===2,paused||reduced)
+ }
+ skyChanged=false
  wasPopulated=!!actors
 }
 function showRegion(value){
@@ -403,7 +463,7 @@ function switchCity(target,restore){
    url.searchParams.set('restore','1')
   }catch{return notice('浏览器无法暂存跨城机位')}
  }
- location.assign(url)
+ save();location.assign(url)
 }
 function retakePoint(t){
  return {name:t.location,x:t.x,z:t.z,h:t.height,yaw:t.yaw,pitch:t.pitch,focal:t.focal,light:t.light,restore:t}
@@ -438,13 +498,13 @@ function openBrief(b){
  const r=b.room,inside=r&&indoor()===r
  const entries=b.steps.map((s,i)=>'<button class="line briefStep" data-step="'+i+'"><strong>'+(stamped(b,i)?'✓ ':i+1+'　')+stepHint(s)+'</strong><span>前往 '+icon('right')+'</span></button>').join('')
  const room=r?'<button class="primary venue" id="venue">'+(inside?'返回'+spots[r.outside].name.split(' · ')[1]:'进入'+r.name.split(' · ')[1])+'</button>':''
- modal(b.title+' · '+count(b)+'/2',room+'<p>拍一组对照照片，两张都满足条件即可集齐。点下方任意一项前往机位。'+(r?'进屋后可沿中间通道走到'+(r.kind==='film'?'店门口':'观景栏杆')+'，也可直接前往窗边。':'第二张要自己拉近焦距。')+'</p>'+entries+'<div class="lighting">'+times.map((t,i)=>'<button data-tone="'+i+'" aria-pressed="'+(i===c.light)+'">'+t+'</button>').join('')+'</div><button id="moreBriefs" class="line">全部城市委托 '+icon('right')+'</button>')
+ modal(b.title+' · '+count(b)+'/2',room+'<p>拍一组对照照片，两张都满足条件即可集齐。点下方任意一项前往机位。'+(r?'进屋后可沿中间通道走到'+(r.kind==='film'?'店门口':'观景栏杆')+'，也可直接前往窗边。':'第二张要自己拉近焦距。')+'</p>'+entries+'<div class="lighting">'+times.map((t,i)=>'<button data-tone="'+i+'" aria-pressed="'+(presets[i]===sky.minute&&!sky.rate&&!sky.weather)+'">'+t+'</button>').join('')+'</div><button id="moreBriefs" class="line">全部城市委托 '+icon('right')+'</button>')
  if(r)$('venue').onclick=()=>travel(spots[inside?r.outside:r.id])
- all('[data-tone]').forEach(btn=>btn.onclick=()=>{c.light=+btn.dataset.tone;dirty=true;update();closeAll()})
+ all('[data-tone]').forEach(btn=>btn.onclick=()=>{fixedLight(+btn.dataset.tone)})
  all('[data-step]').forEach(btn=>btn.onclick=()=>{
   const s=b.steps[+btn.dataset.step],p=s.spot.room?roomView(r,true):{...s.spot}
   if(!p.room)p.focal=min(32,p.focal)
-  if(s.light!=null)p.light=s.light
+  if(s.light!=null){p.light=s.light;p.forceLight=true}
   travel(p)
  })
  $('moreBriefs').onclick=briefList
@@ -475,15 +535,16 @@ function recordPair(result){
 }
 function regionPicker(){
  const tabs='<div class="sceneTabs"><button data-city="metro" aria-pressed="'+(region==='metro')+'">洛杉矶</button><button data-city="sz" aria-pressed="'+shenzhen+'">深圳</button><button data-city="hk" aria-pressed="'+hongkong+'">香港</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
- const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(i===c.light)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
+ const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(presets[i]===sky.minute&&!sky.rate&&!sky.weather)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
  const first=shenzhen?64:70,previous=shenzhen?60:67
  const ordered=hongkong?spots:[...spots.slice(first),...spots.slice(previous,first),...spots.slice(0,previous)]
  const list=ordered.map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(hongkong?'hk':shenzhen?'sz':'earth')+p.id+'.jpg?v=19" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.room?'可进入':p.h?p.h+' m':'地面')+'</em></button>').join('')
  const filter='<div class="spotFilter"><button type="button" id="toBriefs">委托</button><button type="button" id="mallOnly" aria-pressed="false">商圈</button><input id="findSpot" type="search" enterkeyhint="search" aria-label="搜索取景机位" placeholder="搜机位，如 '+(hongkong?'维港、旺角':shenzhen?'坪洲、COCO':'LAX、格罗夫')+'"><small id="spotCount" aria-live="polite">'+spots.length+' 个机位</small></div>'
- modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(hongkong?'搜地标、街区、坐标':shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button>'+(hongkong?'<button id="ferryTrip" class="line">维港渡轮 · 钟楼、甲板、中环码头 '+icon('right')+'</button>':'')+filter+'<div class="destinations">'+list+'</div><p id="emptySpots" hidden>没有匹配的机位，可以在大地图搜街名和坐标。</p><p class="atlasNote">'+(hongkong?'香港采用实地坐标和简化街区，不适合导航。':'')+'机位图为游戏内取景。搜索“室内”可找到开放的场景。点取景画面上方的互动按钮，查看组照委托或返回街区。'+(shenzhen?'地图中虚线为地下轨道，列车为静态模型。':'')+'</p>'+credit)
+ modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="atmosphere" class="line">时间与天气<span>'+caption(c)+(sky.rate?' · 循环':'')+' '+icon('right')+'</span></button>'+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(hongkong?'搜地标、街区、坐标':shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button>'+(hongkong?'<button id="ferryTrip" class="line">维港渡轮 · 钟楼、甲板、中环码头 '+icon('right')+'</button>':'')+filter+'<div class="destinations">'+list+'</div><p id="emptySpots" hidden>没有匹配的机位，可以在大地图搜街名和坐标。</p><p class="atlasNote">'+(hongkong?'香港采用实地坐标和简化街区，不适合导航。':'')+'机位图为游戏内取景。搜索“室内”可找到开放的场景。点取景画面上方的互动按钮，查看组照委托或返回街区。'+(shenzhen?'地图中虚线为地下轨道，列车为静态模型。':'')+'</p>'+credit)
  dialog.className='atlas earthPicker'
  const input=$('findSpot'),cards=all('[data-real]'),mall=$('mallOnly')
  let onlyMalls=false
+ $('atmosphere').onclick=atmosphere
  $('toBriefs').onclick=briefList
  mall.onclick=()=>{
   onlyMalls=!onlyMalls
@@ -510,7 +571,7 @@ function regionPicker(){
  $('bayPractice').onclick=()=>locationMenu(false)
  $('panCity').onclick=mapNow
  if(hongkong)$('ferryTrip').onclick=crossing
- all('[data-sky]').forEach(b=>b.onclick=()=>{c.light=+b.dataset.sky;update();dirty=true;closeAll()})
+ all('[data-sky]').forEach(b=>b.onclick=()=>{fixedLight(+b.dataset.sky)})
  all('[data-real]').forEach(b=>b.onclick=()=>travel(spots[+b.dataset.real]))
 }
 async function travel(p,air=!!p.h,initial=false){
@@ -547,6 +608,14 @@ async function travel(p,air=!!p.h,initial=false){
  task=-1;done=cityDone;lessons=cityLessons;stations=cityNames;place=0
  const focal=p.focal??c.focal
  Object.assign(c,{metro:true,city:true,flying:false,x,z,yaw,pitch:air?(p.h?p.pitch:-.41):min(.14,max(-.1,p.pitch??.03)),focal:(p.id!=null||p.shop||p.rail||p.gate||p.building)&&innerWidth<innerHeight?max(13,round(focal*.66)):focal,light:p.light??c.light,mode:'P',a:5.6,t:500,iso:100,ev:0,oceanSun:false})
+ if(p.restore?.env){
+  const e=p.restore.env
+  sky=validSky({fixed:true,minute:e.minute,weather:skies.indexOf(e.label)})
+  skyTime=p.restore.weatherTime||0
+ }else if(p.forceLight){
+  sky=validSky({minute:presets[p.light]});skyTime=0
+ }else if(!sky.fixed&&p.light!=null)sky.minute=presets[p.light]
+ syncSky();climateAt=-1
  let landing
  if(!air)landing=land(c)
  if(air||landing==='home')takeOff(c,p.h||86,air?c.pitch:-.41)
@@ -564,7 +633,7 @@ async function travel(p,air=!!p.h,initial=false){
  travelUI();currentStreet();drawMini(c);update();save()
  if(!initial){
   // Show the new scene before taking the loading layer away.
-  compose(high?1:-1);fly(c,clock,false);dirty=false
+  compose(high?1:-1);dirty=false
   ready=wasReady;$('start').hidden=true
   notice(landing==='home'?'附近没有可站立的地面，已切到航拍':landing==='near'?'已落到附近的空地':p.name+' · '+(air?'航拍':'地面'))
  }
@@ -665,7 +734,7 @@ function help(){
 function settings(){
  let sw=(k,name,v)=>'<button class="line" role="switch" aria-checked="'+v+'" id="'+k+'">'+name+'<span class="switch '+(v?'yes':'')+'"></span></button>'
  const keyboard=desktop.matches?sw('showKeys','按键提示',kb.hints)+'<button class="line" id="editKeys">键位设置<span>修改键位 '+icon('right')+'</span></button>':''
- modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+keyboard+(c.metro?sw('liveCity','动态模式',dynamic)+'<p class="motionTip">道路上有行人和车辆。取景时可暂停动态，调整镜头后再拍。关闭可减轻设备负担。</p>':'')+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
+ modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+keyboard+(c.metro?sw('liveCity','动态模式',dynamic)+'<p class="motionTip">控制三座城市的行人、车流和动态场景。取景时可暂停。时间与天气在顶部地点菜单里调整。</p>':'')+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
  if(desktop.matches){
   $('showKeys').onclick=()=>{
    toggleHints()
@@ -744,15 +813,25 @@ function shoot(){
  $('flash').animate([{opacity:0},{opacity:.9,offset:.17},{opacity:0}],{duration:320})
  requestAnimationFrame(()=>{
   try{
-   trackFocus();compose(2);fly(c,clock,!c.city&&task===3,true)
-   let result=judge(),p={id:Date.now(),src:capture(),...result,info:{...c,region,height:c.flying?altitude(c):0,location:spot||stations[place]},task}
+   trackFocus()
+   const seq=c.metro&&dynamic&&motion?.exposureSequence(c,cityTime,high?110:57,paused)
+   let composite
+   if(c.metro&&c.env?.rain)c.sheltered=!!indoor()
+   if(seq){
+    composite=longExposure(c,seq)
+    weatherLayer(c,skyTime,true,reduced)
+   }else{
+    compose(2)
+    if(!c.metro)fly(c,clock,!c.city&&task===3,true)
+   }
+   let result=judge(),p={id:Date.now(),src:capture(composite),...result,info:{...c,weatherTime:skyTime,stack:seq?.length||1,region,height:c.flying?altitude(c):0,location:spot||stations[place]},task}
    if(result.pass&&task>=0&&!done.includes(task)){done.push(task);save();update()}
    recordPair(p);store(p);review(p,true)
   }finally{shooting=false;dirty=true}
  })
 }
 function review(p,fresh){
- let t=p.info,ex=[(t.location||'白帆海岸').replace(/[<>&]/g,'')+(t.height?' · 航拍 '+t.height.toFixed(1)+' m':''),t.focal+' mm',fmt('a',t.a),fmt('t',t.t)+(t.t===1?'':' s'),'ISO '+t.iso,times[t.light]].join('</span><span>')
+ let t=p.info,ex=[(t.location||'白帆海岸').replace(/[<>&]/g,'')+(t.height?' · 航拍 '+t.height.toFixed(1)+' m':''),t.focal+' mm',fmt('a',t.a),fmt('t',t.t)+(t.t===1?'':' s'),'ISO '+t.iso,caption(t)+(t.stack>1?' · 慢门':'')].join('</span><span>')
  let next=fresh&&p.task>=0&&p.pass
  modal(fresh?'拍摄回放':'照片详情','<img class="result" alt="本次拍摄的风景" src="'+p.src+'"><div class="exif"><span>'+ex+'</span></div><div class="review"><h3>'+p.title+'</h3><div class="stars" aria-label="'+p.stars+' 星">'+[1,2,3].map(k=>'<i class="'+(k<=p.stars?'gold':'')+'">'+icon('star')+'</i>').join('')+'</div></div><p>'+p.text+'</p><div class="row">'+(!fresh?'<button class="mini" id="remove" aria-label="删除照片">'+icon('trash')+'</button>':'')+'<a class="secondary" download="Suntrail-'+p.id+'.jpg" href="'+p.src+'">'+icon('save')+'保存照片</a><button class="secondary" id="again">'+(fresh?'继续拍摄':'返回相册')+'</button>'+(fresh&&p.task>=0?'<button class="primary" id="next">'+(next?p.task===lessons.length-1?'自由拍摄':'下一关':'查看提示')+'</button>':'')+'</div>',true)
  if(t.metro&&Number.isFinite(t.x)&&Number.isFinite(t.z)){
@@ -783,7 +862,7 @@ function compare(i,j){
  let a=photos[i],b=photos[j]
  function card(row,idx,side){
   let t=row.info
-  let options=photos.map((p,k)=>'<option value="'+k+'" '+(idx===k?'selected':'')+' '+(k===(idx===i?j:i)?'disabled':'')+'>照片 '+(photos.length-k)+' · '+times[p.info.light]+'</option>').join('')
+  let options=photos.map((p,k)=>'<option value="'+k+'" '+(idx===k?'selected':'')+' '+(k===(idx===i?j:i)?'disabled':'')+'>照片 '+(photos.length-k)+' · '+caption(p.info)+'</option>').join('')
   return '<section><select id="pick'+side+'" aria-label="选择照片 '+side+'">'+options+'</select><img alt="对比照片 '+side+'" src="'+row.src+'"><div class="exif"><span>'+t.focal+' mm</span><span>'+fmt('a',t.a)+'</span><span>'+fmt('t',t.t)+'</span><span>ISO '+t.iso+'</span></div></section>'
  }
  let u=a.info,v=b.info
@@ -908,9 +987,8 @@ function connect(){
 
  $('gridToggle').onclick=()=>{grid=!grid;update()};$('help').onclick=help;$('settings').onclick=settings
  $('mapOpen').onclick=mapNow;$('radar').onclick=mapNow
- $('motionSwitch').onclick=()=>{toggleMotion();notice(dynamic?'动态模式已开启':'已切换到静态城市')}
  $('pauseCity').onclick=()=>{
-  if(!dynamic||!c.metro)return
+  if(!c.metro||!dynamic&&!hasWeatherMotion())return
   paused=!paused;motionUI();dirty=true
   notice(paused?'城市已暂停 · 仍可走动和拍照':'城市动态已继续')
  }
@@ -1135,13 +1213,26 @@ function walk(dt){
  moved=true;dirty=true;movement=performance.now()
 }
 function loop(t){
- let dt=clamp((t-last)/1000,0,.11);last=t
+ const elapsed=clamp((t-last)/1000,0,.5),dt=min(elapsed,.11);last=t
  if(!shooting&&!dialog.open&&ready&&!document.hidden){
   clock+=dt;syncInput()
   if(c.metro)followRegion(c,()=>{dirty=true;currentStreet()},()=>notice('街区暂未载入，正在重试'),velocityX,velocityZ)
   let fast=t-movement<142
   if(!fast&&busy)dirty=true
-  const active=c.metro&&dynamic&&motion&&!paused
+  const active=c.metro&&!paused&&(dynamic&&motion||hasWeatherMotion())
+  if(active){
+   skyTime+=elapsed;advance(sky,elapsed)
+   const cadence=sky.rate?min(.5,sky.rate/24):sky.weather===4||sky.weather===6?.24:1.5
+   if(skyTime-climateAt>=cadence||climateAt<0){
+    climateAt=skyTime
+    const old=c.env
+    syncSky()
+    if(skyChanged){
+     if(old?.clock!==c.env.clock||old?.label!==c.env.label||abs(old.brightness-c.env.brightness)>.001)update()
+     dirty=true
+    }
+   }
+  }
   const interval=gpuPreview()?(high?1000/30:50):1000/15
   if(dirty||active&&t-lastCityFrame>=interval-.5){
    // Freeze the exact last displayed instant for pause, autofocus and shutter.
@@ -1182,7 +1273,7 @@ async function init(){
    }catch{}
    try{await travel(p,!!p.h,true)}catch(e){
     console.warn('City startup failed',e)
-    clearRegion();c.metro=false;c.city=undefined;showRegion(false);fallback=true
+    clearRegion();c.metro=false;c.city=undefined;delete c.env;delete c.sheltered;showRegion(false);fallback=true
    }
   }
   $('loadStage').textContent='正在准备天空与街景贴图…'
@@ -1195,7 +1286,7 @@ async function init(){
   }
   initPreview(()=>{dirty=true});connect();resize()
   try{openDB()}catch{}
-  compose(high?1:-1);fly(c,0,false);ready=true;$('start').hidden=true;dirty=false;requestAnimationFrame(loop)
+  compose(high?1:-1);if(!c.metro)fly(c,0,false);ready=true;$('start').hidden=true;dirty=false;requestAnimationFrame(loop)
  }catch(e){console.error(e);$('start').innerHTML='<p>相机未能加载，请刷新重试。</p><button class="primary">重新加载</button>';$('start').querySelector('button').onclick=()=>location.reload()}
 }
 init()

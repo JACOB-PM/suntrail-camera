@@ -1,6 +1,7 @@
-import {airliner,jet} from './airliner.js?v=22'
+import {rainfall,reference} from './climate.js?v=23'
+import {airliner,jet} from './airliner.js?v=23'
 import {defocus,lensScale,radius} from './optics.js?v=14'
-import {clamp,render,project,pick,pickMany,view,enableGPU,disableGPU} from './engine.js?v=22'
+import {clamp,render,project,pick,pickMany,view,releaseBackdrop,enableGPU,disableGPU} from './engine.js?v=23'
 import {previewSize} from './camera.js?v=14'
 const {sin,cos,abs,min,max,round,sqrt,log2,PI}=Math
 const scene=document.querySelector('#scene'),birds=document.querySelector('#birds')
@@ -16,16 +17,16 @@ export function initPreview(onLoss){
   e.preventDefault();disableGPU();live=false;mem=null;display.remove();scene.hidden=false;onLoss()
  })
 }
-export function exposure(c){return log2(c.iso/100*[15680,1881.6,250.88][c.light]/(c.a*c.a*c.t))}
+export function exposure(c){return log2(c.iso/100*reference(c)/(c.a*c.a*c.t))}
 export function focusAt(x,y){
  let d=pick(x,y)
  if(jet&&Math.hypot(x-jet.x,y-jet.y)<.1)d=jet.dist
  for(let b of visible)if(Math.hypot(x-b.x,y-b.y)<.044)d=b.dist
  return d
 }
-export function capture(){
+export function capture(accumulated){
  let c=document.createElement('canvas');c.width=scene.width;c.height=scene.height
- let g=c.getContext('2d');g.drawImage(live?display:scene,0,0);g.drawImage(birds,0,0,c.width,c.height)
+ let g=c.getContext('2d');g.drawImage(accumulated||(live?display:scene),0,0);g.drawImage(birds,0,0,c.width,c.height)
  return c.toDataURL('image/jpeg',.93)
 }
 function processImage(c,fast){
@@ -69,15 +70,15 @@ function processImage(c,fast){
  return img
 }
 export function gpuPreview(){return live}
-export function draw(c,quality=1,moving=false,actors=null){
+export function draw(c,quality=1,moving=false,actors=null,integrating=false){
  const w=innerWidth,h=innerHeight
  // Same sensor resolution, geometry and textures while panning and stationary.
  const [width,height]=previewSize(w,h,quality===1,quality===2)
  if(scene.width!==width||scene.height!==height){
   scene.width=width;scene.height=height;temp=null
  }
- const key=[c.city,c.oceanSun,c.light,width,height,c.x,c.y,c.z,c.yaw,c.pitch,c.focal].join()
- if(live||actors||key!==mem){live=render(width,height,c,exposure(c),actors,!moving&&quality!==2);mem=actors?null:key}
+ const key=[c.city,c.oceanSun,c.light,width,height,c.x,c.y,c.z,c.yaw,c.pitch,c.focal,c.env?.key].join()
+ if(integrating||live||actors||key!==mem){live=render(width,height,c,exposure(c),actors,!moving&&(integrating||quality!==2),integrating);mem=actors||integrating?null:key}
  scene.hidden=live
  display.hidden=!live
  if(!live){
@@ -85,6 +86,52 @@ export function draw(c,quality=1,moving=false,actors=null){
   ctx.putImageData(processImage(c,moving),0,0)
  }
  if(birds.width!==width||birds.height!==height){birds.width=width;birds.height=height}
+}
+// Average actual subject poses over the shutter interval. Reuse a single
+// accumulation canvas and one streamed mesh regardless of exposure length.
+// Software path integrates the sensor first. Apply gain, grain and the
+// lens once, using the middle sample for focus depth. Up to 16 samples
+// fit in two 16-bit lanes for red/blue and one lane for green.
+function exposeSensor(c,sequence){
+ const [w,h]=previewSize(innerWidth,innerHeight,false,true)
+ const n=sequence.length,mid=n>>1,rb=new Uint32Array(w*h),green=new Uint16Array(w*h)
+ mem=null
+ if(scene.width!==w||scene.height!==h){scene.width=w;scene.height=h;temp=null}
+ if(birds.width!==w||birds.height!==h){birds.width=w;birds.height=h}
+ try{
+  for(let i=0;i<n;i++){
+   render(w,h,c,0,sequence.frame((mid+i+1)%n),true,true)
+   const pixels=view().pix
+   for(let j=0;j<pixels.length;j++){
+    const v=pixels[j]
+    rb[j]+=v&0xff00ff;green[j]+=(v>>>8)&255
+   }
+  }
+  const pixels=view().pix
+  for(let j=0;j<pixels.length;j++){
+   const v=rb[j]
+   pixels[j]=0xff000000|Math.round((v&65535)/n)|Math.round(green[j]/n)<<8|Math.round((v>>>16)/n)<<16
+  }
+ }finally{releaseBackdrop()}
+ temp??=ctx.createImageData(w,h)
+ ctx.putImageData(processImage(c,false),0,0)
+ return scene
+}
+export function longExposure(c,sequence){
+ if(!live)return exposeSensor(c,sequence)
+ const output=document.createElement('canvas')
+ let g
+ for(let i=0;i<sequence.length;i++){
+  draw(c,2,false,sequence.frame(i),true)
+  if(!i){output.width=scene.width;output.height=scene.height;g=output.getContext('2d',{alpha:false})}
+  g.globalAlpha=1/(i+1)
+  g.drawImage(live?display:scene,0,0)
+ }
+ return output
+}
+export function weatherLayer(c,t,still=false,hold=false){
+ bc.clearRect(0,0,birds.width,birds.height)
+ rainfall(bc,birds.width,birds.height,c,t,still,hold)
 }
 export let visible=[]
 const flock=[[0,14,23,1.8],[4.4,14.9,26,1.33],[-3.6,15.7,29,1.58],[7.6,14.1,31,1.1],[-9.2,15.4,33,1.16],[11.6,13.2,37,1.26]]

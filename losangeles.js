@@ -1,8 +1,8 @@
 import {avenues,streets,wet,streetHeight,footprints,recordPlot} from './layout.js?v=14'
-import {districts} from './districts.js?v=22'
+import {districts} from './districts.js?v=23'
 // A compact, continuous, walkable interpretation of greater Los Angeles.
 // The ocean lies to -Z, the hills to -X, the city core to +Z.
-import {quad,face,finish,rand,blend,tint,unit,add,sub,cross,mul,clamp,value} from './engine.js?v=22'
+import {quad,face,finish,rand,blend,tint,unit,add,sub,cross,mul,clamp,value} from './engine.js?v=23'
 const {PI,sin,cos,hypot,abs,min,max,sqrt,floor,exp}=Math,T=PI*2
 const R=(a,b)=>a+rand()*(b-a),one=a=>a[floor(rand()*a.length)]
 const ink=0x203044,cream=0xffedce,neon=0xff385d,warm=0xffce64,mint=0x20e8db,metal=0x84959a

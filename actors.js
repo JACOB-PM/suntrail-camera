@@ -142,6 +142,18 @@ export function actorMesh(){
    else if(a.kind==='plane')plane(a.id)
    else vehicle(a.id,a.kind,a.distance<44,a.distance>147,a.hk,a.night)
   },
+  // Head and tail lamps sweep narrow quads in world space. The normal
+  // depth buffer clips these strips against buildings and nearer traffic.
+  trail(a,b,wet){
+   const bus=a.kind==='bus',w=.359*(bus?2.43:1.86),d=bus?5.23:2.265
+   for(const end of [-1,1])for(const s of [-1,1]){
+    const Q=(p,h,u=s*w)=>[p.x+u*p.uz+end*d*p.ux,p.y+h+end*d*p.grade,p.z+end*d*p.uz-u*p.ux]
+    const col=0x4000000|(end>0?0xffedb1:0xff2718)
+    quad(Q(a,.546),Q(a,.682),Q(b,.682),Q(b,.546),col)
+    quad(Q(a,.61,s*w-.074),Q(a,.61,s*w+.074),Q(b,.61,s*w+.074),Q(b,.61,s*w-.074),col)
+    if(wet>.5)quad(Q(a,.046,s*w-.06),Q(a,.046,s*w+.06),Q(b,.046,s*w+.06),Q(b,.046,s*w-.06),0x4000000|(end>0?0xdbad6b:0xbf3925))
+   }
+  },
   finish(c){
    if(!n)return null
    return {center:[c.x,c.y,c.z],rad:10000,verts:verts.subarray(0,n*9),cols:cols.subarray(0,n)}

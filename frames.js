@@ -1,5 +1,5 @@
-import {quad,tint} from './engine.js?v=22'
-import {inscription} from './storefronts.js?v=22'
+import {quad,tint} from './engine.js?v=23'
+import {inscription} from './storefronts.js?v=23'
 // Local u follows the road / rail. Positive v is on the right of forward travel.
 export function frame(x,y,z,a,grade=0){
  const c=Math.cos(a),s=Math.sin(a)
@@ -9,7 +9,7 @@ export function frame(x,y,z,a,grade=0){
   let A=P(l,f,h),B=P(r,f,h),C=P(r,b,h),D=P(l,b,h),E=P(l,f,t),F=P(r,f,t),G=P(r,b,t),I=P(l,b,t)
   quad(A,B,F,E,col,kind);quad(D,C,G,I,tint(col,.84),kind)
   quad(B,C,G,F,tint(col,.74),kind);quad(A,D,I,E,tint(col,.92),kind)
-  quad(A,B,C,D,tint(col,.52));quad(E,F,G,I,tint(col,1.13))
+  quad(A,B,C,D,tint(col,.52));quad(E,F,G,I,tint(col,1.13),kind===1?1:0)
  }
  const sign=(name,u,v,h,H,col,m=4)=>inscription(name,...P(u,v,h),v>0?a:a+Math.PI,H,col,m)
  function roof(local,u,v,h,w,d,solid=false){

@@ -17,7 +17,7 @@ global.fetch=async url=>{
 }
 let delivered
 global.self={postMessage(msg){delivered=msg}}
-await import('../metro-worker.js?v=22')
+await import('../metro-worker.js?v=23')
 await self.onmessage({data:{warm:true}})
 await self.onmessage({data:{id:3,x:sz?-14024:process.argv[2]==='hk'?4537:12655,z:sz?-9245:process.argv[2]==='hk'?-7435:1541}})
 assert.equal(delivered.error,undefined)
@@ -25,7 +25,7 @@ assert.equal(delivered.id,3)
 assert.ok(delivered.frame.tris>100000)
 for(const key of ['dem.bin','land.bin','grades.bin','towers.bin','index.json'])assert.equal(requests.get(key),1,key)
 console.log(process.argv[2],delivered.frame.tris,'triangles, one request per shared data file')
-const {requestFrame,clearRegion}=await import('../range.js?v=22')
+const {requestFrame,clearRegion}=await import('../range.js?v=23')
 let timer,terminated=false,w
 globalThis.Worker=class{
  constructor(){w=this}

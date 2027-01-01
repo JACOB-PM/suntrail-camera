@@ -17,6 +17,9 @@ uniform vec4 rotation;
 uniform sampler2D noiseMap;
 uniform sampler2D skyMap;
 uniform int lightMode;
+uniform vec4 sunWeights; // day, gold, blue (including night), night
+uniform vec4 weather; // clouds, extinction, flash, rain
+uniform vec4 solar; // sun x, sun y, lamp fraction, cloud offset
 uniform float gain;
 uniform float grain;
 out vec4 outColor;
@@ -55,10 +58,22 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
  kind=mod(kind,10.);
  bool lit=abs(kind-4.)<.5;
  bool sea=city==2;
+ bool timed=regional&&sunWeights.x>=0.;
+ float day=sunWeights.x,gold=sunWeights.y,night=sunWeights.w,blue=sunWeights.z-night;
+ float mist=1.-.28*night-.46*sunWeights.z;
+ float cloud=weather.x;
  if(sky){
   vec3 v=normalize(dir);
   float h=v.y,clouds=clamp((rgb.r-93.-83.*max(0.,.32-h))*.0075,0.,1.);
-  if(lightMode==1){
+  if(timed){
+   float d=max(0.,2.-2.*dot(v,vec3(solar.xy,.13)));
+   float t=clamp((h-.025)*1.91,0.,1.),q=clamp((h-.42)*2.05,0.,1.),glow=1./(1.+26.*d);
+   float u=pow(1.-clamp(h*1.82,0.,1.),3.);
+   vec3 orange=vec3(260.-117.*t-95.*q+clouds*(84.*t-26.)+147.*glow,173.-84.*t+4.*q+clouds*(86.*t-37.)+95.*glow*glow,84.+95.*t-25.*q+clouds*45.-36.*glow*glow);
+   rgb=day*rgb+gold*orange+blue*(vec3(18,34,85)+vec3(181,66,64)*u+clouds*vec3(19,18,31))+night*(vec3(6,13,33)+vec3(21,24,22)*u+clouds*vec3(6,7,14));
+   if(solar.y>-.02&&d<.00136)rgb=vec3(315,270,211);
+   rgb=mix(rgb,(125.+58.*clouds+66.*(1.-t)-45.*weather.w)*mist*vec3(.94,1.,1.11),cloud)+weather.z*vec3(61,70,89);
+  }else if(lightMode==1){
    vec2 sun=regional?vec2(v.z-.13,v.y-.11):v.xy+(sea?vec2(-.26,.125):vec2(.119,-.277))*v.z;
    float d=(regional?-v.x:sea?-v.z:v.z)>0.?dot(sun,sun):5.;
    float t=clamp((h-.025)*1.91,0.,1.),q=clamp((h-.42)*2.05,0.,1.),glow=1./(1.+26.*d),f=glow*glow;
@@ -111,7 +126,7 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
     else{
      rgb=mix(vec3(27,52,69),vec3(95,128,152),n);
      if((uv.x<.46&&n>.61)||(uv.x>.66&&n<.24))rgb+=vec3(77,54,34);
-     if(lightMode==2&&n>.68){rgb=vec3(255,186,109);lit=true;}
+     if(timed?n>1.-.32*solar.z:lightMode==2&&n>.68){rgb=vec3(255,186,109);lit=true;}
     }
    }else{
     float skyline=sin(horizontal*.066+pos.y*.011)*.045+noiseAt(vec2(floor(horizontal*.053),0.))*.23;
@@ -121,7 +136,7 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
     rgb=rgb*(.44+.19*n)+reflection*.55;
     if(uv.y<(strip?.31:.165))rgb=strip?base*1.14:rgb*.66;
     else if(uv.y<.197||uv.y>.978)rgb*=.54;
-    else if(lightMode>0&&n>(lightMode==2?.69:.92)){rgb=vec3(252.,169.+75.*n,103.+83.*n);lit=true;}
+    else if(timed?n>1.-.31*solar.z:lightMode>0&&n>(lightMode==2?.69:.92)){rgb=vec3(252.,169.+75.*n,103.+83.*n);lit=true;}
     if(edge<.026)rgb=vec3(40,59,72);
     if(edge<.012||mod(cell.x,5.)==0.&&uv.x<.062)rgb=vec3(178,196,200);
    }
@@ -141,7 +156,7 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
    if(uv.x<(stone?.54:.92)&&uv.y<(stone?.57:.83)){
     float k=.58+.29*n+.17*clamp(pos.y/55.,0.,1.);
     rgb=stone?vec3(42,76,96)+n*vec3(23,29,42):rgb*k+vec3(16,27,40);
-    if(lightMode>0&&n>(lightMode==2?.635:.883)){
+    if(timed?n>1.-.365*solar.z:lightMode>0&&n>(lightMode==2?.635:.883)){
      rgb=vec3(255.,154.+100.*noiseAt(vec2(cell.x+cell.y,0.)),106.+80.*noiseAt(vec2(cell.x,0.)));lit=true;
     }else if(lightMode==1&&kind>6.5&&sin(coord.x*.44+.03*pos.y)>.33)rgb+=vec3(101,46,6);
    }else if(!stone)rgb*=vec3(.53,.54,.63);
@@ -151,15 +166,24 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
   if(!lit){
    if(regional&&!water&&kind<7.5){
     vec3 sun=normalize(lightMode==1?vec3(-1.17,.75,1.64):vec3(-.55,1.,.31));
+    if(timed)sun=vec3(solar.xy,.13);
     float direct=max(0.,dot(normal,sun));
     rgb*=.86+.23*direct+.04*max(0.,normal.y);
    }
-   float shadow=shadowAt(pos)*(lightMode==2?.28:lightMode==1?.94:.85);
+   float shadow=shadowAt(pos)*(timed?(.85-.57*sunWeights.z)*(1.-.71*cloud):lightMode==2?.28:lightMode==1?.94:.85);
    rgb*=vec3(1.035,1.02,.99)-shadow*vec3(.4,.34,.21);
   }
   float range=length(pos-eye)/length(dir);
   float haze=regional?clamp(1.-exp(-range*.00031),0.,.97):clamp((range-27.)/420.,0.,1.);
-  if(lightMode==1){
+  if(timed){
+   if(!lit){
+    float sh=clamp(dot(rgb,vec3(1.))/540.,0.,1.);
+    float refl=water&&dir.x*solar.x>0.?max(0.,1.-abs(incident.z-.13)*6.)*119.*(1.-cloud):0.;
+    vec3 orange=rgb*vec3(.83+.33*sh,.63+.22*sh,.65)+vec3(19,3,24)+refl*vec3(1.,.57,.16);
+    rgb=rgb*day+orange*gold+(rgb*vec3(.31,.37,.54)+vec3(5,7,23))*blue+(rgb*vec3(.139,.183,.31)+vec3(2,3,11))*night;
+    rgb=mix(rgb,dot(rgb,vec3(.3333))*vec3(.85,.99,1.16),cloud*vec3(.52,.44,.38))+weather.z*vec3(16,19,29);
+   }
+  }else if(lightMode==1){
    if(!lit){
     float sh=clamp(dot(rgb,vec3(1.))/540.,0.,1.);
     float refl=regional&&water&&dir.x<0.?max(0.,1.-abs(normalize(dir).z-.13)*6.)*119.:water&&sea&&dir.z<0.?clamp(1.-abs(dir.x-.26*dir.z)*4.,0.,1.)*(rgb.r*.96+45.):0.;
@@ -176,7 +200,10 @@ vec3 urban(vec3 rgb,vec3 dir,bool sky,bool water,float kind,vec3 pos){
    if(lightMode==2)avg=avg*vec3(.49,.47,.62)+vec3(19,12,18);
    rgb=mix(rgb,avg,.96*clamp((range/focal-.18)*.895,0.,1.));
   }
-  rgb=mix(rgb,lightMode==1?vec3(251,152,143):lightMode==2?vec3(142,93,160):vec3(193,223,240),haze);
+  if(timed){
+   vec3 horizon=day*vec3(193,223,240)+gold*vec3(251,152,143)+blue*vec3(142,93,160)+night*vec3(27,34,57);
+   rgb=mix(rgb,mix(horizon,vec3(173,186,204)*mist,cloud),1.-(1.-haze)*exp(-range*weather.y));
+  }else rgb=mix(rgb,lightMode==1?vec3(251,152,143):lightMode==2?vec3(142,93,160):vec3(193,223,240),haze);
  }
  return (clamp(rgb,0.,255.)*gain+grain*(noiseAt(floor(gl_FragCoord.xy))-.5))/255.;
 }
@@ -217,6 +244,7 @@ void main(){
  if(mirrored)dir.y=abs(dir.y);
  if(dir.y>=0.){
   vec2 uv=vec2(.5+atan(dir.x,dir.z)/6.283185307,1.-asin(clamp(normalize(dir).y,0.,1.))*.636619772);
+  if(regional)uv.x=fract(uv.x+solar.w);
   outColor=vec4(grade(texture(skyMap,uv).rgb*255.,dir,true,false),1.);
   gl_FragDepth=1.;
  }else{
@@ -290,7 +318,12 @@ void main(){
    float f=clamp(1.-abs(normalize(ray()).y),0.,1.);
    col=mix(col,refl*vec3(.88,.97,1.),.22+.55*f*f);
   }
-  outColor=vec4(col,1.);return;
+  // The focus pass uses alpha as a wet-road mask before resolving the lens.
+  float puddle=0.;
+  if(regional&&abs(material.a-1.)<.5&&length(world-eye)<175.&&ray().y<0.){
+   puddle=.29+.56*noiseAt(world.xz*vec2(.54,.68));
+  }
+  outColor=vec4(col,1.-puddle);return;
  }
  if(material.a>.5){
   vec2 p=world.xz;
@@ -311,6 +344,15 @@ uniform sampler2D depths;
 uniform vec2 size;
 uniform vec2 axis;
 uniform vec3 lens;
+uniform vec3 road;
+vec3 sampleRoad(vec2 p){
+ vec4 src=texture(source,p);
+ if(road.x<=0.||src.a>=.999)return src.rgb;
+ float k=fract(52.982*fract(dot(floor(p*size),vec2(.067,.00584))));
+ vec2 q=vec2(p.x+.009*(k-.5),2.*road.y-p.y-.046+(k-.5)*.051);
+ if(q.y<=p.y||q.y>1.)return src.rgb;
+ return mix(src.rgb,texture(source,q).rgb*(.52+.52*road.z+.38*k),road.x*(1.-src.a));
+}
 out vec4 outColor;
 float coc(vec2 p){
  float dist=(1.-texture(depths,p).r)/.065-lens.y;
@@ -320,7 +362,7 @@ float coc(vec2 p){
 }
 void main(){
  vec2 uv=gl_FragCoord.xy/size;
- vec3 center=texture(source,uv).rgb;
+ vec3 center=sampleRoad(uv);
  float r=coc(uv),a=abs(r);
  if(a<=.5){outColor=vec4(center,1.);return;}
  float ext=(a-.5)*min(a*.56,1.);
@@ -338,7 +380,7 @@ void main(){
   vec2 pa=uv+d,pb=uv-d;
   float wa=weight*smoothstep(-.2,.8,coc(pa)*sign(r));
   float wb=weight*smoothstep(-.2,.8,coc(pb)*sign(r));
-  acc+=texture(source,pa).rgb*wa+texture(source,pb).rgb*wb;
+  acc+=sampleRoad(pa)*wa+sampleRoad(pb)*wb;
   total+=wa+wb;
  }
  outColor=vec4(acc/total,1.);

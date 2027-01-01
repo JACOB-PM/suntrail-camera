@@ -1,10 +1,10 @@
 // Hong Kong street studies. Individual buildings, sets and ferries are
 // original stylised models. Projected coordinates and dimensions are in metres.
-import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=22'
-import {inscription} from './storefronts.js?v=22'
+import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=23'
+import {inscription} from './storefronts.js?v=23'
 import {projectLL} from './earth.js?v=21'
-import {quad,face,tint} from './engine.js?v=22'
-import {oval,bush} from './losangeles.js?v=22'
+import {quad,face,tint} from './engine.js?v=23'
+import {oval,bush} from './losangeles.js?v=23'
 const {sin,cos,PI,abs,min,max,sqrt,atan2,hypot}=Math
 const red=0xce3a40,jade=0x127460,mint=0x58e3ce,pink=0xff5089,amber=0xffbd56,navy=0x12364d,sand=0xeed6a9,sky=0x65caff
 const at=(lat,lon,a,draw,range=3300,level)=>({...projectLL(lat,lon),a,draw,range,level})
@@ -281,7 +281,7 @@ function peak({P,slab,solid,roof,local,sign,beam}){
 function street(f,kind){
  const {slab,solid,P,sign,ring,near,close,roof,local,beam}=f
  const tram=kind==='tram',market=kind==='market',w=tram?14:11
- slab(0,0,-.32,2*w,206,.48,0x414456);roof(local,0,0,.16,2*w,206)
+ slab(0,0,-.32,2*w,206,.48,0x414456,1);roof(local,0,0,.16,2*w,206)
  for(const s of [-1,1]){
   slab(s*(w-2),0,.16,4,206,.15,steel)
   for(let j=-6;j<=6;j++){

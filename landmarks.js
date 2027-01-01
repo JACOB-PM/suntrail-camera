@@ -1,10 +1,10 @@
-import {interiors} from './interiors.js?v=22'
-import {oldTerminal,drawAirport} from './terminals.js?v=22'
-import {studio} from './architecture.js?v=22'
-import {california} from './california.js?v=22'
-import {delta} from './szplaces.js?v=22'
+import {interiors} from './interiors.js?v=23'
+import {oldTerminal,drawAirport} from './terminals.js?v=23'
+import {studio} from './architecture.js?v=23'
+import {california} from './california.js?v=23'
+import {delta} from './szplaces.js?v=23'
 import {shenzhen,hongkong} from './earth.js?v=21'
-import {szMalls,laMalls} from './malls.js?v=22'
+import {szMalls,laMalls} from './malls.js?v=23'
 const places=shenzhen?[...delta,...szMalls]:[...california,...laMalls]
 // Index the centres of the original footprints; avoid a city-wide linear
 // scan at each building, and retain the stores on the SEG podium.
