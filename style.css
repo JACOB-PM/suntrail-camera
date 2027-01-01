@@ -666,3 +666,22 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
 .earthPicker .sceneTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cityLinks button{min-width:0;flex:1 1 auto;white-space:nowrap}
 @media(max-width:520px){.earthPicker .sceneTabs{display:flex;flex-wrap:wrap}.earthPicker .sceneTabs button{flex:1 1 25%}.earthPicker .sceneTabs button:nth-child(n+4){flex-basis:40%}.cityLinks{gap:5px}.cityLinks button{padding:9px 4px!important;font-size:12px!important}.cityLinks i{display:none}}
+#cityMotion{position:absolute;right:var(--edge);top:calc(var(--top) + 65px);display:flex;align-items:center;border-radius:24px;overflow:hidden}
+#cityMotion button{font:650 13px/1.2 system-ui;background:transparent;border:0;gap:7px;padding:0 12px;height:36px}
+#cityMotion button:hover{background:#ffffff19}
+#motionSwitch i{width:8px;height:8px;border-radius:50%;background:#a3b1bd}
+#motionSwitch[aria-checked=true] i{background:#69ebbd;box-shadow:0 0 8px #50cbad99}
+#cityMotion #pauseCity{border-left:1px solid #ffffff36;border-radius:0;min-width:38px}
+#pauseCity span{width:10px;height:12px;border-inline:3px solid currentColor}
+#pauseCity[aria-pressed=true] span{width:0;height:0;border:6px solid transparent;border-left:10px solid #ffe16a;border-right:0}
+#cityMotion:has(#pauseCity[aria-pressed=true]) i{background:#ffe16a;box-shadow:none}
+#dialog .motionTip{margin:2px 3px 12px;font-size:13px;line-height:1.6;color:#b7c9d4}
+@media(max-width:760px) and (min-height:481px){
+ #cityMotion{top:calc(var(--top) + 94px)}
+ #cityMotion button{height:33px;font-size:12px;padding-inline:10px}
+}
+@media(max-height:480px){
+ #cityMotion{top:calc(var(--top) + 44px)}
+ #cityMotion button{height:29px;padding-inline:9px;font-size:12px}
+}
+@media(max-width:500px) and (max-height:480px){#cityMotion{top:calc(var(--top) + 78px)}}

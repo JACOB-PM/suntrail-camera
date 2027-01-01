@@ -116,8 +116,35 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
  gl.disable(gl.DITHER)
  gl.depthFunc(gl.LEQUAL)
  let scene,scratch,soft,reflected,w,h
- function draw(c,view,ev){
+ // One reusable stream, separate from the immutable city VBO. Upload it only
+ // once per frame, even when the view has a reflection pass.
+ const movingVAO=gl.createVertexArray(),stream=gl.createBuffer()
+ let data,xyz,rgba,bytes
+ gl.bindVertexArray(movingVAO)
+ gl.bindBuffer(gl.ARRAY_BUFFER,stream)
+ gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1)
+ gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0)
+ gl.vertexAttribPointer(1,4,gl.UNSIGNED_BYTE,true,16,12)
+ gl.bindVertexArray(null)
+ function uploadMotion({verts,cols}){
+  const size=cols.length*48
+  gl.bindBuffer(gl.ARRAY_BUFFER,stream)
+  if(!data||size>data.byteLength){
+   data=new ArrayBuffer(2**Math.ceil(Math.log2(size)))
+   xyz=new Float32Array(data);rgba=new Uint32Array(data);bytes=new Uint8Array(data)
+   gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
+  }
+  for(let i=0,k=0,j=0;i<cols.length;i++){
+   const col=cols[i],color=(col&0xff00ff00)|((col&255)<<16)|((col>>16)&255)
+   for(let p=0;p<3;p++){
+    xyz[k++]=verts[j++];xyz[k++]=verts[j++];xyz[k++]=verts[j++];rgba[k++]=color
+   }
+  }
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,bytes,0,size)
+ }
+ function draw(c,view,ev,actors){
   if(gl.isContextLost())throw Error('WebGL context lost')
+  if(actors)uploadMotion(actors)
   const {W,H,F,sw,cw,sp,cp}=view
   if(w!==W||h!==H){
    release(scene);release(scratch);release(soft);release(reflected);reflected=soft=null
@@ -170,6 +197,10 @@ export function makeRenderer(canvas,world,sky,sw,sh,noise,retail){
      n+=t.n
     }
     if(n)gl.drawArrays(gl.TRIANGLES,start,n)
+    if(actors){
+     gl.bindVertexArray(movingVAO)
+     gl.drawArrays(gl.TRIANGLES,0,actors.cols.length*3)
+    }
     gl.bindVertexArray(null)
    }
   }

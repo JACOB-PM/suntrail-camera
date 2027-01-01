@@ -12,9 +12,20 @@
 | [华强北步行街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=5) | [深圳湾大桥](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=8) |
 | ![华强北](places/sz5.jpg) | ![深圳湾大桥](places/sz8.jpg) |
 
+## 动态模式
+
+在三座城市的取景画面右上角点「动态模式」，也可以在「游戏设置」里切换。浏览器会记住选择。首次进入时默认开启，系统偏好减少动态效果时默认关闭。
+
+- 点旁边的暂停键，行人、车辆和飞鸟会停在原处。你仍可移动、调焦距、点按对焦、拍照。点播放键继续。换机位后重新开始流动。
+- **深圳**　去[福田露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60)，等行人走进金色圆环再按快门。也可以从[坪洲灯笼街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=63)拍一组蓝调街景。
+- **香港**　在[铜锣湾](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=5)等红色出租车和双层巴士经过电车，或到[维港](https://jacob-pm.github.io/suntrail-camera/?city=hk)拍往来的渡轮。
+- **洛杉矶**　在[农夫市场](https://jacob-pm.github.io/suntrail-camera/?spot=55)拍路人，从[日落大道](https://jacob-pm.github.io/suntrail-camera/?spot=5)拍车流。三城机场附近还有飞过的客机。
+
+动态物体会进入照片，受遮挡和景深影响。当前按快门瞬间取景，城市车辆暂不模拟长曝光拖影。行人和车流沿附近道路或预设路线循环，不与玩家碰撞。不同街区密度有差异，路口暂未模拟红绿灯调度。设备较慢时可以关闭「高清取景」或关闭动态模式。
+
 ## 香港怎么玩
 
-点顶部地点选「香港」。深港之间通过切换地图往返，当前没有连续跨境行驶。点「维港渡轮」可保留光线，直接切换到钟楼、甲板或中环码头。船只、电车与飞机为静态模型。
+点顶部地点选「香港」。深港之间通过切换地图往返，当前没有连续跨境行驶。点「维港渡轮」可保留光线，直接切换到钟楼、甲板或中环码头。渡轮甲板机位固定，海上另有行驶的渡轮。叮叮车保留为静态模型。
 
 | [尖沙咀看港岛](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=0) | [旺角冰室](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=25) | [太平山顶](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=3) |
 | --- | --- | --- |
@@ -98,7 +109,7 @@
 - **坪洲**　从地铁口向商场走。先用广角把住宅和门头一起拍进去，再靠近灯笼，尝试隔着灯笼拍橱窗。
 - **洛杉矶**　从空中找到中央主题建筑，切换到国际航站楼看波浪屋面，最后去[停机坪机位](https://jacob-pm.github.io/suntrail-camera/?spot=69)用长焦拍廊桥旁的客机。
 
-星环、灯笼街和三个开放室内属于原创布景。其他商铺与航站楼主要供外景拍摄。静态飞机不能乘坐，暂未加入动态人流与车流。
+星环、灯笼街和五个开放室内属于原创布景。其他商铺与航站楼主要供外景拍摄。停机坪上的飞机不能乘坐。
 
 ## 去哪里拍
 

@@ -1,10 +1,10 @@
 // Hong Kong street studies. Individual buildings, sets and ferries are
 // original stylised models. Projected coordinates and dimensions are in metres.
-import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=21'
-import {inscription} from './storefronts.js?v=21'
+import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=22'
+import {inscription} from './storefronts.js?v=22'
 import {projectLL} from './earth.js?v=21'
-import {quad,face,tint} from './engine.js?v=14'
-import {oval,bush} from './losangeles.js?v=14'
+import {quad,face,tint} from './engine.js?v=22'
+import {oval,bush} from './losangeles.js?v=22'
 const {sin,cos,PI,abs,min,max,sqrt,atan2,hypot}=Math
 const red=0xce3a40,jade=0x127460,mint=0x58e3ce,pink=0xff5089,amber=0xffbd56,navy=0x12364d,sand=0xeed6a9,sky=0x65caff
 const at=(lat,lon,a,draw,range=3300,level)=>({...projectLL(lat,lon),a,draw,range,level})

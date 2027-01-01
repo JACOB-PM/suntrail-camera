@@ -10,18 +10,18 @@ function inApproach(x,z){
  }
  return false
 }
-import {photoSites,replacement} from './landmarks.js?v=21'
-import {shoppingStreet,streetWall} from './exteriors.js?v=21'
+import {photoSites,replacement} from './landmarks.js?v=22'
+import {shoppingStreet,streetWall} from './exteriors.js?v=22'
 import {cityData,replaced,facadeInfo} from './urban.js?v=21'
-import {railProfiles,transit} from './transit.js?v=21'
+import {railProfiles,transit} from './transit.js?v=22'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=21'
-import {applyGrade,spanDetails} from './decks.js?v=21'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=21'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=22'
+import {applyGrade,spanDetails} from './decks.js?v=22'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=22'
 let grades,fronts,joins,crossing
 import {shenzhen,hongkong,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=21'
-import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=14'
-import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=14'
+import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=22'
+import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=22'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
@@ -37,7 +37,7 @@ export function warm(early){
  return init
 }
 async function prepare(early){
- const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=21'):null])
+ const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=22'):null])
  harbour=hkScene?.drawHongKong
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)

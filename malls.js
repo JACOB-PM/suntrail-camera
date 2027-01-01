@@ -1,6 +1,6 @@
 import {shenzhen} from './earth.js?v=21'
-import {quad,face,tint} from './engine.js?v=14'
-import {bush,oval} from './losangeles.js?v=14'
+import {quad,face,tint} from './engine.js?v=22'
+import {bush,oval} from './losangeles.js?v=22'
 const {PI,sin,cos,round,min,max,abs}=Math
 const ivory=0xe5dfcf,white=0xedeff1,dark=0x1b2831,blue=0x39657c,steel=0x97abb4,gold=0xf6cd81,bronze=0xb9976b,wood=0x865641,mint=0x58aca5
 // Dimensions in facade space, bottom-centre origin. Panel depth follows the window.

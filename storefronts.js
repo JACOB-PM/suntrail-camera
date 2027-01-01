@@ -1,5 +1,5 @@
-import {quad,face,tint} from './engine.js?v=14'
-import {label,bar,pole} from './losangeles.js?v=14'
+import {quad,face,tint} from './engine.js?v=22'
+import {label,bar,pole} from './losangeles.js?v=22'
 import {jsonBin,shenzhen,hongkong} from './earth.js?v=21'
 const {abs,max,min,hypot,atan2,sin,cos,PI}=Math
 const kinds=['咖啡甜品','餐饮','书店影音','服饰','杂货鲜花','生活服务','酒吧影院','商铺','日式餐饮']

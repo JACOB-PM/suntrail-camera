@@ -4,20 +4,20 @@ import {createMouseLook,mouseDelta} from './mouselook.js?v=17'
 import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=19'
 import {spots} from './spots.js?v=21'
 import {coordText,cityName,region,shenzhen,hongkong} from './earth.js?v=21'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=21'
-import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=21'
-import {mountMap,template} from './fieldmap.js?v=15'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=22'
+import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=22'
+import {mountMap,template} from './fieldmap.js?v=22'
 import {districtAt} from './layout.js?v=14'
 import {airViews} from './aerial.js?v=14'
 import {icon} from './icons.js?v=15'
-import {picker} from './atlas.js?v=21'
-import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=14'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=21'
-import {createCity} from './losangeles.js?v=14'
-import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=14'
-import {ground,tower,create} from './coast.js?v=14'
+import {picker} from './atlas.js?v=22'
+import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=22'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=22'
+import {createCity} from './losangeles.js?v=22'
+import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=22'
+import {ground,tower,create} from './coast.js?v=22'
 import {projection,angleOfView,homeAngles,panDelta,lenses,zoomOnPoint} from './camera.js?v=14'
-import {initPreview,draw,fly,exposure,capture,visible,focusAt} from './lens.js?v=14'
+import {initPreview,draw,gpuPreview,fly,exposure,capture,visible,focusAt} from './lens.js?v=22'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
 const {sin,cos,PI,min,max,round,abs,atan2,hypot,log2}=Math
 const dialog=$('dialog'),param=$('param')
@@ -40,6 +40,8 @@ let spot='',gear=0,previousTilt=-.39,blockAt=0
 let pointer=null,liftPointer=null,lift=0,inputTime=0,stickTime=0,liftTime=0
 let fine=false,rate=1,arrowStart=0
 let task=0,done=[],grid=false,sound=true,high=true,active='',clock=0,ready=false,shooting=false,dirty=false,busy=false,movement=0,focus=null,db,photos=[],place=0
+let dynamic=!matchMedia('(prefers-reduced-motion: reduce)').matches,paused=false
+let motion,loadingMotion,cityTime=0,lastCityFrame=0,wasPopulated=false
 let noticeTimer,animation=0,last=0,frameAt=0,moved=0,keys=new Set(),joy=[0,0],startDrag=null,touches=new Map(),pinch=null
 let stations=cityNames,lessons=cityLessons,cityDone=[],coastDone=[],firstCity=true
 const kb=createKeyboard(gears)
@@ -122,8 +124,8 @@ function meter(){
 }
 function sqrtPos(n){return Math.sqrt(max(.0001,n))}
 function notice(s){clearTimeout(noticeTimer);$('notice').textContent=s;$('notice').hidden=false;noticeTimer=setTimeout(()=>$('notice').hidden=true,2350)}
-function save(){try{localStorage.setItem('suntrail.v1',JSON.stringify({done:coastDone,cityDone,city:c.city,sound,high,rate}))}catch{}}
-try{let opts=JSON.parse(localStorage.getItem('suntrail.v1'));if(opts){coastDone=opts.done||[];cityDone=opts.cityDone||[];firstCity=opts.city??true;sound=opts.sound??true;high=opts.high??true;rate=clamp(Number(opts.rate)||1,.25,1.5)}}catch{}
+function save(){try{localStorage.setItem('suntrail.v1',JSON.stringify({done:coastDone,cityDone,city:c.city,sound,high,rate,dynamic}))}catch{}}
+try{let opts=JSON.parse(localStorage.getItem('suntrail.v1'));if(opts){coastDone=opts.done||[];cityDone=opts.cityDone||[];firstCity=opts.city??true;sound=opts.sound??true;high=opts.high??true;if(typeof opts.dynamic==="boolean")dynamic=opts.dynamic;rate=clamp(Number(opts.rate)||1,.25,1.5)}}catch{}
 function openDB(){
  if(!window.indexedDB)return
  let req=indexedDB.open('suntrail-pictures',1)
@@ -336,7 +338,36 @@ function zoom(dir){
  if(next!=null)setKey('focal',next)
 }
 let homeSpot=spots[0],homeAir=true
+function motionUI(){
+ const on=c.metro&&dynamic
+ $('cityMotion').hidden=!c.metro
+ $('motionSwitch').setAttribute('aria-checked',String(dynamic))
+ $('pauseCity').hidden=!on
+ $('pauseCity').setAttribute('aria-pressed',String(paused))
+ $('pauseCity').setAttribute('aria-label',$('pauseCity').title=paused?'继续城市动态':'暂停城市动态')
+ if(!on){
+  motion?.releaseMotion();paused=false;wasPopulated=false
+ }else if(!motion&&!loadingMotion){
+  // Do not hold the first static view, the practice scenes or the worker on this import.
+  loadingMotion=import('./citymotion.js?v=22').then(m=>{motion=m;dirty=true}).catch(()=>{
+   loadingMotion=null;dynamic=false;motionUI();notice('动态场景加载失败，点击开关可重试')
+  })
+ }
+}
+function toggleMotion(){
+ dynamic=!dynamic;paused=false
+ motionUI();save();dirty=true
+}
+function compose(quality,fast=false,animationOnly=false){
+ const active=c.metro&&dynamic&&motion
+ const actors=active?motion.movingMesh(c,cityTime,high?110:57):null
+ // Bound the software preview cost. Saved photos always use full resolution.
+ const economy=active&&!gpuPreview()&&!paused&&quality!==2
+ if(!animationOnly||actors||wasPopulated)draw(c,economy?-1:quality,fast,actors)
+ wasPopulated=!!actors
+}
 function showRegion(value){
+ motionUI()
  $('mission').hidden=value
  $('explore').hidden=!value
  $('radar').hidden=!value
@@ -394,7 +425,7 @@ function nearFerry(){
 }
 function crossing(){
  const labels=['尖沙咀 · 钟楼','维港 · 渡轮甲板','中环 · 天星码头']
- modal('维港渡轮 · 三段取景','<p class="tip">沿同一束光线拍两岸。选择机位可直接跳转，船只为静态模型。</p>'+ferryStops.map((id,i)=>'<button class="line" data-port="'+id+'"><strong>0'+(i+1)+'　'+labels[i]+'</strong>'+icon('right')+'</button>').join('')+'<button class="line" id="portBriefs">查看城市委托</button>')
+ modal('维港渡轮 · 三段取景','<p class="tip">沿同一束光线拍两岸。选择机位可直接跳转，甲板机位固定，动态模式下可拍到经过的船只。</p>'+ferryStops.map((id,i)=>'<button class="line" data-port="'+id+'"><strong>0'+(i+1)+'　'+labels[i]+'</strong>'+icon('right')+'</button>').join('')+'<button class="line" id="portBriefs">查看城市委托</button>')
  dialog.querySelectorAll('[data-port]').forEach(el=>el.onclick=()=>travel({...spots[el.dataset.port],light:c.light}))
  $('portBriefs').onclick=briefList
 }
@@ -528,12 +559,12 @@ async function travel(p,air=!!p.h,initial=false){
   const {mode,a,t,iso,ev,pitch}=p.restore
   Object.assign(c,{mode,a,t,iso,ev,pitch})
  }
- moved=true;previousTilt=c.pitch;dirty=true;customZoom=false;clock=0
+ moved=true;previousTilt=c.pitch;dirty=true;customZoom=false;clock=0;paused=false
  clearMark();showRegion(true);resetFocus();c.focus=p.restore?.focus??(air?180:35)
  travelUI();currentStreet();drawMini(c);update();save()
  if(!initial){
   // Show the new scene before taking the loading layer away.
-  draw(c,high?1:-1);fly(c,clock,false);dirty=false
+  compose(high?1:-1);fly(c,clock,false);dirty=false
   ready=wasReady;$('start').hidden=true
   notice(landing==='home'?'附近没有可站立的地面，已切到航拍':landing==='near'?'已落到附近的空地':p.name+' · '+(air?'航拍':'地面'))
  }
@@ -634,7 +665,7 @@ function help(){
 function settings(){
  let sw=(k,name,v)=>'<button class="line" role="switch" aria-checked="'+v+'" id="'+k+'">'+name+'<span class="switch '+(v?'yes':'')+'"></span></button>'
  const keyboard=desktop.matches?sw('showKeys','按键提示',kb.hints)+'<button class="line" id="editKeys">键位设置<span>修改键位 '+icon('right')+'</span></button>':''
- modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+keyboard+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
+ modal('游戏设置','<div class="panControl"><label for="panRate">转动灵敏度</label><output id="rateValue">'+round(rate*100)+'%</output><input id="panRate" type="range" min="25" max="150" step="5" value="'+round(rate*100)+'"></div>'+keyboard+(c.metro?sw('liveCity','动态模式',dynamic)+'<p class="motionTip">道路上有行人和车辆。取景时可暂停动态，调整镜头后再拍。关闭可减轻设备负担。</p>':'')+sw('noise','快门音效',sound)+sw('lines','九宫格辅助线',grid)+sw('quality','高清取景',high)+(document.fullscreenEnabled?'<button class="line" id="full">'+(document.fullscreenElement?'退出全屏':'全屏拍摄')+icon('expand')+'</button>':'')+'<button class="line" id="restore">恢复默认相机参数'+icon('reset')+'</button><p>关闭高清取景可减轻设备负担。相册和进度只在当前浏览器内保存。</p>')
  if(desktop.matches){
   $('showKeys').onclick=()=>{
    toggleHints()
@@ -644,6 +675,7 @@ function settings(){
   $('editKeys').onclick=editor.open
  }
  $('panRate').oninput=e=>{rate=Number(e.target.value)/100;$('rateValue').textContent=e.target.value+'%';save()}
+ if(c.metro)$('liveCity').onclick=()=>{toggleMotion();settings()}
  $('noise').onclick=()=>{sound=!sound;save();settings();if(sound)clickSound()}
  $('lines').onclick=()=>{grid=!grid;update();settings()}
  $('quality').onclick=()=>{high=!high;save();dirty=true;settings()}
@@ -712,7 +744,7 @@ function shoot(){
  $('flash').animate([{opacity:0},{opacity:.9,offset:.17},{opacity:0}],{duration:320})
  requestAnimationFrame(()=>{
   try{
-   trackFocus();draw(c,2);fly(c,clock,!c.city&&task===3,true)
+   trackFocus();compose(2);fly(c,clock,!c.city&&task===3,true)
    let result=judge(),p={id:Date.now(),src:capture(),...result,info:{...c,region,height:c.flying?altitude(c):0,location:spot||stations[place]},task}
    if(result.pass&&task>=0&&!done.includes(task)){done.push(task);save();update()}
    recordPair(p);store(p);review(p,true)
@@ -876,6 +908,12 @@ function connect(){
 
  $('gridToggle').onclick=()=>{grid=!grid;update()};$('help').onclick=help;$('settings').onclick=settings
  $('mapOpen').onclick=mapNow;$('radar').onclick=mapNow
+ $('motionSwitch').onclick=()=>{toggleMotion();notice(dynamic?'动态模式已开启':'已切换到静态城市')}
+ $('pauseCity').onclick=()=>{
+  if(!dynamic||!c.metro)return
+  paused=!paused;motionUI();dirty=true
+  notice(paused?'城市已暂停 · 仍可走动和拍照':'城市动态已继续')
+ }
  $('explore').onclick=()=>{
   if(!ready||!c.metro||shooting||dialog.open)return
   const b=nearbyBrief(c)
@@ -1103,12 +1141,24 @@ function loop(t){
   if(c.metro)followRegion(c,()=>{dirty=true;currentStreet()},()=>notice('街区暂未载入，正在重试'),velocityX,velocityZ)
   let fast=t-movement<142
   if(!fast&&busy)dirty=true
-  if(dirty){
-   if(c.metro)drawMini(c)
-   telemetry();trackFocus();draw(c,high?1:-1,fast);focusMark();dirty=false;busy=fast
-   frameAt=0
+  const active=c.metro&&dynamic&&motion&&!paused
+  const interval=gpuPreview()?(high?1000/30:50):1000/15
+  if(dirty||active&&t-lastCityFrame>=interval-.5){
+   // Freeze the exact last displayed instant for pause, autofocus and shutter.
+   if(active)cityTime+=min(.25,max(0,t-lastCityFrame)/1000)
+   lastCityFrame=t
+   if(dirty){
+    if(c.metro)drawMini(c)
+    telemetry();trackFocus()
+   }
+   compose(high?1:-1,fast,!dirty)
+   if(dirty){focusMark();frameAt=0}
+   dirty=false;busy=fast
   }
-  if(t-frameAt>40){fly(c,clock,!c.city&&task===3);frameAt=t}
+  if(!active)lastCityFrame=t
+  if(!c.metro&&t-frameAt>40){fly(c,clock,!c.city&&task===3);frameAt=t}
+ }else{
+  lastCityFrame=t
  }
  animation=requestAnimationFrame(loop)
 }
@@ -1145,7 +1195,7 @@ async function init(){
   }
   initPreview(()=>{dirty=true});connect();resize()
   try{openDB()}catch{}
-  draw(c,high?1:-1);fly(c,0,false);ready=true;$('start').hidden=true;dirty=false;requestAnimationFrame(loop)
+  compose(high?1:-1);fly(c,0,false);ready=true;$('start').hidden=true;dirty=false;requestAnimationFrame(loop)
  }catch(e){console.error(e);$('start').innerHTML='<p>相机未能加载，请刷新重试。</p><button class="primary">重新加载</button>';$('start').querySelector('button').onclick=()=>location.reload()}
 }
 init()

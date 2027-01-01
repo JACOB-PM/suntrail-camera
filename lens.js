@@ -1,6 +1,6 @@
-import {airliner,jet} from './airliner.js?v=14'
+import {airliner,jet} from './airliner.js?v=22'
 import {defocus,lensScale,radius} from './optics.js?v=14'
-import {clamp,render,project,pick,pickMany,view,enableGPU,disableGPU} from './engine.js?v=14'
+import {clamp,render,project,pick,pickMany,view,enableGPU,disableGPU} from './engine.js?v=22'
 import {previewSize} from './camera.js?v=14'
 const {sin,cos,abs,min,max,round,sqrt,log2,PI}=Math
 const scene=document.querySelector('#scene'),birds=document.querySelector('#birds')
@@ -68,7 +68,8 @@ function processImage(c,fast){
  defocus(img,c,view(),fast)
  return img
 }
-export function draw(c,quality=1,moving=false){
+export function gpuPreview(){return live}
+export function draw(c,quality=1,moving=false,actors=null){
  const w=innerWidth,h=innerHeight
  // Same sensor resolution, geometry and textures while panning and stationary.
  const [width,height]=previewSize(w,h,quality===1,quality===2)
@@ -76,7 +77,7 @@ export function draw(c,quality=1,moving=false){
   scene.width=width;scene.height=height;temp=null
  }
  const key=[c.city,c.oceanSun,c.light,width,height,c.x,c.y,c.z,c.yaw,c.pitch,c.focal].join()
- if(live||key!==mem){live=render(width,height,c,exposure(c));mem=key}
+ if(live||actors||key!==mem){live=render(width,height,c,exposure(c),actors,!moving&&quality!==2);mem=actors?null:key}
  scene.hidden=live
  display.hidden=!live
  if(!live){

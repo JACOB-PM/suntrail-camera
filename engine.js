@@ -2,10 +2,10 @@ import {atlasW,atlasH,tile} from './panels.js?v=14'
 let retail=new Uint32Array([0xff53504a])
 import {resetLight,makeLight} from './sunlight.js?v=14'
 import {rebuildAirspace} from './airspace.js?v=14'
-import {cityColor} from './citylight.js?v=14'
+import {cityColor} from './citylight.js?v=22'
 // Perspective software renderer. X right, Y up, Z forward. Inverse depth also drives focus.
 import {projection} from './camera.js?v=14'
-import {makeRenderer} from './accelerator.js?v=14'
+import {makeRenderer} from './accelerator.js?v=22'
 const {sin,cos,tan,atan2,sqrt,abs,max,min,round,floor,PI}=Math
 export const clamp=(v,l=0,h=1)=>min(h,max(l,v))
 export const mix=(a,b,t)=>a+(b-a)*t
@@ -23,6 +23,7 @@ export const mul=(a,r)=>[a[0]*r,a[1]*r,a[2]*r]
 export const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 export const unit=a=>mul(a,1/(Math.hypot(...a)||1))
 const batches=new Map()
+let backdrop=null
 let regional=null
 let tris=0,lod=0
 export function level(v){lod=v}
@@ -45,7 +46,7 @@ export function face(a,b,c,col,kind=0){
 }
 export function quad(a,b,c,d,col,kind=0){face(a,b,c,col,kind);face(a,c,d,col,kind)}
 const sceneSeed=seed
-export function clearWorld(zone=null){regional=zone;resetLight();batches.clear();seed=sceneSeed;lod=tris=0;towerScale=false}
+export function clearWorld(zone=null){backdrop=null;regional=zone;resetLight();batches.clear();seed=sceneSeed;lod=tris=0;towerScale=false}
 export function finish(){
  for(let b of batches.values()){b.verts=new Float32Array(b.verts);b.cols=new Uint32Array(b.cols);
  b.center=mul(add(b.l,b.h),.5);b.rad=Math.hypot(...sub(b.h,b.l))*.5}
@@ -198,9 +199,9 @@ function printFace(kind,id,verts){
   }
  }
 }
-function mesh(mirror=false){
+function mesh(mirror=false,actors=null){
  const fx=ox/F,fy=oy/F,rx=sqrt(1+fx*fx),ry=sqrt(1+fy*fy)
- for(let b of batches.values()){
+ for(let b of actors?[actors]:batches.values()){
   let cx=b.center[0]-X,cy=b.center[1]-Y,cz=b.center[2]-Z,ca=cx*sw+cz*cw,dist=ca*cp+cy*sp,r=b.rad
   if(dist<-r||abs(cx*cw-cz*sw)>dist*fx+r*rx||abs(cy*cp-ca*sp)>dist*fy+r*ry)continue
   if(mirror&&(b.h[1]<2.1||dist>112+r))continue
@@ -272,19 +273,35 @@ function reflectedView(cam){
   ;({W,H,F,ox,oy,pix,depth,sp}=saved)
  }
 }
-export function render(w,h,cam,ev){
+export function render(w,h,cam,ev,actors=null,stationary=true){
  city=!!cam.city;if(city)makeLight(batches,cam.light,regional);W=w;H=h;F=projection(W,H,cam.focal)
  ox=W*.5;oy=H*.5;X=cam.x;Y=cam.y;Z=cam.z;sw=sin(cam.yaw);cw=cos(cam.yaw);sp=sin(cam.pitch);cp=cos(cam.pitch)
  if(gpu){
-  try{gpu.draw(cam,view(),ev);return true}
+  try{gpu.draw(cam,view(),ev,actors);return true}
   catch(error){console.warn('Switching to software rendering',error);gpu=null}
  }
  if(w!==softwareW||h!==softwareH){
   softwareW=w;softwareH=h;pix=new Uint32Array(w*h);depth=new Float32Array(w*h)
  }else depth.fill(0)
- mesh();background()
- if(city)cityColor(view(),cam,noise,cam.metro?null:reflectedView(cam))
- else surface()
+ // Reuse the lit static colour and depth on a stationary software view.
+ // Depth testing then identifies just the pixels covered by moving objects.
+ // Never retain a full-resolution photo or a second region here.
+ if(actors&&stationary&&cam.metro&&W*H<=1200000){
+  const key=[W,H,F,X,Y,Z,cam.yaw,cam.pitch,cam.light,cam.oceanSun].join()
+  if(backdrop?.key!==key){
+   mesh();background();cityColor(view(),cam,noise,null)
+   if(backdrop?.pix.length===pix.length){
+    backdrop.key=key;backdrop.pix.set(pix);backdrop.depth.set(depth)
+   }else backdrop={key,pix:pix.slice(),depth:depth.slice()}
+  }else{pix.set(backdrop.pix);depth.set(backdrop.depth)}
+  mesh(false,actors)
+  cityColor(view(),cam,noise,null,backdrop.depth)
+ }else{
+  if(!actors)backdrop=null
+  mesh();if(actors)mesh(false,actors);background()
+  if(city)cityColor(view(),cam,noise,cam.metro?null:reflectedView(cam))
+  else surface()
+ }
  return false
 }
 export function pick(x,y){if(gpu)return gpu.probe([[x,y]])[0];return min(200,1/(depth[clamp(y*H|0,0,H-1)*W+clamp(x*W|0,0,W-1)]||.005))}

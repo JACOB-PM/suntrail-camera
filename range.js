@@ -1,5 +1,5 @@
-import {deckAt} from './decks.js?v=21'
-import {adoptWorld} from './engine.js?v=14'
+import {deckAt} from './decks.js?v=22'
+import {adoptWorld} from './engine.js?v=22'
 import {shenzhen,region,MX,MZ,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=21'
 const {min,max,abs,floor,ceil,cos,sin,PI}=Math
 let worker,sequence=0,pending,cache,roofCells,roads=[],lookup
@@ -163,7 +163,7 @@ export function requestFrame(x,z,viewer=null,vx=0,vz=0){
   return Promise.resolve(true)
  }
  if(!worker){
-  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=21'+(region==='metro'?'':'&city='+region),import.meta.url),{type:'module'})
+  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=22'+(region==='metro'?'':'&city='+region),import.meta.url),{type:'module'})
   delete globalThis.suntrailWorker
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return

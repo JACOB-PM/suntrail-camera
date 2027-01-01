@@ -1,11 +1,11 @@
 // Projection and gameplay regression tests. A neutral sky is sufficient for
 // visibility and collision checks and does not need a browser or network.
 import assert from 'node:assert/strict'
-import {cityNames,cityLessons,vantage,locations,gradeCity} from '../route.js?v=14'
-import {createCity,moveCity,cityGround} from '../losangeles.js?v=14'
-import {clearWorld,load,project,pick,render,view} from '../engine.js?v=14'
-import {create as coast} from '../coast.js?v=14'
-import {airliner,jet} from '../airliner.js?v=14'
+import {cityNames,cityLessons,vantage,locations,gradeCity} from '../route.js?v=22'
+import {createCity,moveCity,cityGround} from '../losangeles.js?v=22'
+import {clearWorld,load,project,pick,render,view} from '../engine.js?v=22'
+import {create as coast} from '../coast.js?v=22'
+import {airliner,jet} from '../airliner.js?v=22'
 import {zoomOnPoint} from '../camera.js?v=14'
 global.Image=class{width=16;height=4;async decode(){}}
 global.document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:new Uint8Array(256).fill(192)})})})}

@@ -7,11 +7,12 @@ function smooth(noise,x,y){
  const u=x-i,v=y-j
  return (1-v)*(noise[l+a]*(1-u)+noise[l+b]*u)+v*(noise[h+a]*(1-u)+noise[h+b]*u)
 }
-export function cityColor({W,H,F,ox,oy,pix,depth,sw,cw,sp,cp},cam,noise,mirror){
+export function cityColor({W,H,F,ox,oy,pix,depth,sw,cw,sp,cp},cam,noise,mirror,litDepth=null){
  const L=cam.light,sea=cam.oceanSun,inv=1/F
  for(let y=0,i=0;y<H;y++){
   const v=(oy-y)*inv,dy=sp+cp*v,c=cp-v*sp,sy=cam.y
   for(let x=0;x<W;x++,i++){
+   if(litDepth&&litDepth[i]===depth[i])continue
    const color=pix[i],kind=255-(color>>>24),m=kind%10,u=(x-ox)*inv,dx=c*sw+u*cw,dz=c*cw-u*sw
    let r=color&255,g=color>>8&255,b=color>>16&255,lit=m===4
    if(depth[i]===0){
