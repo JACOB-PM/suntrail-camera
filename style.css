@@ -433,7 +433,7 @@ dialog.atlas{width:min(820px,95vw);padding:23px;scrollbar-width:thin;scrollbar-c
 .territoryPin.onLeft b{left:auto;right:34px}
 .territoryPin i{background:#1166be}
 .territoryPin.chosenPin i{background:#e35632}
-#panCity,#walkCity,#walkSZ{width:100%;background:#ffe16a;color:#1b2e39;border-radius:12px;padding:11px 9px;font-size:15px;font-weight:700}
+#panCity,#walkCity,#walkSZ,#walkHK{width:100%;background:#ffe16a;color:#1b2e39;border-radius:12px;padding:11px 9px;font-size:15px;font-weight:700}
 #panCity{margin-top:12px}.cityLinks{display:flex;gap:10px;margin-bottom:14px}
 .earthPicker .dest em{height:auto;width:auto;font:600 12px system-ui;position:absolute;right:8px;top:8px;padding:3px 7px;background:#0c1e2ecf;border-radius:15px}
 .earthPicker .dest small{letter-spacing:.7px}
@@ -662,3 +662,7 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
 #slowStart div{display:flex;justify-content:center;gap:12px;margin-top:12px}
 #slowStart a{font-size:14px;min-height:39px;padding:0 15px}
 @media(max-height:410px){#start{gap:8px;padding-bottom:65px;box-sizing:border-box}#slowStart{top:calc(50% + 37px)}}
+
+.earthPicker .sceneTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cityLinks button{min-width:0;flex:1 1 auto;white-space:nowrap}
+@media(max-width:520px){.earthPicker .sceneTabs{display:flex;flex-wrap:wrap}.earthPicker .sceneTabs button{flex:1 1 25%}.earthPicker .sceneTabs button:nth-child(n+4){flex-basis:40%}.cityLinks{gap:5px}.cityLinks button{padding:9px 4px!important;font-size:12px!important}.cityLinks i{display:none}}

@@ -1,16 +1,28 @@
 # 寻光 · 3D 摄影模拟器
 
-[深圳 · 福田日落](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [洛杉矶 · 市中心](https://jacob-pm.github.io/suntrail-camera/) · [白帆海岸 · 摄影练习](https://jacob-pm.github.io/suntrail-camera/?scene=coast) · [备用入口](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site)
+[深圳 · 福田日落](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [香港 · 维港日落](https://jacob-pm.github.io/suntrail-camera/?city=hk) · [洛杉矶 · 市中心](https://jacob-pm.github.io/suntrail-camera/) · [白帆海岸 · 摄影练习](https://jacob-pm.github.io/suntrail-camera/?scene=coast) · [备用入口](https://suntrail-camera-walk-7k5.jacobpm.chatgpt.site)
 
-在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
+在尖沙咀等一场日落，在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
 
-**深圳 66 个机位 · 洛杉矶 71 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
+**深圳 66 个机位 · 香港 26 个机位 · 洛杉矶 71 个机位 · 13–200 mm 焦距 · 晴天、日落、蓝调三种光线**
 
 | [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz) | [人才公园 · 春笋](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=1) |
 | --- | --- |
 | ![平安金融中心](places/sz0.jpg) | ![春笋](places/sz1.jpg) |
 | [华强北步行街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=5) | [深圳湾大桥](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=8) |
 | ![华强北](places/sz5.jpg) | ![深圳湾大桥](places/sz8.jpg) |
+
+## 香港怎么玩
+
+点顶部地点选「香港」。深港之间通过切换地图往返，当前没有连续跨境行驶。点「维港渡轮」可保留光线，直接切换到钟楼、甲板或中环码头。船只、电车与飞机为静态模型。
+
+| [尖沙咀看港岛](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=0) | [旺角冰室](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=25) | [太平山顶](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=3) |
+| --- | --- | --- |
+| ![海滨栏杆与港岛天际线](places/hk0.jpg) | ![冰室窗外的霓虹招牌](places/hk25.jpg) | ![从山上俯瞰维港](places/hk3.jpg) |
+
+- **一扇窗，两种构图**　在[星光大道](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=0)拍下海岸线和楼群，点「进入维港茶座」，走到窗边，用窗框构图。也可以从[旺角霓虹街](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=4)进冰室，拍一组街头与楼上的对照。
+- **一条街，两支镜头**　在[铜锣湾](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=5)用 24 mm 拍轨道两侧的招牌，再拉到 50 mm 以上拍双层电车。喜欢夜景就去[庙街](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=23)，喜欢建筑可以去[鲗鱼涌](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=16)仰拍天井。
+- **从空中找线条**　从[西九龙站](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=9)的弧面屋顶到[青马大桥](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=12)的悬索，再去[赤鱲角机场](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=11)找登机廊桥与跑道的平行线。
 
 ## 进屋拍一组照片
 
@@ -21,7 +33,7 @@
 
 第一次可以从 [福田露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) 开始。保持广角按快门，回放里会显示 **中庭内外 · 1/2**。点「继续拍摄」，再点画面上方的「进入星环咖啡馆」或按 `I`。进屋后沿中间走道前进到栏杆旁，向下拍一张。想直接到露台，就点「中庭内外」里的第二项。完成后去相册对比两张照片。
 
-从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，洛杉矶 7 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
+从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，香港 10 组，洛杉矶 7 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
 
 ## 第一次玩，先拍两张
 
@@ -60,7 +72,7 @@
 | 城市地图、摄影指南 | `M`、`H` |
 | 切换移速 | `1` 步行、`2` 电瓶车、`3` 汽车、`4` 城际、`5` 高铁、`6` 直升机、`7` 客机 |
 
-移速档位只改变移动速度。四个高速档依次为 160、350、600、900 km/h。深圳漫游最高可飞至离地 1200 米。
+移速档位只改变移动速度。四个高速档依次为 160、350、600、900 km/h。深圳和香港漫游最高可飞至离地 1200 米。
 
 <details>
 <summary>修改键位、隐藏按键提示或找回鼠标光标</summary>
@@ -153,5 +165,7 @@ Windows 也可以用 `py -m http.server 8000`。打开 [本地试玩](http://loc
 开发者请看 [PROJECT_STATUS.md](PROJECT_STATUS.md)，其中列出了源码入口、回归测试、室内场景、加载优化和后续计划。
 
 ## 数据与范围
+
+香港地图按实际水平距离设置，海岸基于 [Paulkit/HKMap](https://github.com/Paulkit/HKMap) 并做了局部调整。北部沿用深圳地图的高程数据，南部山形、普通街区和室内为游戏化设计，不能用于导航。详见[地图说明](sources.html#hk)。
 
 深圳与洛杉矶漫游按实际水平距离建模。路网、建筑轮廓和店名基于 © OpenStreetMap contributors，衍生地图数据库适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程来自 Mapzen Terrain Tiles 等开放数据。详见 [在线地图数据与署名](https://jacob-pm.github.io/suntrail-camera/sources.html) 和 [仓库内的说明](sources.html)。桥高与店铺位置为近似匹配，装修按业态模拟，不能用于导航或判断门店是否仍在营业。

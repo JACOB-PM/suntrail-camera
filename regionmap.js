@@ -1,10 +1,10 @@
-import {railData,replaced,modeNames,approach} from './urban.js?v=14'
-import {menu,paintRail} from './raildraw.js?v=14'
+import {railData,replaced,modeNames,approach} from './urban.js?v=21'
+import {menu,paintRail} from './raildraw.js?v=21'
 let railFilter=-1
-import {getStores,storeSpot} from './storefronts.js?v=14'
-import {region,cityName,shenzhen,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=14'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=20'
-import {spots} from './spots.js?v=19'
+import {getStores,storeSpot} from './storefronts.js?v=21'
+import {region,cityName,shenzhen,hongkong,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=21'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=21'
+import {spots} from './spots.js?v=21'
 import {icon} from './icons.js?v=15'
 import {template} from './fieldmap.js?v=15'
 const {max,min,abs,hypot,PI}=Math
@@ -12,8 +12,8 @@ const $=id=>document.getElementById(id)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 const clamp=(v,l,h)=>max(l,min(v,h))
 let relief=false,refs
-export const credit='<a class="geoCredit" target="_blank" rel="noopener" href="./sources.html">© OpenStreetMap contributors · 地图来源</a>'
-export const metroTemplate=()=>template().replaceAll('搜索洛杉矶机位',shenzhen?'车站、楼宇、店名、坐标':'店名、街道、地标、坐标').replaceAll('洛杉矶',cityName).replace('</section>',(shenzhen?menu:'')+credit+'</section>')
+export const credit=hongkong?'<a class="geoCredit" target="_blank" rel="noopener" href="./sources.html#hk">香港 · 游戏化街区与地图来源</a>':'<a class="geoCredit" target="_blank" rel="noopener" href="./sources.html">© OpenStreetMap contributors · 地图来源</a>'
+export const metroTemplate=()=>template().replaceAll('搜索洛杉矶机位',hongkong?'地标、街区、坐标':shenzhen?'车站、楼宇、店名、坐标':'店名、街道、地标、坐标').replaceAll('洛杉矶',cityName).replace('</section>',(shenzhen?menu:'')+credit+'</section>')
 let marker=null
 export function clearMark(){marker=null}
 export function nearestPlace(x,z){
@@ -146,7 +146,8 @@ export function mountRegion(c,travel,picker,close){
    reset()
    // Frame the central basin, reserving the full rectangular extent for 全图.
    zoom=max(fit,min(w/39500,h/47300))
-   if(shenzhen){zoom=max(fit,min(w/61500,h/42200));x=c.x*.72;z=c.z*.7}
+   if(hongkong){zoom=max(fit,min(w/16500,h/12900));x=c.x;z=c.z}
+   else if(shenzhen){zoom=max(fit,min(w/61500,h/42200));x=c.x*.72;z=c.z*.7}
    else {x=clamp(c.x*.32,-8600,8600);z=clamp(c.z*.47,-12900,14400)}
    if(abs(c.x-x)*zoom>w*.42)x=c.x
    if(abs(c.z-z)*zoom>h*.38)z=c.z
@@ -245,7 +246,7 @@ export function mountRegion(c,travel,picker,close){
   let pair=q.split(/[,，\s]+/).map(Number)
   if(pair.length===2&&pair.every(Number.isFinite)){
    const o=projectLL(...pair)
-   if((shenzhen?pair[0]>22&&pair[0]<23&&pair[1]>113&&pair[1]<115:pair[0]>33&&pair[0]<35&&pair[1]<-117&&pair[1]>-119)&&inBounds(o.x,o.z))items.unshift({...o,name:'坐标机位',en:coordText(o.x,o.z)})
+   if((region!=='metro'?pair[0]>22&&pair[0]<23&&pair[1]>113&&pair[1]<115:pair[0]>33&&pair[0]<35&&pair[1]<-117&&pair[1]>-119)&&inBounds(o.x,o.z))items.unshift({...o,name:'坐标机位',en:coordText(o.x,o.z)})
   }
   if(rail&&q.length>0){
    for(const pool of [rail.poi,rail.address,...(q.includes("口")||/[a-z0-9]/i.test(q)?[rail.gates]:[])]){

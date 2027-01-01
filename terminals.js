@@ -1,7 +1,7 @@
 // World Way: the terminal bars follow the bearing of the central loop.
 // U runs left to right when seen from the curb, V points towards the road.
 import {quad,face,tint} from './engine.js?v=14'
-import {studio,pearl,steel,ink,glass} from './architecture.js?v=14'
+import {studio,pearl,steel,ink,glass} from './architecture.js?v=21'
 const {PI,sin,cos,abs}=Math
 const navy=0x143457,sea=0x226995,sky=0x79d4ee,apron=0xa9a9a8
 // x,z, bearing, label, width, pier length, pier offset

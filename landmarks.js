@@ -1,10 +1,10 @@
-import {interiors} from './interiors.js?v=19'
-import {oldTerminal,drawAirport} from './terminals.js?v=19'
-import {studio} from './architecture.js?v=14'
-import {california} from './california.js?v=19'
-import {delta} from './szplaces.js?v=19'
-import {shenzhen} from './earth.js?v=14'
-import {szMalls,laMalls} from './malls.js?v=19'
+import {interiors} from './interiors.js?v=21'
+import {oldTerminal,drawAirport} from './terminals.js?v=21'
+import {studio} from './architecture.js?v=21'
+import {california} from './california.js?v=21'
+import {delta} from './szplaces.js?v=21'
+import {shenzhen,hongkong} from './earth.js?v=21'
+import {szMalls,laMalls} from './malls.js?v=21'
 const places=shenzhen?[...delta,...szMalls]:[...california,...laMalls]
 // Index the centres of the original footprints; avoid a city-wide linear
 // scan at each building, and retain the stores on the SEG podium.
@@ -37,6 +37,7 @@ export function replacement(x,z){
 }
 export function photoSites(H,dist,local){
  interiors(H,dist,local)
+ if(hongkong)return
  if(!shenzhen)drawAirport(H,dist,local)
  for(const row of places){
   const D=dist(row[0],row[1])

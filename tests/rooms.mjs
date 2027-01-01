@@ -3,17 +3,17 @@ import {readFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 if(!process.argv[2]){
- for(const region of ['sz','metro'])execFileSync(process.execPath,[fileURLToPath(import.meta.url),region],{stdio:'inherit'})
+ for(const region of ['sz','metro','hk'])execFileSync(process.execPath,[fileURLToPath(import.meta.url),region],{stdio:'inherit'})
  process.exit(0)
 }
-const sz=process.argv[2]==='sz'
-globalThis.location={search:sz?'?city=sz':''}
+globalThis.location={search:'?city='+process.argv[2]}
 global.fetch=async url=>new Response(await readFile(url))
-const {spots}=await import('../spots.js?v=19')
-const {rooms,roomView}=await import('../rooms.js?v=19')
-const {briefs,checkShot,nearbyBrief}=await import('../briefs.js?v=19')
-const {build}=await import('../metromesh.js?v=20')
-const {register,siteAt,setDown,regionalStep,requestFrame,clearRegion,neighbourhood}=await import('../range.js?v=20')
+const {spots}=await import('../spots.js?v=21')
+const {rooms,roomView}=await import('../rooms.js?v=21')
+const {briefs,checkShot,nearbyBrief}=await import('../briefs.js?v=21')
+const {build}=await import('../metromesh.js?v=21')
+const {register,siteAt,setDown,regionalStep,requestFrame,clearRegion,neighbourhood}=await import('../range.js?v=21')
+if(process.argv[2]==='hk'){assert.equal(briefs.length,10);assert.equal(rooms.length,2)}
 for(const b of briefs)for(const step of b.steps){
  const p=step.spot
  const c=p.room?roomView(b.room,true):{...p,light:step.light??p.light,flying:!!p.h,focal:step.tele?55:24}

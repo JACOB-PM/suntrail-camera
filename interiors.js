@@ -1,5 +1,5 @@
-import {studio,pearl,steel,ink,gold} from './architecture.js?v=14'
-import {rooms} from './rooms.js?v=19'
+import {studio,pearl,steel,ink,gold} from './architecture.js?v=21'
+import {rooms} from './rooms.js?v=21'
 import {bush} from './losangeles.js?v=14'
 const {PI,sin,cos}=Math
 export function interiors(H,dist,local){
@@ -10,8 +10,8 @@ export function interiors(H,dist,local){
 }
 function pavilion(f,kind){
  const {slab,ring,line,beam,text,roof,local,near,close,P}=f
- const film=kind==='film',gate=kind==='gate'
- const timber=0x955336,trim=gate?0x255972:film?0xa02b26:0x215751,accent=gate?0x6cdfff:film?0xff5633:0xffc377
+ const film=kind==='film',gate=kind==='gate',tea=kind==='harbour'||kind==='diner'
+ const timber=0x955336,trim=kind==='diner'?0xa32533:gate?0x255972:film?0xa02b26:0x215751,accent=gate?0x6cdfff:film?0xff5633:0xffc377
  const cream=0xffe9be,base=gate?0x56677a:film?0x55434a:0xbc8053
  const surface=(u,v,h,w,d,flag)=>{
   roof(local,u,v,h,w,d)
@@ -44,7 +44,16 @@ function pavilion(f,kind){
  slab(0,-3.55,3.62,15.8,.3,.54,trim)
  slab(0,-3.72,3.63,15.8,.05,.055,accent,4)
  if(!near)return
- const title=gate?'LAX   GATE  19':film?'FILM   LAB':'ORBIT   COFFEE'
+ if(tea){
+  f.sign(kind==='harbour'?'維港茶座':'旺角冰室',0,6.61,1.83,.72,gold)
+  for(let u of [-5.3,-2.25,2.25,5.3]){
+   beam([u,-2.97,4.15],[u,-2.97,3.35],.018,ink)
+   ring(u,-2.97,2.7,.25,.25,.71,0xff5433,4,.25,.25,16)
+   for(let h of [2.67,3.36])ring(u,-2.97,h,.24,.24,.06,gold,4,.24,.24,12)
+   beam([u,-2.97,2.7],[u,-2.97,2.36],.04,0xd23520)
+  }
+ }
+ const title=kind==='diner'?'NIGHT   CAFE':tea?'HARBOUR  TEA':gate?'LAX   GATE  19':film?'FILM   LAB':'ORBIT   COFFEE'
  text(title,0,-3.75,3.74,.35,cream,4,PI)
  text(title,0,6.65,2.44,.64,cream,4,PI)
  for(let i=-17;i<=17;i++){

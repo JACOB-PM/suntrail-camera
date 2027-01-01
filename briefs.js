@@ -1,6 +1,6 @@
-import {spots} from './spots.js?v=19'
-import {shenzhen} from './earth.js?v=14'
-import {rooms} from './rooms.js?v=19'
+import {spots} from './spots.js?v=21'
+import {shenzhen,hongkong} from './earth.js?v=21'
+import {rooms} from './rooms.js?v=21'
 // Each pair is independent. The player can take either picture first.
 const sz=[
  [60,'中庭内外','从广场拍星环','咖啡馆露台俯拍',64],
@@ -21,8 +21,20 @@ const la=[
  [4,'穹顶余晖','日落拍天文台','晴天拉近穹顶'],
  [63,'霓虹片场','蓝调拍城市大道','晴天截取一段灯带']
 ]
+const hk=[
+ [0,'维港两面','从星光大道拍港岛','从海景茶座拍对岸',24],
+ [4,'霓虹窗里','蓝调拍旺角街道','冰室俯拍霓虹',25],
+ [2,'海滨之轮','日落拍摩天轮','蓝调拍轮缘灯光'],
+ [3,'山顶日与夜','晴天拍维港全景','蓝调拉近中环楼群'],
+ [5,'沿轨而行','广角拍电车街景','长焦拍双层车窗'],
+ [7,'三角与光','晴天拍银行天际线','蓝调拍外墙斜线'],
+ [11,'起飞之前','广角拍机场布局','长焦拍候机楼'],
+ [12,'悬索暮色','日落拍主跨','蓝调拍桥塔'],
+ [16,'天井里的天空','广角仰拍天井','长焦截取一排窗'],
+ [23,'夜市招牌','广角拍摊位','蓝调拉近灯牌']
+]
 const light=label=>/蓝调/.test(label)?2:/日落/.test(label)?1:/晴天|白天/.test(label)?0:null
-export const briefs=(shenzhen?sz:la).map(([id,title,a,b,inside])=>({
+export const briefs=(hongkong?hk:shenzhen?sz:la).map(([id,title,a,b,inside])=>({
  id,title,room:rooms.find(r=>r.id===inside),
  steps:[a,b].map((label,i)=>({label,light:light(label),spot:spots[i&&inside?inside:id],tele:i&&!inside}))
 }))
@@ -43,7 +55,7 @@ export function checkShot(c,s,indoor){
   if(indoor!==p.room)return '进入'+p.name.split(' · ')[1]+'，穿过中间的走道。'
   const front=(c.x-p.x)*Math.sin(p.yaw)+(c.z-p.z)*Math.cos(p.yaw)
   if(front<6)return '沿中间的走道向前，靠近窗边再拍。'
-  if(p.room!=='film'&&c.pitch>-.17)return '把相机往下压，拍进栏杆下方的景物。'
+  if(p.room!=='film'&&p.room!=='harbour'&&c.pitch>-.17)return '把相机往下压，拍进栏杆下方的景物。'
  }else{
   if(indoor||Math.hypot(c.x-p.x,c.z-p.z)>130||!!p.h!==!!c.flying)return '回到「'+p.name+'」附近的推荐机位。'
   if(s.tele?c.focal<50:c.focal>35)return s.tele?'拉到 50 mm 或更长，突出局部。':'拉回 35 mm 或更广，交代周围环境。'

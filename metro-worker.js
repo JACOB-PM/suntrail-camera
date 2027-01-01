@@ -1,10 +1,10 @@
-import {binary,jsonBin} from './earth.js?v=14'
+import {binary,jsonBin} from './earth.js?v=21'
 // Start the largest downloads without waiting for architecture, rail and
 // rendering modules. Pass the promises once, then drop the temporary refs.
 async function bootstrap(){
  const early={dem:binary('dem'),land:binary('land'),towers:jsonBin('towers'),grades:jsonBin('grades')}
  for(const job of Object.values(early))job.catch(()=>{})
- const mod=await import('./metromesh.js?v=20')
+ const mod=await import('./metromesh.js?v=21')
  mod.warm(early).catch(()=>{})
  return mod.build
 }

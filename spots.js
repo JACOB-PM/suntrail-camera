@@ -1,4 +1,4 @@
-import {shenzhen,projectLL} from './earth.js?v=14'
+import {shenzhen,hongkong,projectLL} from './earth.js?v=21'
 // Viewpoints, not the centroids of subjects. Clockwise bearing, inclination,
 // height above surface, focal length in millimetres, light preset.
 const rows=[
@@ -139,6 +139,32 @@ const szRows=[
  ["福田 · 星环俯瞰","COCO Park · Open Sky",22.536628225,114.048496345,146,-52,82,23,0,"COCO Park 中庭 购物公园"],
  ["坪洲 · 灯笼街","Pingzhou · Lantern Walk",22.571832725,113.866726947,105,4,0,22,2,"大仟里 坪洲站 商业街"]
 ]
-export const spots=(shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55&&id<67||[10,14,30,32,33,49,52,54].includes(id),pinned:shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
-import {rooms,roomView} from './rooms.js?v=19'
+const hkRows=[
+ ['尖沙咀 · 星光大道','Avenue of Stars',22.29286,114.17403,215,3,0,28,1,'维港 維港 維多利亞港 维多利亚港 香港岛 中环 海滨长廊'],
+ ['尖沙咀 · 钟楼','Kowloon Clock Tower',22.29323,114.16994,317,16,0,20,0,'天星码头 前九廣鐵路鐘樓 尖沙咀碼頭'],
+ ['中环 · 海滨摩天轮','Central · Observation Wheel',22.28447,114.16162,353,12,0,26,1,'中環 摩天輪 中环海滨'],
+ ['太平山顶 · 凌霄阁','The Peak · Skyline',22.27154,114.15092,32,-8,235,40,1,'山頂 维多利亚港 盧吉道 香港夜景 太平山'],
+ ['旺角 · 霓虹街','Mong Kok · Neon',22.31816,114.17006,352,7,0,22,2,'彌敦道 弥敦道 西洋菜南街 女人街 奶茶'],
+ ['铜锣湾 · 叮叮车','Causeway Bay · Tram',22.28039,114.18414,87,5,0,28,0,'銅鑼灣 电车 電車 轩尼诗道 百货'],
+ ['湾仔 · 会展中心','Wan Chai · Convention Centre',22.28674,114.17549,212,-12,144,30,1,'香港会议展览中心 HKCEC 灣仔 金紫荆'],
+ ['金钟 · 中银大厦','Central · Bank of China',22.28412,114.1627,193,6,181,32,0,'中環 中環金融区 中銀大廈 汇丰 银行'],
+ ['西九龙 · 环球贸易广场','West Kowloon · ICC',22.30013,114.15695,31,13,146,24,1,'環球貿易廣場 九龙站 天际100'],
+ ['西九龙 · 高铁站','West Kowloon Station',22.30094,114.16576,344,-21,169,33,0,'西九龍 高鐵站 香港西九龙站 深圳 福田'],
+ ['大屿山 · 天坛大佛','Ngong Ping · Big Buddha',22.25596,113.90505,183,8,26,65,1,'昂坪 天壇大佛 寶蓮禪寺 大嶼山'],
+ ['赤鱲角 · 香港机场','Hong Kong International Airport',22.3078,113.93771,301,-23,426,25,0,'赤腊角 赤臘角 香港國際機場 HKG 航站楼'],
+ ['青马大桥 · 蓝调','Tsing Ma Bridge',22.34552,114.07671,312,-7,230,35,2,'青馬大橋 马湾 青衣'],
+ ['沙田 · 城门河','Sha Tin · Shing Mun River',22.37984,114.1924,320,-13,138,30,0,'新界 新城市广场 沙田站'],
+ ['后海湾 · 深港两岸','Deep Bay · Shenzhen',22.4685,113.9762,298,-7,283,39,0,'深圳湾大桥 深圳灣口岸 深港西部通道'],
+ ['中环 · 天星码头','Central · Star Ferry',22.2867,114.15948,0,7,0,25,0,'維港 中環 天星小輪 渡輪 渡轮 七号码头'],
+ ['鲗鱼涌 · 密集天井','Quarry Bay · Courtyard',22.28428,114.2127,0,51,0,14,0,'鰂魚涌 海山楼 怪兽大厦 怪獸大廈'],
+ ['尖沙咀 · 海滨商场','Victoria Dockside',22.29361,114.17437,24,14,0,17,1,'K11 MUSEA 购物中心 维港'],
+ ['启德 · 海旁新城','Kai Tak · Sports Park',22.31466,114.19575,26,-14,187,33,0,'啟德 AIRSIDE 空侧 购物中心 体育园 體育園'],
+ ['狮子山 · 城市脊线','Lion Rock · Kowloon',22.35262,114.18821,187,-9,132,37,1,'獅子山 九龍半島'],
+ ['荃湾 · 沿湾天际线','Tsuen Wan · Waterfront',22.36765,114.11267,30,-3,208,34,2,'荃灣 如心广场 西站'],
+ ['浅水湾 · 沙滩','Repulse Bay · Beach',22.23554,114.1945,127,-8,14,24,0,'淺水灣 海滩 海水浴场'],
+ ['维港 · 渡轮甲板','Victoria Harbour · Ferry',22.28974,114.1647,193,6,0,25,1,'天星小轮 海港 天星小輪 維港'],
+ ['佐敦 · 庙街夜市','Jordan · Temple Street',22.306365,114.16987,352,4,0,24,2,'油麻地 廟街 夜市 九龍']
+]
+export const spots=(hongkong?hkRows:shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:hongkong?[2,4,5,8,13,17,18,20,23].includes(id):shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55&&id<67||[10,14,30,32,33,49,52,54].includes(id),pinned:hongkong||shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
+import {rooms,roomView} from './rooms.js?v=21'
 for(const room of rooms)spots.push(roomView(room))

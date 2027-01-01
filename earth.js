@@ -1,11 +1,12 @@
 import {shoreline} from './lake.js?v=14'
 // Tangent plane on the WGS84 ellipsoid. Metres east / north.
 const {sin,cos,sqrt,PI,asin,abs,min,max,floor,hypot}=Math
-export const shenzhen=new URLSearchParams(globalThis.location?.search).get('city')==='sz'
-export const region=shenzhen?'sz':'metro',cityName=shenzhen?'深圳':'洛杉矶'
-const lat0=shenzhen?22.62:34.03,lon0=shenzhen?114.185:-118.38
+const target=new URLSearchParams(globalThis.location?.search).get('city')
+export const shenzhen=target==='sz',hongkong=target==='hk'
+export const region=hongkong?'hk':shenzhen?'sz':'metro',cityName=hongkong?'香港':shenzhen?'深圳':'洛杉矶'
+const lat0=hongkong?22.36:shenzhen?22.62:34.03,lon0=hongkong?114.13:shenzhen?114.185:-118.38
 const R=PI/180,s=sin(lat0*R),c=cos(lat0*R),e=.00669437999014132,N=6378137/sqrt(1-e*s*s)
-export const columns=shenzhen?26:16,rows=shenzhen?16:18,MX=columns*2048,MZ=rows*2048
+export const columns=shenzhen?26:16,rows=hongkong?12:shenzhen?16:18,MX=columns*2048,MZ=rows*2048
 export function projectLL(lat,lon){
  const u=(lon-lon0)*R,v=lat*R,n=6378137/sqrt(1-e*sin(v)**2)
  return {x:n*cos(v)*sin(u),z:c*n*(1-e)*sin(v)-s*n*cos(v)*cos(u)+N*e*s*c}
@@ -33,7 +34,7 @@ export function inside(x,z,p){
 }
 // A block contains separately compressed cells. Decode only those in view.
 const bundles=new Map()
-function packID(id){return floor(id%columns/4)+floor(id/columns/4)*7}
+function packID(id){return hongkong?floor(id%columns/3)+floor(id/columns/3)*6:floor(id%columns/4)+floor(id/columns/4)*7}
 async function block(id){
  const group=packID(id)
  if(!bundles.has(group)){
@@ -54,7 +55,7 @@ async function inflate(b){
  if(new Uint8Array(b)[0]!==31)return b
  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 }
-export const binary=name=>shenzhen&&typeof name==='number'?block(name):download(name)
+export const binary=name=>(shenzhen||hongkong)&&typeof name==='number'?block(name):download(name)
 async function download(name){
  const url=new URL('./'+region+'/'+name+'.bin',import.meta.url)
  let err
@@ -85,7 +86,7 @@ export function decode(buf,id){
   }
   items.push({k,b,m,p,l,r,d,t,x:(l+r)/2,z:(d+t)/2})
  }
- if(!shenzhen&&+id===170)items.push(...shoreline())
+ if(region==="metro"&&+id===170)items.push(...shoreline())
  return items
 }
 export function cellsAround(x,z,radius){

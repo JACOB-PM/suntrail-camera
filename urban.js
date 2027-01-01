@@ -1,6 +1,6 @@
 // Additional exterior data is kept separate from streamed geometry. The map
 // and worker use the same footprint keys, in quarter metres.
-import {jsonBin,shenzhen} from './earth.js?v=14'
+import {jsonBin,shenzhen} from './earth.js?v=21'
 let task,walls,skipped
 export const modeNames=['地铁','坪山云巴','龙华有轨电车','穗深城际','铁路']
 export const inks=['#00867b','#116fd1','#b5770b','#934bbb','#55697f']

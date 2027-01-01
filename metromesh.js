@@ -1,4 +1,4 @@
-import {spots as cameraViews} from './spots.js?v=19'
+import {spots as cameraViews} from './spots.js?v=21'
 // Keep auto-placed roadside props out of the approach to the photographed entrance.
 const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
 function inApproach(x,z){
@@ -10,16 +10,16 @@ function inApproach(x,z){
  }
  return false
 }
-import {photoSites,replacement} from './landmarks.js?v=19'
-import {shoppingStreet,streetWall} from './exteriors.js?v=14'
-import {cityData,replaced,facadeInfo} from './urban.js?v=14'
-import {railProfiles,transit} from './transit.js?v=14'
+import {photoSites,replacement} from './landmarks.js?v=21'
+import {shoppingStreet,streetWall} from './exteriors.js?v=21'
+import {cityData,replaced,facadeInfo} from './urban.js?v=21'
+import {railProfiles,transit} from './transit.js?v=21'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=19'
-import {applyGrade,spanDetails} from './decks.js?v=14'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=14'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=21'
+import {applyGrade,spanDetails} from './decks.js?v=21'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=21'
 let grades,fronts,joins,crossing
-import {shenzhen,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=14'
+import {shenzhen,hongkong,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=21'
 import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=14'
 import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=14'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
@@ -28,7 +28,7 @@ let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
 const H=(x,z)=>terrain(ground,x,z)
 const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
-let indexReady
+let indexReady,harbour
 export function warm(early){
  if(!init){
   indexReady=fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()).then(index=>new Set(index.cells))
@@ -37,7 +37,8 @@ export function warm(early){
  return init
 }
 async function prepare(early){
- const [d,l,t,index,levels,stores,bay,detail]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData()])
+ const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=21'):null])
+ harbour=hkScene?.drawHongKong
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
   return {k:0,b,p,l:min(...xs),r:max(...xs),d:min(...zs),t:max(...zs),levels:heights?.map(v=>v/100+.096)}
@@ -45,7 +46,7 @@ async function prepare(early){
  grades=levels;fronts=shopIndex(stores)
  let y=new Int16Array(d),W=MX/16+1
  for(let i=0;i<y.length;i++)if(i%W)y[i]+=y[i-1]
- if(!shenzhen){
+ if(region==='metro'){
  // Keep the lake basin planar. Roads and paths follow the same DEM.
  for(let z=-8896;z<=-8704;z+=32)for(let x=3680;x<=3968;x+=32){
   if(hypot((x-3821)/134,(z+8812)/118)<1.17)y[(z+MZ)/32*W+(x+MX)/32]=144
@@ -80,7 +81,7 @@ async function cell(id,bytes){
  for(const [i,heights] of Object.entries(grades[id]||{}))applyGrade(rows[i],heights,H)
  // TBIT: walking links to the upper level can overlap the arrivals
  // roadway in the map. Keep the two surfaces distinct at this curb.
- if(!shenzhen)for(const row of rows){
+ if(region==='metro')for(const row of rows){
   if(!row.levels||row.l> -2560||row.r< -2650||row.t< -9660||row.d> -9420)continue
   for(let i=0;i<row.levels.length;i++){
    const x=row.p[i*2],z=row.p[i*2+1]
@@ -101,7 +102,7 @@ function landColor(x,z,y){
  let k=cover(x,z)
  const slope=(H(x+28,z)-H(x-28,z))*.009+(H(x,z+28)-H(x,z-28))*.007
  if(y<.2||k===7)return 0xe5d9af
- return tint([0xb3aa93,0x477f89,0xf2dba2,0x83a55a,0x8d8883,0x97664b,0xab9e91,0xdeca94,shenzhen?0x54774c:0x958f5b][k],min(1.26,max(.57,.99+slope+.039*sin(x*.004+z*.015))))
+ return tint([0xb3aa93,0x477f89,0xf2dba2,0x83a55a,0x8d8883,0x97664b,0xab9e91,0xdeca94,shenzhen?0x54774c:hongkong?0x48774f:0x958f5b][k],min(1.26,max(.57,.99+slope+.039*sin(x*.004+z*.015))))
 }
 function landscape(){
  // Continuous nested terrain rings, sewn at their common edge.
@@ -150,10 +151,10 @@ function fill(p,col,k=0){
 }
 const observatory=projectLL(34.11842,-118.3004)
 function building(row,D,remote=false){
- const edit=replacement(row.x,row.z)
+ const edit=hongkong?0:replacement(row.x,row.z)
  if(edit<0)return
  const {x,z,p,m,b,l,r,d,t}=row
- if(p.length<6||(shenzhen?replaced(p)||signatureSite(x,z):hypot(x-observatory.x,z-observatory.z)<43))return
+ if(p.length<6||!hongkong&&(shenzhen?replaced(p)||signatureSite(x,z):hypot(x-observatory.x,z-observatory.z)<43))return
  const w=r-l,u=t-d,small=w*u<74||shenzhen&&min(w,u)<5.7
  seedAt((x*8|0)*13397+(z*8|0))
  const floors=shenzhen&&!small&&![3,6,8,9].includes(b)?(b===5?16:b===7?11:b===4?5:w*u<180?3:5)+floor(rand()*(b===7||b===5?12:4)):b===6?1:b===7?3+floor(rand()*3):b===5?5+floor(rand()*6):b===8?3:b===2?2:b===4?2:b===3?3:small?1:rand()<.62?1:2
@@ -186,7 +187,7 @@ function building(row,D,remote=false){
  for(let i=0,j=verts.length-1;i<verts.length;j=i++){
   const a=verts[i],end=verts[j],dx=end[0]-a[0],dz=end[2]-a[2],len=hypot(dx,dz)||1
   let br=.84+.22*((dx*(a[2]-z)-dz*(a[0]-x)>0?-1:1)*(dz*.88+dx*.5)/len)
-  const k=kind?kind+(shenzhen?20:0)+(abs(dx)>abs(dz)?20:10):0
+  const k=kind?kind+(shenzhen||hongkong?20:0)+(abs(dx)>abs(dz)?20:10):0
   quad([a[0],low-.7,a[2]],[end[0],low-.7,end[2]],end,a,tint(facade,br),k)
   const occupied=shops&&shops.some(q=>q[10]===2*i)
   if(shenzhen&&!remote&&D<330&&len>6&&!small&&h>5){
@@ -262,7 +263,7 @@ function road(row,D){
  const {p,k,b,m}=row
  // Airside footway stubs in the map represent jet bridges. The custom
  // concourses supply their own, aligned to the parked aircraft.
- if(!shenzhen&&k===7&&b===96&&row.x> -3380&&row.x< -1520&&row.z> -10080&&row.z< -8960){
+ if(region==='metro'&&k===7&&b===96&&row.x> -3380&&row.x< -1520&&row.z> -10080&&row.z< -8960){
   const z=row.z-.118*(row.x+2200)
   if(z> -9320||z< -9708||row.x< -2750)return
  }
@@ -316,8 +317,8 @@ function road(row,D){
    const [u,y,v]=point(i,(half+1.43)*s)
    if(inApproach(u,v))continue
    // Keep the curb in front of a featured composition clear of random trees.
-   if(!shenzhen&&hypot((u-3821)/134,(v+8812)/126)<1.12)continue
-   if(!shenzhen&&(hypot(u-12914.5,v-2216)<10||hypot(u-5059,v-7927)<8||hypot(u-12200,v-2316)<8))continue
+   if(region==='metro'&&hypot((u-3821)/134,(v+8812)/126)<1.12)continue
+   if(region==='metro'&&(hypot(u-12914.5,v-2216)<10||hypot(u-5059,v-7927)<8||hypot(u-12200,v-2316)<8))continue
    if(k!==0&&rand()<.84){
     if(rand()<.18){
      pole(u,y-.3,v,.112,8.24,metal,6,.074)
@@ -348,9 +349,9 @@ function road(row,D){
 }
 function field(row,D){
  const {k,p,x,z,l,d,t,r}=row
- if(!shenzhen&&k===19&&hypot((x-3821)/138,(z+8812)/121)<1.08)return
+ if(region==='metro'&&k===19&&hypot((x-3821)/138,(z+8812)/121)<1.08)return
  if(k===20&&D>460||p.length>600||r-l>650||t-d>650)return
- if(!shenzhen&&!row.lake&&k===19&&l<11010&&r>11020&&d<4800&&t>4800)return
+ if(region==='metro'&&!row.lake&&k===19&&l<11010&&r>11020&&d<4800&&t>4800)return
  if(k===17||k===21||row.lake)local.push(row)
  if(k===21&&D<550){
   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
@@ -548,6 +549,7 @@ export async function build(x,z){
   if(D>1940&&D<12100)road(r,D)
  }
  if(shenzhen){shoppingStreet(H,dist);transit(city,H,dist,local,X,Z,stats);shenzhenLandmarks(H,dist,local);waterfront(H,dist,local)}
+ else if(hongkong)harbour(H,dist,local)
  else landmarks()
  photoSites(H,dist,local)
  const tris=finish(),mesh=[]
