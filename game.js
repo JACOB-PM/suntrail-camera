@@ -100,6 +100,7 @@ function keyboardGuide(){
 }
 const pad=n=>String(n).padStart(2,'0')
 function enter(city){
+ beforeRain=null
  if(c.metro){clearRegion();c.metro=false;c.city=undefined;delete c.env;delete c.sheltered;showRegion(false)}
  if(c.city!==city){
   clearWorld()
@@ -283,6 +284,7 @@ function modal(title,html,wide=false){
 dialog.addEventListener('click',e=>{if(e.target===dialog){let b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeAll()}})
 function sliderPos(k){let list=lists[k],x=list.indexOf(c[k]);return x>=0?x:list.indexOf(nearest(list,c[k]))}
 function setKey(k,v){
+ if(k!=='focal')beforeRain=null
  if(k==='mode'){c.mode=v;c.ev=0}
  else{
   if(c.mode!=='M'&&k==='a')c.mode='A'
@@ -346,7 +348,14 @@ function syncSky(){
  skyChanged=c.env?.key!==next.key
  c.env=next;c.light=next.light
 }
+// Rain is a temporary camera preset. Explicit exposure edits take ownership.
+let beforeRain=null
+function leaveRain(){
+ if(beforeRain)Object.assign(c,beforeRain)
+ beforeRain=null
+}
 function fixedLight(light){
+ leaveRain()
  sky=validSky({minute:presets[light]});skyTime=0;climateAt=-1
  syncSky();paused=false;motionUI();save();dirty=true;update();closeAll()
 }
@@ -378,7 +387,8 @@ function atmosphere(){
  for(const [key,name] of [['hour','minute'],['speedday','rate'],['climate','weather']]){
   all('[data-'+key+']').forEach(b=>b.onclick=()=>{s[name]=+b.dataset[key];refresh()})
  }
- function apply(opt){
+ function apply(opt,rainPreset=false){
+  if(!rainPreset)leaveRain()
   sky=opt;skyTime=0;climateAt=-1;paused=false
   syncSky();motionUI();update();save();closeAll();dirty=true
   notice(caption(c)+(sky.rate?' · '+sky.rate+' 分钟一天':''))
@@ -386,8 +396,10 @@ function atmosphere(){
  $('applySky').onclick=()=>apply({...s,fixed:true})
  $('localSky').onclick=()=>apply(validSky({minute:presets[homeSpot.light]??720}))
  $('rainTake').onclick=()=>{
+  const {mode,a,t,iso,ev}=c
+  beforeRain??={mode,a,t,iso,ev}
   Object.assign(c,{t:1,iso:100,mode:'S',ev:0})
-  apply({minute:1320,weather:3,rate:0,fixed:true})
+  apply({minute:1320,weather:3,rate:0,fixed:true},true)
  }
  refresh()
 }
@@ -591,6 +603,7 @@ async function travel(p,air=!!p.h,initial=false){
   $('start').hidden=true;ready=wasReady
   notice('街区加载失败，请稍后重试');return
  }
+ beforeRain=null
  homeSpot=p;homeAir=air
  if(p.room)gear=0
  if(p.id!=null&&!initial){
@@ -749,7 +762,7 @@ function settings(){
  $('lines').onclick=()=>{grid=!grid;update();settings()}
  $('quality').onclick=()=>{high=!high;save();dirty=true;settings()}
  if($('full'))$('full').onclick=async()=>{closeAll();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('当前浏览器未允许全屏')}}
- $('restore').onclick=()=>{Object.assign(c,{mode:'P',ev:0,iso:100,a:5.6,t:500,focal:28});fine=false;rate=1;fineUI();save();resetFocus();update();dirty=true;closeAll();notice('已恢复默认取景和程序自动模式')}
+ $('restore').onclick=()=>{beforeRain=null;Object.assign(c,{mode:'P',ev:0,iso:100,a:5.6,t:500,focal:28});fine=false;rate=1;fineUI();save();resetFocus();update();dirty=true;closeAll();notice('已恢复默认取景和程序自动模式')}
 }
 function judge(){
  let {W,H}=view(),ev=exposure(c)
