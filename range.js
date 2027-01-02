@@ -163,7 +163,7 @@ export function requestFrame(x,z,viewer=null,vx=0,vz=0){
   return Promise.resolve(true)
  }
  if(!worker){
-  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=23'+(region==='metro'?'':'&city='+region),import.meta.url),{type:'module'})
+  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=25'+(region==='metro'?'':'&city='+region),import.meta.url),{type:'module'})
   delete globalThis.suntrailWorker
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return

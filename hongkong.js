@@ -1,3 +1,5 @@
+import {drawParks} from './hkparks.js?v=25'
+export {gardenGrade,reserved} from './hkparks.js?v=25'
 // Hong Kong street studies. Individual buildings, sets and ferries are
 // original stylised models. Projected coordinates and dimensions are in metres.
 import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=23'
@@ -50,6 +52,7 @@ function link(lat1,lon1,lat2,lon2,h,r,deep=false){
 link(22.3508,114.058,22.3563,114.0794,62,688)
 link(22.4629,113.9692,22.5023,113.9379,16,870,true)
 export function drawHongKong(H,dist,local){
+ drawParks(H,dist,local)
  for(const {x,z,a,draw,range,level} of sites){
   const D=dist(x,z)
   if(D<range)studio([x,z,0,a,draw],level==null?H:()=>level,D,local)

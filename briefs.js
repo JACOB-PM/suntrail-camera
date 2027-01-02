@@ -1,4 +1,4 @@
-import {spots} from './spots.js?v=21'
+import {spots} from './spots.js?v=25'
 import {shenzhen,hongkong} from './earth.js?v=21'
 import {rooms} from './rooms.js?v=21'
 // Each pair is independent. The player can take either picture first.
@@ -22,6 +22,10 @@ const la=[
  [63,'霓虹片场','蓝调拍城市大道','晴天截取一段灯带']
 ]
 const hk=[
+ [26,'星潮入夜','日落拍城堡全景','蓝调拉近塔冠'],
+ [29,'山海之间','广角拍弯道与支架','长焦截取轨道弧线'],
+ [31,'穿云而过','广角拍昂坪山门','日落拉近缆站'],
+ [33,'海港微光','日落拍两岸','蓝调拉近楼顶灯光'],
  [0,'维港两面','从星光大道拍港岛','从海景茶座拍对岸',24],
  [4,'霓虹窗里','蓝调拍旺角街道','冰室俯拍霓虹',25],
  [2,'海滨之轮','日落拍摩天轮','蓝调拍轮缘灯光'],

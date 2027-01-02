@@ -703,3 +703,7 @@ dialog.keyDialog[open]{display:flex;flex-direction:column}
 #rainTake{border-top:1px solid #ffffff22;border-bottom:0;padding:16px 0 0}
 @media(max-width:440px){.climateGroup button,#localSky{font-size:12px}.climate{gap:8px}.climateActions #applySky{font-size:14px}}
 @media(max-height:500px){#cityMotion{right:calc(var(--edge) + 56px);top:calc(var(--top) + 47px)}}
+#dialog .tourRow{gap:10px;align-items:center;flex-wrap:wrap}
+.tourRow strong{font-weight:600;font-size:15px}
+.tourRow small{font-size:13px;color:#ffda81}
+#dialog .tourRow+p{font-size:13px;margin-block:10px;color:#b2cad6}

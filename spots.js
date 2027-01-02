@@ -168,3 +168,9 @@ const hkRows=[
 export const spots=(hongkong?hkRows:shenzhen?szRows:rows).map(([name,en,lat,lon,yaw,pitch,h,focal,light,alias=''],id)=>({id,alias,mall:hongkong?[2,4,5,8,13,17,18,20,23].includes(id):shenzhen?id>=46||[5,19,25,28,30,31,37,38,39,40,41,42].includes(id):id>=55&&id<67||[10,14,30,32,33,49,52,54].includes(id),pinned:hongkong||shenzhen||id>=30,name,en,lat,lon,...projectLL(lat,lon),yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light}))
 import {rooms,roomView} from './rooms.js?v=21'
 for(const room of rooms)spots.push(roomView(room))
+import {coordinates} from './earth.js?v=21'
+import {excursions} from './hktrips.js?v=25'
+if(hongkong)for(const [name,en,x,z,yaw,pitch,h,focal,light,alias] of excursions){
+ const [lat,lon]=coordinates(x,z)
+ spots.push({name,en,id:spots.length,pinned:true,lat,lon,x,z,yaw:yaw*Math.PI/180,pitch:pitch*Math.PI/180,h,focal,light,alias,mall:false})
+}

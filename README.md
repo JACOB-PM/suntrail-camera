@@ -4,13 +4,30 @@
 
 在尖沙咀等一场日落，在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
 
-**深圳 66 个机位 · 香港 26 个机位 · 洛杉矶 71 个机位 · 13–200 mm 焦距 · 24 小时光线变化 · 6 种天气和自动变化**
+**深圳 66 个机位 · 香港 35 个机位 · 洛杉矶 71 个机位 · 13–200 mm 焦距 · 24 小时光线变化 · 6 种天气和自动变化**
 
 | [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz) | [人才公园 · 春笋](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=1) |
 | --- | --- |
 | ![平安金融中心](places/sz0.jpg) | ![春笋](places/sz1.jpg) |
 | [华强北步行街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=5) | [深圳湾大桥](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=8) |
 | ![华强北](places/sz5.jpg) | ![深圳湾大桥](places/sz8.jpg) |
+
+## 香港游乐园与夜航
+
+打开[星潮城堡](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=26)，点画面上方的「城堡烟花与巡游」，再点「烟花慢门」。相机会调到蓝调时刻和 1 秒快门。试着让塔冠落在两朵烟花之间，按快门看光轨。每轮演出持续 22 秒，间隔 10 秒。动态模式在「游戏设置」里开启。
+
+| 机位 | 拍法和操作 |
+| --- | --- |
+| [乐园巡游街](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=27) · [花园航拍](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=28) | 在十字路口等花车，沿中轴走过潮汐钟下的拱门，再从空中找出水池和花园的对称线。 |
+| [海洋公园山巅](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=29) · [海湾站](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=30) | 对准过山车弯道拍列车，再点上方按钮乘缆车。单程约 42 秒。 |
+| [昂坪站](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=31) · [东涌站](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=32) | 双向缆车单程约 96 秒。拖动转向，暂停后可拍对面的座舱。点行程进度可直接到站或返回起点。 |
+| [维港烟花长廊](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=33) · [观光船](https://jacob-pm.github.io/suntrail-camera/?city=hk&spot=34) | 点「维港灯光与夜航」选择拍烟花或乘船。夜航约 62 秒，沿途拍楼顶光束、水面和船舷。 |
+
+| 星潮城堡 | 维港灯光 |
+| --- | --- |
+| ![城堡与烟花](places/hk26.jpg) | ![港岛夜色](places/hk33.jpg) |
+
+搜“迪士尼”可以找到竹篙湾附近的三处机位。星潮乐园、建筑和巡游是游戏原创设计。缆站布局、行驶路线和演出时间均按游戏取景设计。
 
 ## 在铜锣湾拍一张雨夜车轨
 
@@ -55,7 +72,7 @@
 
 第一次可以从 [福田露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) 开始。保持广角按快门，回放里会显示 **中庭内外 · 1/2**。点「继续拍摄」，再点画面上方的「进入星环咖啡馆」或按 `I`。进屋后沿中间走道前进到栏杆旁，向下拍一张。想直接到露台，就点「中庭内外」里的第二项。完成后去相册对比两张照片。
 
-从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，香港 10 组，洛杉矶 7 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
+从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，香港 14 组，洛杉矶 7 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
 
 ## 第一次玩，先拍两张
 

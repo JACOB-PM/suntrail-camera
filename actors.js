@@ -1,3 +1,4 @@
+import {prop} from './hkshows.js?v=25'
 // Small, frame-local mesh. No global random state, city mesh or collision edits.
 // Model coordinates: right, up, forward. Each actor is oriented along its path.
 const {cos,sin,abs,max,min,PI}=Math
@@ -134,12 +135,13 @@ export function actorMesh(){
  }
  return {
   reset(){n=0},
-  add(a){
+  add(a,c){
    x=a.x;y=a.y;z=a.z;ux=a.ux;uz=a.uz;scale=a.scale;grade=a.grade
    if(a.kind==='bird')bird(a.phase)
    else if(a.kind==='person')walker(a.id,a.phase,a.distance<31,a.distance>78)
    else if(a.kind==='ferry')ship()
    else if(a.kind==='plane')plane(a.id)
+   else if(['float','cabin','train','laser','spark','rail'].includes(a.kind))prop(a,{box,form,rect,P,quad,tri},c)
    else vehicle(a.id,a.kind,a.distance<44,a.distance>147,a.hk,a.night)
   },
   // Head and tail lamps sweep narrow quads in world space. The normal

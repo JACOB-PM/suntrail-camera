@@ -1,19 +1,20 @@
+import {routes,rideView} from './hktrips.js?v=25'
 import {advance,conditions,caption,reference,period,hhmm,hours,skies,presets,validSky} from './climate.js?v=23'
-import {briefs,nearbyBrief,stepHint,checkShot} from './briefs.js?v=21'
+import {briefs,nearbyBrief,stepHint,checkShot} from './briefs.js?v=25'
 import {rooms,roomView} from './rooms.js?v=21'
 import {createMouseLook,mouseDelta} from './mouselook.js?v=17'
 import {createKeyboard,keyCode,keyEditor} from './keyboard.js?v=19'
-import {spots} from './spots.js?v=21'
+import {spots} from './spots.js?v=25'
 import {coordText,cityName,region,shenzhen,hongkong} from './earth.js?v=21'
-import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=23'
-import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=23'
+import {metroTemplate,mountRegion,drawMini,credit,nearestPlace,clearMark} from './regionmap.js?v=25'
+import {siteAt,waitingRegion,requestFrame,followRegion,clearRegion,regionalCeiling,streetNames,streetIndex,closestStreet} from './range.js?v=25'
 import {mountMap,template} from './fieldmap.js?v=23'
 import {districtAt} from './layout.js?v=14'
 import {airViews} from './aerial.js?v=14'
 import {icon} from './icons.js?v=23'
 import {picker} from './atlas.js?v=23'
 import {cityNames,coastNames,cityLessons,locations,vantage,gradeCity} from './route.js?v=23'
-import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=23'
+import {gears,driveInput,navigate,takeOff,land,altitude,ceiling,minPitch} from './navigation.js?v=25'
 import {createCity} from './losangeles.js?v=23'
 import {load,project,view,clamp,pick,clearWorld} from './engine.js?v=23'
 import {ground,tower,create} from './coast.js?v=23'
@@ -100,6 +101,7 @@ function keyboardGuide(){
 }
 const pad=n=>String(n).padStart(2,'0')
 function enter(city){
+ stopTrip();delete c.showAt
  beforeRain=null
  if(c.metro){clearRegion();c.metro=false;c.city=undefined;delete c.env;delete c.sheltered;showRegion(false)}
  if(c.city!==city){
@@ -416,12 +418,13 @@ function motionUI(){
   motion?.releaseMotion();wasPopulated=false
  }else if(!motion&&!loadingMotion){
   // Do not hold the first static view, the practice scenes or the worker on this import.
-  loadingMotion=import('./citymotion.js?v=23').then(m=>{motion=m;dirty=true}).catch(()=>{
+  loadingMotion=import('./citymotion.js?v=25').then(m=>{motion=m;dirty=true}).catch(()=>{
    loadingMotion=null;dynamic=false;motionUI();notice('动态场景加载失败，点击开关可重试')
   })
  }
 }
 function toggleMotion(){
+ if(trip)travel(spots[trip.stop])
  dynamic=!dynamic;paused=false
  motionUI();save();dirty=true
 }
@@ -453,7 +456,7 @@ function currentStreet(){
  const {near,d}=nearestPlace(c.x,c.z)
  const street=road&&streetNames[road.row.m]
  const dist=hypot(homeSpot.x-c.x,homeSpot.z-c.z)
- spot=indoor()?.name||((dist<92&&!homeSpot.room)?homeSpot.name:d<245?near.name:street||(d<2400?near.name+'附近':cityName+'区域'))
+ spot=trip?routes[trip.id].name:indoor()?.name||((dist<92&&!homeSpot.room)?homeSpot.name:d<245?near.name:street||(d<2400?near.name+'附近':cityName+'区域'))
  $('place').textContent=spot
  $('streetName').textContent=street||spot
  $('radar').title=coordText(c.x,c.z)+' · 打开地图'
@@ -501,9 +504,108 @@ function crossing(){
  dialog.querySelectorAll('[data-port]').forEach(el=>el.onclick=()=>travel({...spots[el.dataset.port],light:c.light}))
  $('portBriefs').onclick=briefList
 }
+let trip=null
+function tourHere(){
+ if(!hongkong||!c.metro)return
+ if(trip)return trip.stop
+ if(indoor()||hypot(c.x-spots[0].x,c.z-spots[0].z)<53)return
+ let best,dist=168
+ for(const p of spots.slice(26)){
+  const d=hypot(c.x-p.x,c.z-p.z)
+  if(d<dist){dist=d;best=p.id}
+ }
+ if(best!=null)return best
+ if(nearFerry())return 33
+}
+function tourName(id){
+ if(trip)return routes[trip.id].name+' · '+floorPct(trip.fraction)+'%'
+ return id<=28?'城堡烟花与巡游':id<=30?'海洋公园缆车':id<=32?'乘坐昂坪缆车':'维港灯光与夜航'
+}
+function floorPct(f){return Math.floor(f*100)}
+function stopTrip(){
+ trip=null;delete c.trip;delete c.bearing
+}
+async function board(id,back){
+ const r=routes[id],stop=r.stops[+back],p=spots[stop]
+ // Start from a loaded station, including the boat mooring.
+ if(hypot(c.x-p.x,c.z-p.z)>112||homeSpot.id!==stop){
+  await travel(p)
+  if(!ready||homeSpot!==p)return
+ }
+ closeAll();stopMoving()
+ paused=false
+ trip={id,stop,back,fraction:0}
+ const q=rideView(id,0,back)
+ Object.assign(c,q,{trip:id,bearing:q.yaw,flying:true,focal:r.sea?26:20})
+ if(r.sea&&c.env.lamp<.55){
+  sky=validSky({minute:1125});syncSky()
+ }
+ resetFocus();customZoom=false;motionUI();travelUI();update();currentStreet();dirty=true
+ notice('拖动看风景，随时可拍。点上方行程按钮可下车。')
+}
+function rollTrip(dt){
+ if(!trip||paused||!dynamic||!motion||waitingRegion(c)||dt<=0)return
+ const {id,back}=trip,r=routes[id]
+ trip.fraction=min(1,trip.fraction+dt/r.secs)
+ const q=rideView(id,trip.fraction,back)
+ c.yaw+=q.yaw-c.bearing;c.bearing=q.yaw
+ velocityX=(q.x-c.x)/max(.001,dt);velocityZ=(q.z-c.z)/max(.001,dt)
+ Object.assign(c,{x:q.x,y:q.y,z:q.z})
+ refreshExplore();moved=true;dirty=true;movement=performance.now()
+ if(trip.fraction>=1){
+  const p=r.stops[+!back]
+  travel(spots[p])
+ }
+}
+function tourMenu(id){
+ const row=(action,label,tag)=>'<button class="line tourRow" data-tour="'+action+'"><strong>'+label+'</strong><small>'+tag+'</small></button>'
+ if(trip){
+  const r=routes[trip.id],n=trip.fraction
+  modal(r.name+' · '+floorPct(n)+'%', '<p>剩余约 '+Math.ceil(r.secs*(1-n))+' 秒。可以自由转向、变焦和拍照。</p>'+
+   row('pause',paused?'继续行程':'暂停取景','保留视角')+row('arrive',r.sea?'返回长廊':'直接到站',spots[r.stops[+!trip.back]].name)+row('back','返回起点',spots[trip.stop].name))
+  all('[data-tour]').forEach(el=>el.onclick=()=>{
+   const pick=el.dataset.tour
+   if(pick==='pause'){closeAll();$('pauseCity').click()}
+   else travel(spots[pick==='back'?trip.stop:r.stops[+!trip.back]])
+  })
+  return
+ }
+ const castle=id<=28,bay=id>=33,route=bay?2:id>=31?1:0
+ const r=routes[route],back=!bay&&id===r.stops[1]
+ const b=briefs.find(b=>b.id===(castle?26:bay?33:route?31:29))
+ const note=castle?'竹篙湾的原创星潮乐园。走过潮汐钟下的拱门，或在花园十字路口等巡游。':bay?'在尖沙咀看两岸灯光，或乘观光船沿维港向东拍摄。':'缆车可双向乘坐。沿途自由转向，按暂停键停在空中取景。'
+ let html='<p>'+note+'</p>'
+ if(dynamic){
+  if(castle||bay)html+=row('show','烟花慢门','蓝调 · 1 秒快门')+'<p>每轮烟花持续 22 秒，间隔 10 秒。选择后立即开演，暂停可定格。</p>'
+  if(!castle)html+=row('ride',bay?'登船夜游':'乘缆车去'+spots[r.stops[+!back]].name.split(' · ')[0]+(route?'':back?'海湾站':'山巅站'),r.secs+' 秒')
+ }else html+=row('settings','打开游戏设置','启用动态模式后可观看演出和乘坐')
+ if(castle)html+=row('27','花车巡游','沿街机位')+row('28','云端花园','航拍全园')+row('26','城堡正面','潮汐钟')
+ if(bay)html+=row('ports','维港渡轮','切换机位')
+ if(!castle&&!bay)html+=row(''+r.stops[+!back],'切换到对面站台','跳过乘坐')
+ html+=row('brief',b.title,'组照委托 · '+count(b)+'/2')+row('all','全部城市委托','香港')
+ modal(tourName(id),html)
+ all('[data-tour]').forEach(el=>el.onclick=async()=>{
+  const k=el.dataset.tour
+  if(k==='ride')return board(route,back)
+  if(k==='brief')return openBrief(b)
+  if(k==='all')return briefList()
+  if(k==='ports')return crossing()
+  if(k==='settings')return settings()
+  if(k!=='show')return travel(spots[+k])
+  const p=spots[castle?26:33]
+  await travel(p)
+  if(!ready||homeSpot!==p)return
+  sky=validSky({minute:1125});syncSky()
+  beforeRain={mode:c.mode,a:c.a,t:c.t,iso:c.iso,ev:c.ev}
+  Object.assign(c,{mode:'S',t:1,iso:100,ev:0,showAt:cityTime-1.37,focal:innerWidth<innerHeight?16:castle?21:27,pitch:castle?.37:.197})
+  update();dirty=true;notice('烟花开演 · 按快门收集光轨')
+ })
+}
+
 function refreshExplore(){
  const b=nearbyBrief(c),r=indoor()
- const label=b?(b.room&&!r?'进入'+b.room.name.split(' · ')[1]:b.title)+' · '+count(b)+'/2':nearFerry()?'维港渡轮 · 选机位':'城市委托'
+ const id=tourHere()
+ const label=id!=null?tourName(id):b?(b.room&&!r?'进入'+b.room.name.split(' · ')[1]:b.title)+' · '+count(b)+'/2':nearFerry()?'维港渡轮 · 选机位':'城市委托'
  if($('explore').textContent!==label)$('explore').textContent=label
 }
 function openBrief(b){
@@ -549,9 +651,9 @@ function regionPicker(){
  const tabs='<div class="sceneTabs"><button data-city="metro" aria-pressed="'+(region==='metro')+'">洛杉矶</button><button data-city="sz" aria-pressed="'+shenzhen+'">深圳</button><button data-city="hk" aria-pressed="'+hongkong+'">香港</button><button id="practice">摄影练习</button><button id="bayPractice">白帆海岸</button></div>'
  const lighting='<div class="lighting"><span>光线</span>'+times.map((t,i)=>'<button data-sky="'+i+'" aria-pressed="'+(presets[i]===sky.minute&&!sky.rate&&!sky.weather)+'">'+icon(['sun','sunset','moon'][i])+t+'</button>').join('')+'</div>'
  const first=shenzhen?64:70,previous=shenzhen?60:67
- const ordered=hongkong?spots:[...spots.slice(first),...spots.slice(previous,first),...spots.slice(0,previous)]
- const list=ordered.map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(hongkong?'hk':shenzhen?'sz':'earth')+p.id+'.jpg?v=19" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(p.room?'可进入':p.h?p.h+' m':'地面')+'</em></button>').join('')
- const filter='<div class="spotFilter"><button type="button" id="toBriefs">委托</button><button type="button" id="mallOnly" aria-pressed="false">商圈</button><input id="findSpot" type="search" enterkeyhint="search" aria-label="搜索取景机位" placeholder="搜机位，如 '+(hongkong?'维港、旺角':shenzhen?'坪洲、COCO':'LAX、格罗夫')+'"><small id="spotCount" aria-live="polite">'+spots.length+' 个机位</small></div>'
+ const ordered=hongkong?[...spots.slice(26),...spots.slice(0,26)]:[...spots.slice(first),...spots.slice(previous,first),...spots.slice(0,previous)]
+ const list=ordered.map(p=>'<button class="dest '+(homeSpot.id===p.id?'here':'')+'" aria-label="'+p.name+'" data-real="'+p.id+'"><img loading="lazy" src="./places/'+(hongkong?'hk':shenzhen?'sz':'earth')+p.id+'.jpg?v=19" alt=""><span><small>'+p.en.toUpperCase()+'</small>'+p.name+'</span><em>'+(hongkong&&p.id>=26?['烟花','巡游','航拍','过山车','可乘坐','可乘坐','可乘坐','烟花','可夜游'][p.id-26]:p.room?'可进入':p.h?p.h+' m':'地面')+'</em></button>').join('')
+ const filter='<div class="spotFilter"><button type="button" id="toBriefs">委托</button><button type="button" id="mallOnly" aria-pressed="false">商圈</button><input id="findSpot" type="search" enterkeyhint="search" aria-label="搜索取景机位" placeholder="搜机位，如 '+(hongkong?'迪士尼、昂坪、维港':shenzhen?'坪洲、COCO':'LAX、格罗夫')+'"><small id="spotCount" aria-live="polite">'+spots.length+' 个机位</small></div>'
  modal(cityName+' · 1∶1 漫游',tabs+lighting+'<button id="atmosphere" class="line">时间与天气<span>'+caption(c)+(sky.rate?' · 循环':'')+' '+icon('right')+'</span></button>'+'<button id="panCity">'+icon('map')+' 打开大地图 · '+(hongkong?'搜地标、街区、坐标':shenzhen?'搜车站、楼宇、店名':'搜店名、街道或坐标')+'</button>'+(hongkong?'<button id="ferryTrip" class="line">维港渡轮 · 钟楼、甲板、中环码头 '+icon('right')+'</button>':'')+filter+'<div class="destinations">'+list+'</div><p id="emptySpots" hidden>没有匹配的机位，可以在大地图搜街名和坐标。</p><p class="atlasNote">'+(hongkong?'香港采用实地坐标和简化街区，不适合导航。':'')+'机位图为游戏内取景。搜索“室内”可找到开放的场景。点取景画面上方的互动按钮，查看组照委托或返回街区。'+(shenzhen?'地图中虚线为地下轨道，列车为静态模型。':'')+'</p>'+credit)
  dialog.className='atlas earthPicker'
  const input=$('findSpot'),cards=all('[data-real]'),mall=$('mallOnly')
@@ -604,6 +706,7 @@ async function travel(p,air=!!p.h,initial=false){
   notice('街区加载失败，请稍后重试');return
  }
  beforeRain=null
+ stopTrip();delete c.showAt
  homeSpot=p;homeAir=air
  if(p.room)gear=0
  if(p.id!=null&&!initial){
@@ -757,7 +860,7 @@ function settings(){
   $('editKeys').onclick=editor.open
  }
  $('panRate').oninput=e=>{rate=Number(e.target.value)/100;$('rateValue').textContent=e.target.value+'%';save()}
- if(c.metro)$('liveCity').onclick=()=>{toggleMotion();settings()}
+ if(c.metro)$('liveCity').onclick=()=>{const riding=!!trip;toggleMotion();if(!riding)settings()}
  $('noise').onclick=()=>{sound=!sound;save();settings();if(sound)clickSound()}
  $('lines').onclick=()=>{grid=!grid;update();settings()}
  $('quality').onclick=()=>{high=!high;save();dirty=true;settings()}
@@ -943,7 +1046,7 @@ function telemetry(){
 }
 function travelUI(){
  const flying=!!c.flying
- $('airControls').hidden=!flying
+ $('airControls').hidden=!flying||!!trip
  updateGearHint()
  const {label,kmh}=gears[gear]
  $('gearName').textContent=label
@@ -951,7 +1054,7 @@ function travelUI(){
  $('speed').setAttribute('aria-label','切换移速，当前'+label+' '+kmh+' km/h')
  $('speed').title='下一档 · '+gears[(gear+1)%gears.length].label
  $('drone').setAttribute('aria-pressed',flying)
- $('flightLabel').textContent=flying?'降落':'无人机'
+ $('flightLabel').textContent=trip?'行程':flying?'降落':'无人机'
  $('stick').textContent=flying?'平移':'移动'
  telemetry()
 }
@@ -969,6 +1072,7 @@ function shiftGear(i){
  notice(gears[i].label+'档 · '+gears[i].kmh+' km/h')
 }
 function toggleDrone(){
+ if(trip)return tourMenu(trip.stop)
  if(!ready||shooting||dialog.open)return
  closeParam();stopMoving()
  if(c.flying){
@@ -1007,6 +1111,8 @@ function connect(){
  }
  $('explore').onclick=()=>{
   if(!ready||!c.metro||shooting||dialog.open)return
+  const id=tourHere()
+  if(id!=null)return tourMenu(id)
   const b=nearbyBrief(c)
   if(b?.room&&!indoor())return travel(spots[b.room.id])
   if(b)openBrief(b)
@@ -1206,6 +1312,7 @@ function walk(dt){
  if(!a&&!b&&!dx&&!dy&&!vertical){blockAt=0;return}
  const speed=rate*(fine||keys.has('fine')?30:min(530,58+(held-210)*.62))*min(.25,dt)/projection(innerWidth,innerHeight,c.focal)
  c.yaw+=dx*speed/max(.6,cos(c.pitch));c.pitch=clamp(c.pitch+dy*speed,minPitch(c),1.14)
+ if(trip){if(dx||dy){moved=true;dirty=true};return}
  if(a||b||vertical){
   const slow=keys.has('fine'),x=c.x,z=c.z
   const [side,forward]=slow?[a,b]:driveInput(a,b,gear,launchTime,dt)
@@ -1229,6 +1336,7 @@ function loop(t){
  const elapsed=clamp((t-last)/1000,0,.5),dt=min(elapsed,.11);last=t
  if(!shooting&&!dialog.open&&ready&&!document.hidden){
   clock+=dt;syncInput()
+  if(trip){rollTrip(elapsed);if(!ready){lastCityFrame=t;requestAnimationFrame(loop);return}}
   if(c.metro)followRegion(c,()=>{dirty=true;currentStreet()},()=>notice('街区暂未载入，正在重试'),velocityX,velocityZ)
   let fast=t-movement<142
   if(!fast&&busy)dirty=true

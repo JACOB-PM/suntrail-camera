@@ -38,10 +38,10 @@ global.fetch=async url=>new Response(await readFile(url))
 global.Image=class{width=32;height=16;async decode(){}}
 global.document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:new Uint8Array(32*16*4).fill(190)})})})}
 const {load,render,view,adoptWorld}=await import('../engine.js?v=23')
-const {register,setDown}=await import('../range.js?v=23')
-const {build}=await import('../metromesh.js?v=23')
-const {spots}=await import('../spots.js?v=21')
-const {exposureSequence,movingMesh}=await import('../citymotion.js?v=23')
+const {register,setDown}=await import('../range.js?v=25')
+const {build}=await import('../metromesh.js?v=25')
+const {spots}=await import('../spots.js?v=25')
+const {exposureSequence,movingMesh}=await import('../citymotion.js?v=25')
 await load()
 const c={...spots[5],metro:true,city:true,iso:100,a:4,t:1,focus:35,env:night,light:2}
 const f=await build(c.x,c.z)

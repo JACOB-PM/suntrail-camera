@@ -1,4 +1,4 @@
-import {spots as cameraViews} from './spots.js?v=21'
+import {spots as cameraViews} from './spots.js?v=25'
 // Keep auto-placed roadside props out of the approach to the photographed entrance.
 const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
 function inApproach(x,z){
@@ -28,7 +28,7 @@ let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
 const H=(x,z)=>terrain(ground,x,z)
 const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
-let indexReady,harbour
+let indexReady,harbour,reserved
 export function warm(early){
  if(!init){
   indexReady=fetch(new URL(region+'/index.json',import.meta.url)).then(r=>r.json()).then(index=>new Set(index.cells))
@@ -37,7 +37,7 @@ export function warm(early){
  return init
 }
 async function prepare(early){
- const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=23'):null])
+ const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=25'):null])
  harbour=hkScene?.drawHongKong
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
@@ -71,6 +71,7 @@ async function prepare(early){
    if(hypot((x+28101)/91,(z+14775)/99)<1.06)y[(z+MZ)/32*W+(x+MX)/32]=16
  }
  ground={x:-MX,z:-MZ,w:W,h:MZ/16+1,y}
+ if(hongkong){hkScene.gardenGrade(ground);reserved=hkScene.reserved}
  if(shenzhen){city=detail;railProfiles(city,H)}
  land=new Uint8Array(l);high=t;available=index
 }
@@ -151,6 +152,7 @@ function fill(p,col,k=0){
 }
 const observatory=projectLL(34.11842,-118.3004)
 function building(row,D,remote=false){
+ if(hongkong&&reserved(row.x,row.z))return
  const edit=hongkong?0:replacement(row.x,row.z)
  if(edit<0)return
  const {x,z,p,m,b,l,r,d,t}=row
@@ -529,6 +531,7 @@ export async function build(x,z){
   let {k,l,r,d,t}=row
   const D=hypot(max(0,X-r,l-X),max(0,Z-t,d-Z))
   if(D>1940)continue
+  if(hongkong&&reserved(row.x,row.z)&&k<=16)continue
   if(shenzhen&&k===9)continue
   if(k===16)building(row,D)
   else if(k>=17)field(row,D)

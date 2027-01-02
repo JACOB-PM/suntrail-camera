@@ -1,9 +1,10 @@
+import {festival} from './hkshows.js?v=25'
 // Activity is computed in metres from the current street tile. The same clock
 // drives both the viewfinder and the full-resolution photograph.
 import {hongkong,shenzhen,widthOf,offset,projectLL,terrain} from './earth.js?v=21'
-import {neighbourhood,siteAt} from './range.js?v=23'
-import {spots} from './spots.js?v=21'
-import {actorMesh} from './actors.js?v=23'
+import {neighbourhood,siteAt} from './range.js?v=25'
+import {spots} from './spots.js?v=25'
+import {actorMesh} from './actors.js?v=25'
 const {cos,sin,abs,min,max,hypot,floor,PI}=Math
 const hash=(x,z)=>((Math.imul(Math.round(x*16),73856093)^Math.imul(Math.round(z*16),19349663))>>>0)%1000003
 const mod=(n,d)=>((n%d)+d)%d
@@ -43,6 +44,9 @@ function plan(frame){
   fn(line)
  }
  if(hongkong){
+  plaza({x:-8930,z:-5165},0,183,line=>{
+   for(const s of [-1,1]){line([7*s,160],[7*s,15],8.6,8.42);line([s*49,66],[-s*49,66],9,8.45)}
+  })
   plaza(projectLL(22.29299,114.17403),0,160,line=>{
    line([-198,10],[198,10],12,4.24);line([194,3],[-194,3],16,4.24)
    line([-190,16],[190,16],21,4.24)
@@ -181,6 +185,7 @@ export function population(c,time,limit=112){
  }
  flock(c,time,visible,actors)
  if(hongkong){
+  festival(c,time,visible,actors)
   special('ferry',port,.07,0,0,1640,6.7,.69,11)
   special('ferry',port,.07+PI,220,0,1580,5.8,.219,14)
  }
@@ -198,7 +203,7 @@ export function population(c,time,limit=112){
   // One shared lane speed keeps spacing stable. IDs move with their vehicles.
   let k=0
   const offset=time*speed+gap*((seed%991)/991),j0=floor(offset/gap)
-  for(let j=0;j<n;j++){
+  for(let j=0;j<n&&actors.length<limit;j++){
    if(walk?walkers>=walkLimit:cars>=carLimit)break
    const id=seed+mod(j-j0,n)*71
    const s=mod(offset,gap)+gap*j
@@ -229,7 +234,7 @@ export function population(c,time,limit=112){
 const mesh=actorMesh()
 export function movingMesh(c,time,limit){
  mesh.reset()
- for(const actor of population(c,time,limit))mesh.add(actor)
+ for(const actor of population(c,time,limit))mesh.add(actor,c)
  return mesh.finish(c)
 }
 export function releaseMotion(){cached=network=null}
@@ -241,6 +246,13 @@ export function exposureSequence(c,time,limit,paused=false){
  const duration=1/c.t,n=min(16,2+Math.ceil(duration*18))
  const frames=Array.from({length:n},(_,i)=>population(c,time+duration*i/(n-1),limit))
  if(!frames.some(f=>f.length))return null
+ // Bright points integrate additively across the entire shutter interval.
+ // Build their trajectories once in time, avoiding dim 1/N spark fragments.
+ const flashes=[]
+ if(hongkong)for(const f of frames){
+  const a=f.find(v=>v.kind==='spark')
+  if(a){flashes.push({...a,duration});break}
+ }
  const trails=[]
  if(c.t<=15)for(let i=1;i<n;i++){
   const prev=new Map(frames[i-1].map(a=>[a.id,a]))
@@ -252,7 +264,8 @@ export function exposureSequence(c,time,limit,paused=false){
  }
  return {length:n,trails:trails.length,frame(i){
   mesh.reset()
-  for(const actor of frames[i])mesh.add(actor)
+  for(const actor of frames[i])if(actor.kind!=='spark')mesh.add(actor,c)
+  for(const flash of flashes)mesh.add(flash,c)
   for(const [a,b] of trails)mesh.trail(a,b,c.env?.wet??0)
   return mesh.finish(c)
  }}

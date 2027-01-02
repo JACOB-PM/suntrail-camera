@@ -4,7 +4,7 @@ import {binary,jsonBin} from './earth.js?v=21'
 async function bootstrap(){
  const early={dem:binary('dem'),land:binary('land'),towers:jsonBin('towers'),grades:jsonBin('grades')}
  for(const job of Object.values(early))job.catch(()=>{})
- const mod=await import('./metromesh.js?v=23')
+ const mod=await import('./metromesh.js?v=25')
  mod.warm(early).catch(()=>{})
  return mod.build
 }
