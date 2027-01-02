@@ -1,7 +1,7 @@
-import {boutique,panel} from './malls.js?v=23'
+import {boutique,panel} from './malls.js?v=26'
 import {quad,face,tint} from './engine.js?v=23'
 import {bar,oval,bush} from './losangeles.js?v=23'
-import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=23'
+import {T,pearl,steel,ink,glass,gold} from './architecture.js?v=26'
 const {PI,abs,cos,sin,min,max,sqrt,exp,hypot}=Math
 const brass=0xcb9960,teal=0x368986,scarlet=0xbe3625
 // Local street installations retain the through lane and frame the shops.

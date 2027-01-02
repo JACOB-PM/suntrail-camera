@@ -1,4 +1,4 @@
-import {shenzhen} from './earth.js?v=21'
+import {shenzhen} from './earth.js?v=26'
 import {quad,face,tint} from './engine.js?v=23'
 import {bush,oval} from './losangeles.js?v=23'
 const {PI,sin,cos,round,min,max,abs}=Math

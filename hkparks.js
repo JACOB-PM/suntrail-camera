@@ -1,7 +1,7 @@
 // Original lantern garden, tide clock, cliff railway and ropeways.
 // All dimensions in metres. The same splines drive rails and moving cars.
 import {routes,path,coaster,park,summit} from './hktrips.js?v=25'
-import {studio} from './architecture.js?v=23'
+import {studio} from './architecture.js?v=26'
 import {face,quad,tint} from './engine.js?v=23'
 import {bar,bush,oval} from './losangeles.js?v=23'
 const {cos,sin,PI,abs,max,min,hypot,floor}=Math,T=2*PI

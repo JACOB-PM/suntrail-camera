@@ -1,8 +1,8 @@
-import {signatures} from './signatures.js?v=23'
-import {frame} from './frames.js?v=23'
+import {signatures} from './signatures.js?v=26'
+import {frame} from './frames.js?v=26'
 // Landmark studies in local metres. Replace only the footprint of each subject.
 // The surrounding streets, roofs and grades come from the regional database.
-import {projectLL} from './earth.js?v=21'
+import {projectLL} from './earth.js?v=26'
 import {quad,face,tint} from './engine.js?v=23'
 import {box,bar,pole} from './losangeles.js?v=23'
 const {sin,cos,abs,PI,min,max}=Math,T=PI*2

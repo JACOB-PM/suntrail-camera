@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 global.location={search:'?city=hk'}
 global.fetch=async url=>new Response(await readFile(url))
-const {spots}=await import('../spots.js?v=25')
+const {spots}=await import('../spots.js?v=26')
 const {routes,rideView}=await import('../hktrips.js?v=25')
-const {build}=await import('../metromesh.js?v=25')
-const {register,siteAt,setDown,regionalStep}=await import('../range.js?v=25')
-const {exposureSequence,population,movingMesh}=await import('../citymotion.js?v=25')
+const {build}=await import('../metromesh.js?v=26')
+const {register,siteAt,setDown,regionalStep}=await import('../range.js?v=26')
+const {exposureSequence,population,movingMesh}=await import('../citymotion.js?v=26')
 const {conditions}=await import('../climate.js?v=23')
 assert.equal(spots.filter(p=>p.alias.includes('迪士尼')).length,3)
 for(const [id,r] of routes.entries()){

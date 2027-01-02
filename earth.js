@@ -20,7 +20,8 @@ export function coordinates(x,z){
  return [v/R,u/R+lon0]
 }
 export const coordText=(x,z)=>coordinates(x,z).map(t=>t.toFixed(5)).join(', ')
-export const inBounds=(x,z)=>abs(x)<MX-24&&abs(z)<MZ-24
+export const east=region==='metro'?MX+20480:MX
+export const inBounds=(x,z)=>x>-MX+24&&x<east-24&&abs(z)<MZ-24
 export const distanceText=d=>d>999?(d/1000).toFixed(2)+' km':Math.round(d)+' m'
 const roads=[17,13,17,14,11,8.5,4.2,2.1,6.3,3.2,48,20,8,6]
 export const widthOf=(k,flag)=>k===13?flag:(flag&15)&&k<6?(flag&15)*3.34+(k===0?3.7:2.1):roads[k]

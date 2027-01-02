@@ -1,10 +1,10 @@
-import {drawParks} from './hkparks.js?v=25'
-export {gardenGrade,reserved} from './hkparks.js?v=25'
+import {drawParks} from './hkparks.js?v=26'
+export {gardenGrade,reserved} from './hkparks.js?v=26'
 // Hong Kong street studies. Individual buildings, sets and ferries are
 // original stylised models. Projected coordinates and dimensions are in metres.
-import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=23'
-import {inscription} from './storefronts.js?v=23'
-import {projectLL} from './earth.js?v=21'
+import {studio,T,steel,pearl,ink,glass,gold} from './architecture.js?v=26'
+import {inscription} from './storefronts.js?v=26'
+import {projectLL} from './earth.js?v=26'
 import {quad,face,tint} from './engine.js?v=23'
 import {oval,bush} from './losangeles.js?v=23'
 const {sin,cos,PI,abs,min,max,sqrt,atan2,hypot}=Math

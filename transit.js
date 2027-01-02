@@ -1,4 +1,4 @@
-import {frame} from './frames.js?v=23'
+import {frame} from './frames.js?v=26'
 import {quad,tint} from './engine.js?v=23'
 import {bar,pole,label,bush} from './losangeles.js?v=23'
 const {abs,min,max,hypot,sin,cos,atan2,PI,ceil}=Math

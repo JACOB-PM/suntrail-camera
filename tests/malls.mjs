@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {readFile} from 'node:fs/promises'
-import {studio} from '../architecture.js?v=23'
-import {szMalls,laMalls} from '../malls.js?v=23'
+import {studio} from '../architecture.js?v=26'
+import {szMalls,laMalls} from '../malls.js?v=26'
 import {clearWorld,visitScene} from '../engine.js?v=23'
 import {labels,atlasW,atlasH,tile} from '../panels.js?v=14'
 assert.equal(labels.length,88)

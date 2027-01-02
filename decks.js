@@ -1,4 +1,4 @@
-import {shenzhen,offset,widthOf} from './earth.js?v=21'
+import {shenzhen,offset,widthOf} from './earth.js?v=26'
 import {quad,face} from './engine.js?v=23'
 import {bar,pole} from './losangeles.js?v=23'
 const {min,max,abs,hypot,ceil,round}=Math

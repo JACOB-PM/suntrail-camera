@@ -1,12 +1,12 @@
-import {deckAt} from './decks.js?v=23'
+import {deckAt} from './decks.js?v=26'
 import {adoptWorld} from './engine.js?v=23'
-import {shenzhen,region,MX,MZ,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=21'
+import {shenzhen,region,MX,MZ,east,terrain,inside,nearestSegment,widthOf,offset,inBounds,jsonBin} from './earth.js?v=26'
 const {min,max,abs,floor,ceil,cos,sin,PI}=Math
 let worker,sequence=0,pending,cache,roofCells,roads=[],lookup
 export let streetNames=[]
 export const neighbourhood=()=>cache
 export function streetIndex(){
- if(!lookup)lookup=jsonBin('streets').then(ns=>streetNames=ns).catch(e=>{lookup=null;throw e})
+ if(!lookup)lookup=jsonBin('streets').then(ns=>streetNames=region==='metro'?ns.concat('Harbor Boulevard'):ns).catch(e=>{lookup=null;throw e})
  return lookup
 }
 export const regionalCeiling=region==='metro'?600:1200
@@ -163,7 +163,7 @@ export function requestFrame(x,z,viewer=null,vx=0,vz=0){
   return Promise.resolve(true)
  }
  if(!worker){
-  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=25'+(region==='metro'?'':'&city='+region),import.meta.url),{type:'module'})
+  worker=globalThis.suntrailWorker??new Worker(new URL('./metro-worker.js?v=26'+(region==='metro'?'':'&city='+region),import.meta.url),{type:'module'})
   delete globalThis.suntrailWorker
   worker.onmessage=({data})=>{
    if(!pending||data.id!==pending.id)return
@@ -203,7 +203,7 @@ let retry=0
 export function nextRegion(c,anchor,vx=0,vz=0){
  const speed=max(abs(vx),abs(vz))
  const lead=speed>30?lookAhead:0
- const x=max(-MX+24,min(MX-24,c.x+vx*lead)),z=max(-MZ+24,min(MZ-24,c.z+vz*lead))
+ const x=max(-MX+24,min(east-24,c.x+vx*lead)),z=max(-MZ+24,min(MZ-24,c.z+vz*lead))
  if(max(abs(x-anchor.x),abs(z-anchor.z))>=min(246,114+lead*speed*.69))return {x,z}
  // Catch up on sharp turns, near map edges or during deceleration.
  if(max(abs(c.x-anchor.x),abs(c.z-anchor.z))>=207)return {x:c.x,z:c.z}

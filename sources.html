@@ -14,7 +14,7 @@
 <p>商场与商业街以 OpenStreetMap 建筑轮廓和地点数据为基础，外观参考公开实拍及项目资料，包括 <a href="https://www.benoy.com/zh-hans/projects/深圳来福士广场">Benoy 的深圳来福士广场</a>、<a href="https://www.wsp.com/zh-cn/projects/one-avenue-shenzhen-china">WSP 的深圳中心</a>、<a href="https://www.excegroup.com/news/Inner/759">卓越集团的卓悦中心街区</a>和<a href="https://farmersmarketla.com/history/">洛杉矶农夫市场历史照片</a>。</p>
 <p>游戏中的商场<a href="./malls.js">外墙、雨棚、广场和橱窗</a>是手工编写的简化三维模型。店招以文字重绘，海报采用自绘图案，铺位顺序与门店组合是模拟陈列。没有导入商业地图街景像素，不提供室内漫游或实时营业信息。</p>
 <h2>双城地标外景</h2>
-<p>深圳 60 个机位，洛杉矶 67 个机位。点击顶部地点可输入中英文名搜索。<a href="./?spot=34">SoFi 体育场空中视角</a>与<a href="./?spot=35">湖边视角</a>共用同一座三维模型。深圳的<a href="./?city=sz&amp;spot=30">明华轮</a>和<a href="./?city=sz&amp;spot=31">喷泉夜景</a>也可自由切换。</p>
+<p>深圳 66 个机位，香港 35 个机位，洛杉矶 82 个机位。点击顶部地点可输入中英文名搜索。<a href="./?spot=34">SoFi 体育场空中视角</a>与<a href="./?spot=35">湖边视角</a>共用同一座三维模型。深圳的<a href="./?city=sz&amp;spot=30">明华轮</a>和<a href="./?city=sz&amp;spot=31">喷泉夜景</a>也可自由切换。</p>
 <p>外观参照公开实拍及建筑设计资料，包括 <a href="https://www.hksinc.com/what-we-do/projects/sofi-stadium/">HKS 的 SoFi Stadium</a>、<a href="https://www.thebroad.org/about/building">The Broad</a>、<a href="https://www.oma.com/projects/shenzhen-stock-exchange">OMA 的深圳证券交易所</a>及<a href="https://coop-himmelblau.at/news/2021-07-16-high-energy-efficiency-in-coop-himmelb-l-aus-mocape/">深圳两馆</a>。照片仅用于观察，游戏自行生成几何、材质与灯光。没有采用实景照片贴图或全城摄影测量。周边、部分尺寸、招牌、植被、水景和建筑细节为近似表现。</p>
 <p>SoFi 屋盖与看台的径向采样数据来自 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，适用 ODbL 1.0。<a href="./hollywoodpark.js">轮廓数据与读取代码</a>以球场中心为原点，从东向南每隔 3.75° 记录距离，单位米。</p>
 <h2>深圳</h2>
@@ -29,7 +29,8 @@
 <p>轨道参考了<a href="https://cgj.sz.gov.cn/zwgk/xmgs/content/post_9949582.html">坪山云巴</a>、<a href="https://news.sznews.com/content/2020-07/06/content_23316788.htm">龙华有轨电车</a>、<a href="https://www.sz.gov.cn/cn/xxgk/zfxxgj/gqdt/content/post_12521739.html">龙华高架</a>与<a href="https://jtys.sz.gov.cn/jtzx/wycx/hccx/hczfb/content/post_9979845.html">福海西站</a>的资料。地图虚线表示地下段。车站、站台和列车是静态外景，位置按邻近轨道匹配。线路、出入口、桥高、涂装与运营情况可能有偏差，不用于乘车导航。</p>
 <p><a href="./sz/transit.bin">线路与站点</a>及<a href="./sz/facades.bin">建筑属性</a>同样来自 © OpenStreetMap contributors，按 ODbL 1.0 开放。文件为 gzip 压缩的 JSON，轨道坐标以 0.25 米为单位。详见<a href="./urban.js">解码代码</a>。</p>
 <h2>洛杉矶</h2>
-<p>城市漫游采用以北纬 34.03°、西经 118.38° 为原点的 WGS84 局部米制坐标。1∶1 指游戏水平距离的比例。地图范围约为 65.5 × 73.7 公里，包含周边城市和海域。建筑立面、路面标线、地标细节与植被经过艺术化处理。缺少高度的楼栋按用途估算。地形、桥梁和可通行范围有简化，仅供摄影游戏取景。</p>
+<p>原有街区东侧向外延伸 20.48 公里。扩展区道路、住宅与地形采用程序生成，原有圣安娜高速接入新路段。<a href="./?spot=73">阿纳海姆双园</a>使用原创建筑、轨道、表演和商业街。地名用于定位，游戏地图不能用于现实导航。</p>
+<p>城市漫游采用以北纬 34.03°、西经 118.38° 为原点的 WGS84 局部米制坐标。1∶1 指游戏水平距离的比例。地图范围约为 86.0 × 73.7 公里，包含周边城市和海域。建筑立面、路面标线、地标细节与植被经过艺术化处理。缺少高度的楼栋按用途估算。地形、桥梁和可通行范围有简化，仅供摄影游戏取景。</p>
 <h2>道路、建筑、海岸与地名</h2>
 <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，区域提取自 <a href="https://download.geofabrik.de/north-america/us/california/socal.html">Geofabrik Southern California</a>。游戏使用的衍生地图数据库按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a> 开放。</p>
 <p><a href="./metro/index.json">数据分块索引</a> · <a href="./metro/streets.bin">街名表</a> · <a href="./metro/search.bin">检索点</a> · <a href="./metro/towers.bin">高层轮廓</a> · <a href="./metro/land.bin">地表分类</a> · <a href="./earth.js">分块解码代码</a>。分块可从同目录下的 <code>metro/编号.bin</code> 下载，解压 gzip 后用 decode 读取。每块宽 4096 米，沿东西方向 16 列，起点在西南角。</p>

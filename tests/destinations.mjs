@@ -10,9 +10,9 @@ if(!process.argv[2]){
 const sz=process.argv[2]==='sz'
 globalThis.location={search:sz?'?city=sz':''}
 global.fetch=async url=>new Response(await readFile(url))
-const {spots}=await import('../spots.js?v=25')
-const {build}=await import('../metromesh.js?v=25')
-const {register,regionalStep,siteAt,setDown,climb}=await import('../range.js?v=25')
+const {spots}=await import('../spots.js?v=26')
+const {build}=await import('../metromesh.js?v=26')
+const {register,regionalStep,siteAt,setDown,climb}=await import('../range.js?v=26')
 function walk(x,z,a,b){
  const c={x,z,pitch:0}
  assert.equal(setDown(c),'here')

@@ -1,6 +1,6 @@
-import {spots} from './spots.js?v=25'
-import {shenzhen,hongkong} from './earth.js?v=21'
-import {rooms} from './rooms.js?v=21'
+import {spots} from './spots.js?v=26'
+import {shenzhen,hongkong} from './earth.js?v=26'
+import {rooms} from './rooms.js?v=26'
 // Each pair is independent. The player can take either picture first.
 const sz=[
  [60,'中庭内外','从广场拍星环','咖啡馆露台俯拍',64],
@@ -13,6 +13,11 @@ const sz=[
  [29,'蜂巢与机翼','广角拍航站楼','长焦拍屋顶纹理']
 ]
 const la=[
+ [73,'日冕余晖','日落拍城堡','蓝调拍塔顶'],
+ [76,'彩湾倒影','日落拍湖面','蓝调拍座舱'],
+ [77,'沿着海风','广角拍轨道起伏','长焦截取弯道'],
+ [78,'橙花午后','拍棕榈步道','进餐厅拍窗外',71],
+ [79,'带走一束光','拍霓虹橱窗','从店里拍街景',72],
  [68,'出发时刻','拍国际出发层','观机厅拍停机坪',70],
  [0,'楼群的层次','广角拍天际线','日落用长焦叠楼群'],
  [38,'星光与前庭','白天拍剧院','蓝调拍局部'],

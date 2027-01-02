@@ -1,4 +1,4 @@
-import {spots as cameraViews} from './spots.js?v=25'
+import {spots as cameraViews} from './spots.js?v=26'
 // Keep auto-placed roadside props out of the approach to the photographed entrance.
 const approaches=cameraViews.filter(p=>p.mall&&p.id>=(shenzhen?46:55)).map(p=>[p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw)])
 function inApproach(x,z){
@@ -10,22 +10,23 @@ function inApproach(x,z){
  }
  return false
 }
-import {photoSites,replacement} from './landmarks.js?v=23'
-import {shoppingStreet,streetWall} from './exteriors.js?v=23'
-import {cityData,replaced,facadeInfo} from './urban.js?v=21'
-import {railProfiles,transit} from './transit.js?v=23'
+import {photoSites,replacement} from './landmarks.js?v=26'
+import {shoppingStreet,streetWall} from './exteriors.js?v=26'
+import {cityData,replaced,facadeInfo} from './urban.js?v=26'
+import {railProfiles,transit} from './transit.js?v=26'
 let city
-import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=23'
-import {applyGrade,spanDetails} from './decks.js?v=23'
-import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=23'
+import {shenzhenLandmarks,signatureSite,waterfront} from './shenzhen.js?v=26'
+import {applyGrade,spanDetails} from './decks.js?v=26'
+import {signData,getStores,shopIndex,shopFront} from './storefronts.js?v=26'
 let grades,fronts,joins,crossing
-import {shenzhen,hongkong,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=21'
+import {shenzhen,hongkong,region,binary,decode,jsonBin,cellsAround,terrain,MX,MZ,offset,widthOf,projectLL,inside} from './earth.js?v=26'
 import {clearWorld,finish,face,quad,rand,seedAt,visitScene,tint} from './engine.js?v=23'
 import {bar,pole,box,bush,label,palm,oval} from './losangeles.js?v=23'
 const {max,min,abs,hypot,floor,round,ceil,sin,cos,PI}=Math
 const T=2*PI,choose=ls=>ls[floor(rand()*ls.length)]
 let ground,land,high,available,loaded=new Map(),init,X,Z,local,stats
-const H=(x,z)=>terrain(ground,x,z)
+import {orangeRows,eastHeight} from './eastside.js?v=26'
+const H=(x,z)=>region==='metro'&&x>MX?eastHeight(x,z,terrain(ground,MX,z)):terrain(ground,x,z)
 const cover=(x,z)=>land[max(0,min(MZ/8-1,floor((z+MZ)/16)))*(MX/8)+max(0,min(MX/8-1,floor((x+MX)/16)))]
 const dist=(x,z)=>hypot(x-X,z-Z)
 let indexReady,harbour,reserved
@@ -37,7 +38,7 @@ export function warm(early){
  return init
 }
 async function prepare(early){
- const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=25'):null])
+ const [d,l,t,index,levels,stores,bay,detail,,hkScene]=await Promise.all([early?.dem??binary('dem'),early?.land??binary('land'),early?.towers??jsonBin('towers'),indexReady,early?.grades??jsonBin('grades'),getStores(),shenzhen?fetch(new URL('sz/crossing.json',import.meta.url)).then(r=>r.json()):[],cityData(),signData(),hongkong?import('./hongkong.js?v=26'):null])
  harbour=hkScene?.drawHongKong
  crossing=bay.map(([b,pts,heights])=>{
   const p=pts.map(q=>q/4),xs=p.filter((_,i)=>i%2===0),zs=p.filter((_,i)=>i%2===1)
@@ -100,7 +101,9 @@ const glass=[0x4c7798,0x8db3c1,0x547993,0x6394a0,0x83959d,0x5392b2,0x497691,0xa1
 const ink=0x283847,metal=0x686e71
 const auto=[0x26689e,0x4e545b,0xf2ead9,0xfffaf0,0xd0cec6,0x302b38,0xc64b34,0x41464c,0xa4acb1,0x167675]
 function landColor(x,z,y){
- let k=cover(x,z)
+ if(region==='metro'&&x>42000&&x<43100&&z< -23740&&z> -25180)
+  return tint(0x8eb658,.96+.061*sin(x*.034+z*.012))
+ let k=region==='metro'&&x>MX?(z> -11740?8:0):cover(x,z)
  const slope=(H(x+28,z)-H(x-28,z))*.009+(H(x,z+28)-H(x,z-28))*.007
  if(y<.2||k===7)return 0xe5d9af
  return tint([0xb3aa93,0x477f89,0xf2dba2,0x83a55a,0x8d8883,0x97664b,0xab9e91,0xdeca94,shenzhen?0x54774c:hongkong?0x48774f:0x958f5b][k],min(1.26,max(.57,.99+slope+.039*sin(x*.004+z*.015))))
@@ -523,6 +526,8 @@ export async function build(x,z){
  const [,blocks]=await Promise.all([ready,indexReady.then(set=>Promise.all(ids.map(id=>
   set.has(id)&&!loaded.has(id)?binary(id):null)))])
  const groups=await Promise.all(ids.map((id,i)=>cell(id,blocks[i])))
+ if(region==='metro'&&X>MX-2050)groups.push(orangeRows(X,Z,2030))
+ const resort=region==='metro'&&dist(42500,-24400)<2600?await import('./anaheim.js?v=26'):null
  let anchor={x:X,z:Z,y:H(X,Z)}
  local=[];joins=new Map();stats={buildings:0,roads:0,shops:0,decks:0}
  clearWorld(anchor)
@@ -553,7 +558,7 @@ export async function build(x,z){
  }
  if(shenzhen){shoppingStreet(H,dist);transit(city,H,dist,local,X,Z,stats);shenzhenLandmarks(H,dist,local);waterfront(H,dist,local)}
  else if(hongkong)harbour(H,dist,local)
- else landmarks()
+ else {landmarks();resort?.drawAnaheim(H,dist,local)}
  photoSites(H,dist,local)
  const tris=finish(),mesh=[]
  visitScene(b=>mesh.push(b))

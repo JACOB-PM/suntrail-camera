@@ -1,5 +1,5 @@
 import {quad,tint} from './engine.js?v=23'
-import {frame} from './frames.js?v=23'
+import {frame} from './frames.js?v=26'
 import {label,bar,box,pole,bush,oval} from './losangeles.js?v=23'
 const {abs,min,max,atan2,hypot,PI,sin,cos}=Math
 const pearl=0xe6e4da,bronze=0xb17950,ink=0x253345,slate=0x536775,glow=0xffda86

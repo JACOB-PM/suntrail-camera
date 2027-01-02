@@ -8,11 +8,11 @@ if(!process.argv[2]){
 }
 globalThis.location={search:'?city='+process.argv[2]}
 global.fetch=async url=>new Response(await readFile(url))
-const {spots}=await import('../spots.js?v=25')
-const {rooms,roomView}=await import('../rooms.js?v=21')
-const {briefs,checkShot,nearbyBrief}=await import('../briefs.js?v=25')
-const {build}=await import('../metromesh.js?v=25')
-const {register,siteAt,setDown,regionalStep,requestFrame,clearRegion,neighbourhood}=await import('../range.js?v=25')
+const {spots}=await import('../spots.js?v=26')
+const {rooms,roomView}=await import('../rooms.js?v=26')
+const {briefs,checkShot,nearbyBrief}=await import('../briefs.js?v=26')
+const {build}=await import('../metromesh.js?v=26')
+const {register,siteAt,setDown,regionalStep,requestFrame,clearRegion,neighbourhood}=await import('../range.js?v=26')
 if(process.argv[2]==='hk'){assert.equal(briefs.length,14);assert.equal(rooms.length,2)}
 for(const b of briefs)for(const step of b.steps){
  const p=step.spot

@@ -1,10 +1,11 @@
-import {railData,replaced,modeNames,approach} from './urban.js?v=21'
-import {menu,paintRail} from './raildraw.js?v=21'
+import {orangeRows,freeway} from './eastside.js?v=26'
+import {railData,replaced,modeNames,approach} from './urban.js?v=26'
+import {menu,paintRail} from './raildraw.js?v=26'
 let railFilter=-1
-import {getStores,storeSpot} from './storefronts.js?v=23'
-import {region,cityName,shenzhen,hongkong,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ} from './earth.js?v=21'
-import {streetNames,neighbourhood,streetIndex} from './range.js?v=25'
-import {spots} from './spots.js?v=25'
+import {getStores,storeSpot} from './storefronts.js?v=26'
+import {region,cityName,shenzhen,hongkong,decode,binary,cellsAround,projectLL,inBounds,distanceText,coordText,widthOf,jsonBin,MX,MZ,east} from './earth.js?v=26'
+import {streetNames,neighbourhood,streetIndex} from './range.js?v=26'
+import {spots} from './spots.js?v=26'
 import {icon} from './icons.js?v=23'
 import {template} from './fieldmap.js?v=23'
 const {max,min,abs,hypot,PI}=Math
@@ -130,7 +131,7 @@ export function mountRegion(c,travel,picker,close){
   b.onclick=()=>select(p,true);pins.appendChild(b);return b
  })
  function reset(){
-  x=0;z=0;zoom=fit;selected=null;hideList()
+  x=(east-MX)/2;z=0;zoom=fit;selected=null;hideList()
   card.className='hintCard';card.innerHTML='<span class="tipLabel">'+icon('pin')+'点地图选位置，放大可查看街道</span>'
   draw()
  }
@@ -138,7 +139,7 @@ export function mountRegion(c,travel,picker,close){
   let r=canvas.getBoundingClientRect()
   if(!r.width||!r.height||dead)return
   const first=!w
-  w=r.width;h=r.height;fit=max(.002,min((w-31)/(MX*2),(h-105)/(MZ*2)))
+  w=r.width;h=r.height;fit=max(.002,min((w-31)/(east+MX),(h-105)/(MZ*2)))
   let ratio=min(2.5,window.devicePixelRatio||1)
   canvas.width=w*ratio;canvas.height=h*ratio
   ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -154,6 +155,7 @@ export function mountRegion(c,travel,picker,close){
    draw()
   }else{zoom=max(fit,zoom);draw()}
  }
+ let eastRows=[],eastKey=''
  function detail(){
   if(zoom<.133){request='';nearby=[];clearTimeout(timer);return}
   let ids=cellsAround(x,z,min(2290,max(w,h)/zoom*.55+230)),key=ids.join()
@@ -170,12 +172,30 @@ export function mountRegion(c,travel,picker,close){
  }
  function draw(){
   if(!w||dead)return
-  x=clamp(x,-MX,MX);z=clamp(z,-MZ,MZ)
+  x=clamp(x,-MX,east);z=clamp(z,-MZ,MZ)
   ctx.fillStyle=relief?'#344f55':'#d6e1e3';ctx.fillRect(0,0,w,h)
   const picture=relief?shade:img
   if(picture.naturalWidth){
    const l=max(0,X(-MX)),top=max(0,Y(MZ)),r=min(w,X(MX)),bot=min(h,Y(-MZ))
-   ctx.drawImage(picture,(l-X(-MX))/zoom/32,(top-Y(MZ))/zoom/32,(r-l)/zoom/32,(bot-top)/zoom/32,l,top,r-l,bot-top)
+   if(r>l&&bot>top)ctx.drawImage(picture,(l-X(-MX))/zoom/32,(top-Y(MZ))/zoom/32,(r-l)/zoom/32,(bot-top)/zoom/32,l,top,r-l,bot-top)
+  }
+  if(east>MX&&X(MX)<w){
+   ctx.fillStyle=relief?'#809372':'#ede8d8'
+   ctx.fillRect(X(MX),Y(MZ),(east-MX)*zoom,2*MZ*zoom)
+   const key=[Math.floor(x/512),Math.floor(z/512),Math.ceil(max(w,h)/zoom/1024)].join()
+   if(key!==eastKey){
+    eastKey=key
+    eastRows=orangeRows(x,z,min(5200,max(w,h)/zoom*.55+700),zoom<.14)
+   }
+   paint(ctx,eastRows,X,Y,zoom,w,h)
+   ctx.fillStyle=relief?'#66975f':'#b1d692'
+   ctx.fillRect(X(42018),Y(-23758),1064*zoom,1404*zoom)
+   ctx.fillStyle='#66b1cf';ctx.beginPath();ctx.ellipse(X(42510),Y(-24885),115*zoom,76*zoom,0,0,2*PI);ctx.fill()
+   ctx.strokeStyle='#b97745';ctx.lineWidth=max(1,2*zoom);ctx.beginPath()
+   ctx.ellipse(X(42630),Y(-24100),310*zoom,315*zoom,0,0,2*PI);ctx.stroke()
+   ctx.strokeStyle='#edaa56';ctx.lineWidth=max(2,11*zoom);ctx.beginPath()
+   for(const [u,v] of freeway)ctx.lineTo(X(u),Y(v))
+   ctx.stroke()
   }
   detail()
   if(nearby.length&&zoom>.13){

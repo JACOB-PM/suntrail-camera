@@ -1,3 +1,4 @@
+import {midwayProp} from './sunshow.js?v=26'
 import {prop} from './hkshows.js?v=25'
 // Small, frame-local mesh. No global random state, city mesh or collision edits.
 // Model coordinates: right, up, forward. Each actor is oriented along its path.
@@ -141,6 +142,7 @@ export function actorMesh(){
    else if(a.kind==='person')walker(a.id,a.phase,a.distance<31,a.distance>78)
    else if(a.kind==='ferry')ship()
    else if(a.kind==='plane')plane(a.id)
+   else if(['seat','gondola','express','jets'].includes(a.kind))midwayProp(a,{box,P,quad},c)
    else if(['float','cabin','train','laser','spark','rail'].includes(a.kind))prop(a,{box,form,rect,P,quad,tri},c)
    else vehicle(a.id,a.kind,a.distance<44,a.distance>147,a.hk,a.night)
   },

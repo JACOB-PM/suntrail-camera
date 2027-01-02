@@ -1,5 +1,5 @@
-import {studio,pearl,steel,ink,gold} from './architecture.js?v=23'
-import {rooms} from './rooms.js?v=21'
+import {studio,pearl,steel,ink,gold} from './architecture.js?v=26'
+import {rooms} from './rooms.js?v=26'
 import {bush} from './losangeles.js?v=23'
 const {PI,sin,cos}=Math
 export function interiors(H,dist,local){
@@ -10,8 +10,9 @@ export function interiors(H,dist,local){
 }
 function pavilion(f,kind){
  const {slab,ring,line,beam,text,roof,local,near,close,P}=f
+ const soda=kind==='soda',prints=kind==='prints'
  const film=kind==='film',gate=kind==='gate',tea=kind==='harbour'||kind==='diner'
- const timber=0x955336,trim=kind==='diner'?0xa32533:gate?0x255972:film?0xa02b26:0x215751,accent=gate?0x6cdfff:film?0xff5633:0xffc377
+ const timber=0x955336,trim=soda?0xbd4f29:prints?0x246285:kind==='diner'?0xa32533:gate?0x255972:film?0xa02b26:0x215751,accent=gate?0x6cdfff:film?0xff5633:0xffc377
  const cream=0xffe9be,base=gate?0x56677a:film?0x55434a:0xbc8053
  const surface=(u,v,h,w,d,flag)=>{
   roof(local,u,v,h,w,d)
@@ -53,7 +54,7 @@ function pavilion(f,kind){
    beam([u,-2.97,2.7],[u,-2.97,2.36],.04,0xd23520)
   }
  }
- const title=kind==='diner'?'NIGHT   CAFE':tea?'HARBOUR  TEA':gate?'LAX   GATE  19':film?'FILM   LAB':'ORBIT   COFFEE'
+ const title=soda?'CITRUS  DINER':prints?'VISTA  PRINTS':kind==='diner'?'NIGHT   CAFE':tea?'HARBOUR  TEA':gate?'LAX   GATE  19':film?'FILM   LAB':'ORBIT   COFFEE'
  text(title,0,-3.75,3.74,.35,cream,4,PI)
  text(title,0,6.65,2.44,.64,cream,4,PI)
  for(let i=-17;i<=17;i++){
@@ -94,6 +95,27 @@ function pavilion(f,kind){
    text(['SYD    14','HKG    20','ICN    07','NRT    11','SZX    19','FLIGHTS'][j],-5.36,-3.1,1.64+j*.28,.13,j===4?gold:pearl)
   }
   for(let v=-4;v<6;v++)for(let s of [-1,1])slab(s*.96,v,.018,.07,.77,.01,gold)
+ }else if(prints){
+  for(let s of [-1,1]){
+   for(let i=0;i<3;i++){
+    const x=s*(2.7+i*1.66)
+    wall(x,1.1,1.6,1.14,.94,trim)
+    slab(x,1.1,.94,1.6,1.24,.11,gold)
+    for(let j=0;j<4;j++){
+     slab(x,1.46-j*.23,1.05,1.54,.14,.29+j*.23,cream)
+     for(let k=-1;k<=1;k++){
+      const u=x+k*.5,v=1.54-j*.23,h=1.14+j*.23
+      slab(u,v,h,.44,.025,.24,[0xee7351,trim,0xe8a447,0x589479][(j+k+1)%4])
+      slab(u,v+.019,h+.05,.31,.014,.03,gold,4)
+     }
+    }
+   }
+   for(let j=-2;j<=2;j++){
+    slab(7.52*s,1.36+j*1.76,1.3,.16,1.57,1.95,ink)
+    slab(7.39*s,1.36+j*1.76,1.44,.16,1.34,1.68,j%2?gold:trim)
+   }
+  }
+  text('POSTCARDS',0,6.65,1.55,.42,gold,4,PI)
  }else if(film){
   // Enlarged camera sculpture, backlit negative strips and a darkroom counter.
   wall(-3.52,-2.12,4.24,1.01,.95,ink)
@@ -123,6 +145,11 @@ function pavilion(f,kind){
    ring(u*s,-4,2.68,.24,.24,.61,accent,4,.24,.24,12)
   }
  }else{
+  if(soda)for(let s of [-1,1])for(let k=-2;k<=2;k++){
+   slab(s*7.52,1.4+k*1.69,1.24,.25,1.55,1.91,k%2?trim:cream)
+   ring(s*6.91,1.4+k*1.69,0,.25,.25,.82,ink,0,.16,.16,8)
+   ring(s*6.91,1.4+k*1.69,.82,.41,.41,.23,trim,0,.41,.41,12)
+  }
   wall(0,5.17,9,.95,1.06,trim)
   slab(0,5.17,1.06,9.2,1.16,.09,timber)
   for(let i=-12;i<=12;i++)slab(i*.35,4.68,.08,.06,.04,.95,gold)

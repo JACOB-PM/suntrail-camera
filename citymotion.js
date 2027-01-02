@@ -1,10 +1,11 @@
+import {midway} from './sunshow.js?v=26'
 import {festival} from './hkshows.js?v=25'
 // Activity is computed in metres from the current street tile. The same clock
 // drives both the viewfinder and the full-resolution photograph.
-import {hongkong,shenzhen,widthOf,offset,projectLL,terrain} from './earth.js?v=21'
-import {neighbourhood,siteAt} from './range.js?v=25'
-import {spots} from './spots.js?v=25'
-import {actorMesh} from './actors.js?v=25'
+import {hongkong,shenzhen,widthOf,offset,projectLL,terrain} from './earth.js?v=26'
+import {neighbourhood,siteAt} from './range.js?v=26'
+import {spots} from './spots.js?v=26'
+import {actorMesh} from './actors.js?v=26'
 const {cos,sin,abs,min,max,hypot,floor,PI}=Math
 const hash=(x,z)=>((Math.imul(Math.round(x*16),73856093)^Math.imul(Math.round(z*16),19349663))>>>0)%1000003
 const mod=(n,d)=>((n%d)+d)%d
@@ -85,6 +86,15 @@ function plan(frame){
  }else{
   for(let i=55;i<=66;i++)forecourt(i)
   forecourt(68)
+  plaza({x:42630,z:-24440},0,442,line=>{
+   for(let s of [-1,1]){
+    line([s*8,-233],[s*8,-43],13,41.12)
+    line([s*7,47],[s*7,287],16,41.14)
+    line([-438,s*6],[-67,s*6],14,41.16)
+    line([-238,355],[85,355],13,41.11)
+    line([s*28,-288],[s*48,-277],8,41.1)
+   }
+  })
  }
  function forecourt(i){
   const p=spots[i]
@@ -184,6 +194,7 @@ export function population(c,time,limit=112){
   if(distance<4300&&visible(x,y,z,32))actors.push({kind,id,x,y,z,ux,uz,grade,scale:1,distance})
  }
  flock(c,time,visible,actors)
+ if(!shenzhen&&!hongkong)midway(c,time,visible,actors)
  if(hongkong){
   festival(c,time,visible,actors)
   special('ferry',port,.07,0,0,1640,6.7,.69,11)
@@ -249,7 +260,7 @@ export function exposureSequence(c,time,limit,paused=false){
  // Bright points integrate additively across the entire shutter interval.
  // Build their trajectories once in time, avoiding dim 1/N spark fragments.
  const flashes=[]
- if(hongkong)for(const f of frames){
+ if(!shenzhen)for(const f of frames){
   const a=f.find(v=>v.kind==='spark')
   if(a){flashes.push({...a,duration});break}
  }

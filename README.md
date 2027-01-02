@@ -4,13 +4,27 @@
 
 在尖沙咀等一场日落，在深圳街头找一处橱窗，在洛杉矶上空看一座球场，或在海边等一只海鸥飞进取景框。《寻光》是一款能在电脑和手机浏览器里玩的第一人称摄影游戏。你可以自由走动、升空取景，也可以跟着练习拍照，查看点评，再把两张照片放在一起比较。
 
-**深圳 66 个机位 · 香港 35 个机位 · 洛杉矶 71 个机位 · 13–200 mm 焦距 · 24 小时光线变化 · 6 种天气和自动变化**
+**深圳 66 个机位 · 香港 35 个机位 · 洛杉矶 82 个机位 · 13–200 mm 焦距 · 24 小时光线变化 · 6 种天气和自动变化**
 
 | [福田天际线](https://jacob-pm.github.io/suntrail-camera/?city=sz) | [人才公园 · 春笋](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=1) |
 | --- | --- |
 | ![平安金融中心](places/sz0.jpg) | ![春笋](places/sz1.jpg) |
 | [华强北步行街](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=5) | [深圳湾大桥](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=8) |
 | ![华强北](places/sz5.jpg) | ![深圳湾大桥](places/sz8.jpg) |
+
+## 洛杉矶 · 阿纳海姆双园
+
+在洛杉矶的地点菜单搜「迪士尼」或「阿纳海姆」可找到 11 个新机位。喜欢一路开过去的玩家，可以沿圣安娜高速向东南走，在度假区东侧转入棕榈步道。想先看布局，可以从[双园上空](https://jacob-pm.github.io/suntrail-camera/?spot=80)出发。
+
+| 机位 | 拍摄建议 |
+| --- | --- |
+| [日冕城堡](https://jacob-pm.github.io/suntrail-camera/?spot=73) | 日落拍下拱门，点「城堡烟花与小火车」试试 1 秒烟花慢门。 |
+| [环园车站](https://jacob-pm.github.io/suntrail-camera/?spot=75) | 坐上小火车看街道退向身后，转向园内找城堡。 |
+| [彩湾摩天轮](https://jacob-pm.github.io/suntrail-camera/?spot=76) | 把摩天轮和水舞一起收入画面，再乘座舱从高处回望湖岸。 |
+| [海风过山车](https://jacob-pm.github.io/suntrail-camera/?spot=77) | 在坡顶暂停，调整俯角，把下行轨道作为引导线。 |
+| [棕榈步道](https://jacob-pm.github.io/suntrail-camera/?spot=78) · [霓虹橱窗](https://jacob-pm.github.io/suntrail-camera/?spot=79) | 从街上进入橙花餐厅和明信片店，走到窗边拍第二张。 |
+
+乘坐与演出需要在「游戏设置」开启「动态模式」。行程中点顶部进度按钮可以暂停或下车。关闭动态模式仍可步行、航拍和做组照委托。
 
 ## 香港游乐园与夜航
 
@@ -72,7 +86,7 @@
 
 第一次可以从 [福田露天中庭](https://jacob-pm.github.io/suntrail-camera/?city=sz&spot=60) 开始。保持广角按快门，回放里会显示 **中庭内外 · 1/2**。点「继续拍摄」，再点画面上方的「进入星环咖啡馆」或按 `I`。进屋后沿中间走道前进到栏杆旁，向下拍一张。想直接到露台，就点「中庭内外」里的第二项。完成后去相册对比两张照片。
 
-从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，香港 14 组，洛杉矶 7 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
+从顶部地点菜单点「委托」可以查看本城全部题目。深圳 8 组，香港 14 组，洛杉矶 12 组，每组两张，顺序不限。街景题可先用 35 mm 或更广的镜头交代环境，再拉到 50 mm 以上拍细节。按题目要求切换光线。系统根据机位、朝向、拍摄参数和曝光判断，不做照片内容识别。进度保存在当前浏览器的当前站点，删除照片不会重置进度。
 
 ## 第一次玩，先拍两张
 
@@ -207,4 +221,6 @@ Windows 也可以用 `py -m http.server 8000`。打开 [本地试玩](http://loc
 
 香港地图按实际水平距离设置，海岸基于 [Paulkit/HKMap](https://github.com/Paulkit/HKMap) 并做了局部调整。北部沿用深圳地图的高程数据，南部山形、普通街区和室内为游戏化设计，不能用于导航。详见[地图说明](sources.html#hk)。
 
-深圳与洛杉矶漫游按实际水平距离建模。路网、建筑轮廓和店名基于 © OpenStreetMap contributors，衍生地图数据库适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程来自 Mapzen Terrain Tiles 等开放数据。详见 [在线地图数据与署名](https://jacob-pm.github.io/suntrail-camera/sources.html) 和 [仓库内的说明](sources.html)。桥高与店铺位置为近似匹配，装修按业态模拟，不能用于导航或判断门店是否仍在营业。
+洛杉矶地图向东延伸了 20.48 公里。阿纳海姆双园采用原创设计，扩展区的建筑、道路和地形由程序生成。
+
+深圳与洛杉矶原有漫游区域按实际水平距离建模。路网、建筑轮廓和店名基于 © OpenStreetMap contributors，衍生地图数据库适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。高程来自 Mapzen Terrain Tiles 等开放数据。详见 [在线地图数据与署名](https://jacob-pm.github.io/suntrail-camera/sources.html) 和 [仓库内的说明](sources.html)。桥高与店铺位置为近似匹配，装修按业态模拟，不能用于导航或判断门店是否仍在营业。

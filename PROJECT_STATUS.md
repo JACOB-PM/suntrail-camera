@@ -2,6 +2,13 @@
 
 [试玩与操作](README.md) · [深圳](https://jacob-pm.github.io/suntrail-camera/?city=sz) · [香港](https://jacob-pm.github.io/suntrail-camera/?city=hk) · [洛杉矶](https://jacob-pm.github.io/suntrail-camera/) · [数据署名](sources.html)
 
+**2027-01-02 更新 · 阿纳海姆双园**
+
+- 洛杉矶机位 0–70 保持不变。71–72 为两个室内，73–77 为北园与彩湾，78–79 是室外街拍，80–81 为双园航拍和酒店。新增五组委托。
+- [eastside.js](eastside.js) 从原地图东缘接续两条高速车道，扩展 20,480 米。保留 MX 和原网格索引，用 east 限制移动和地图平移。扩展区为游戏生成，未导入新的实测街区数据。
+- [anaheim.js](anaheim.js) 只在进入附近街区时加载。[orange.js](orange.js) 统一轨道、机位与乘坐镜头，过山车分别按速度与弧长采样。[sunshow.js](sunshow.js) 生成列车、座舱与水舞，烟花复用既有曝光合成。
+- [anaheim.mjs](tests/anaheim.mjs) 检查边界衔接、三条闭环轨道、动态场景、烟花慢门、城门与湖水。浏览器复测入口为 [城堡](https://jacob-pm.github.io/suntrail-camera/?spot=73) 与 [湖畔](https://jacob-pm.github.io/suntrail-camera/?spot=76)。
+
 **2027-01-02 更新 · 香港乐园与缆车**
 
 - 保留机位 0–25。26–28 是竹篙湾星潮乐园，29–30 是海洋公园，31–32 是昂坪和东涌，33–34 是维港长廊与观光船。新增四组双张委托。
@@ -95,4 +102,4 @@ node --test tests/*.mjs
 3. 客机档飞越分块边界并掉头，降落后走过桥上、桥下和商场入口。记录城市、坐标、方向、移速和复现步骤。
 4. 同一机位分别拍 13 mm 和 200 mm，核对回放参数、对比和下载。新增地图或素材时更新 [数据署名](sources.html)。
 
-本轮 Node.js 24 共 19 组测试，覆盖香港 35 个、深圳 66 个与洛杉矶 71 个机位。[rooms.mjs](tests/rooms.mjs) 检查室内步行、所有委托的正反向样例、同街区及往返复用、过期请求和缓存清理。[startup.mjs](tests/startup.mjs) 在三城加载真实数据，验证主要数据文件只请求一次，并模拟地图超时与恢复。桌面预览已完成福田组照并刷新验证进度。手机真机的帧率、触控与内存峰值仍需验证。
+本轮 Node.js 24 共 20 组测试，覆盖香港 35 个、深圳 66 个与洛杉矶 82 个机位。[rooms.mjs](tests/rooms.mjs) 检查室内步行、所有委托的正反向样例、同街区及往返复用、过期请求和缓存清理。[startup.mjs](tests/startup.mjs) 在三城加载真实数据，验证主要数据文件只请求一次，并模拟地图超时与恢复。桌面预览已完成福田组照并刷新验证进度。手机真机的帧率、触控与内存峰值仍需验证。
